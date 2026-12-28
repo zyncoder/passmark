@@ -12,18 +12,18 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Passmark — Event Accreditation Software",
-    template: "%s | Passmark",
+    default: "Zonepass — Event Accreditation Software",
+    template: "%s | Zonepass",
   },
   description:
     "Review vendor applications, issue passes, and check them at the gate.",
-  authors: [{ name: "Passmark" }],
+  authors: [{ name: "Zonepass" }],
   manifest: "/manifest.webmanifest",
-  applicationName: "Passmark",
+  applicationName: "Zonepass",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Passmark",
+    title: "Zonepass",
   },
   robots: {
     index: true,

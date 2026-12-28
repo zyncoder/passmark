@@ -1,6 +1,6 @@
 # Technical Requirements Document
 
-## Passmark — Event Accreditation Platform
+## Zonepass — Event Accreditation Platform
 
 **Version:** 1.0  
 **Status:** Draft  
@@ -11,7 +11,7 @@
 
 ## 1. System Overview
 
-Passmark is a multi-tenant-ready, server-rendered web application with a REST API backend. V1 targets single-event deployments with a clean data model that supports multi-event in V2. The stack is chosen for speed of development, free-tier infrastructure compatibility, and developer availability.
+Zonepass is a multi-tenant-ready, server-rendered web application with a REST API backend. V1 targets single-event deployments with a clean data model that supports multi-event in V2. The stack is chosen for speed of development, free-tier infrastructure compatibility, and developer availability.
 
 ---
 
@@ -465,10 +465,10 @@ SUPABASE_SERVICE_ROLE_KEY=...       # Edge Functions only, never client-side
 
 # Email (for custom notification templates via Edge Functions)
 SENDGRID_API_KEY=...
-SENDGRID_FROM_EMAIL=noreply@passmark.in
+SENDGRID_FROM_EMAIL=noreply@your-domain
 
 # App
-NEXT_PUBLIC_APP_URL=https://passmark.pages.dev  # or custom domain
+NEXT_PUBLIC_APP_URL=https://zonepass.pages.dev  # or custom domain
 NODE_ENV=production
 ```
 
@@ -479,7 +479,7 @@ NODE_ENV=production
 | Environment | URL                                       | Purpose              |
 | ----------- | ----------------------------------------- | -------------------- |
 | Development | `localhost:3000`                          | Local dev            |
-| Staging     | `staging.passmark.pages.dev`              | QA and client review |
-| Production  | `passmark.in` (custom domain on CF Pages) | Live                 |
+| Staging     | `staging.zonepass.pages.dev`              | QA and client review |
+| Production  | `your-domain` (custom domain on CF Pages) | Live                 |
 
 CI/CD: GitHub Actions → on push to `main`, Cloudflare Pages builds and deploys automatically. Supabase migrations run via `supabase db push` in the pipeline before deploy. Edge Functions deployed via `supabase functions deploy`.

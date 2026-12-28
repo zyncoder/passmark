@@ -22,8 +22,7 @@ Researched December 2026 from 11 web searches. **Search volumes, difficulty scor
 | sports event accreditation | Held by specialists (Accredit Solutions, SKIDATA, Sportity). Revisit with a sports client to write about. |
 | film festival accreditation | Indian results are government media registration (IFFI, PIB), a different need. |
 | media accreditation | The form is built for vendor organisations, not journalists. |
-| event registration software, badge printing | Crowded, and not what Passmark does. |
-| passmark | Shared with PassMark Software, the PC benchmark company. |
+| event registration software, badge printing | Crowded, and not what Zonepass does. |
 
 ## Rules
 

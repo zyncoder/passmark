@@ -5,7 +5,7 @@ import { defineCloudflareConfig } from "@opennextjs/cloudflare"
  *
  * We don't enable R2 incremental cache or a Durable Object queue yet — those
  * are useful when pages start using ISR or server actions need durable
- * dispatch. The Passmark app is largely SSR + per-request DB queries, so the
+ * dispatch. The Zonepass app is largely SSR + per-request DB queries, so the
  * defaults are fine.
  *
  * If you later add ISR (e.g. heavily cached marketing pages or report

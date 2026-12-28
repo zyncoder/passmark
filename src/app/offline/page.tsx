@@ -8,7 +8,7 @@ export default function OfflinePage() {
       <div className="max-w-md space-y-4">
         <h1 className="text-2xl font-bold text-neutral-900">You&apos;re offline</h1>
         <p className="text-[14px] text-neutral-600">
-          Passmark needs a network connection for live data. Cached pages are
+          Zonepass needs a network connection for live data. Cached pages are
           still available, and any actions you take will sync when you reconnect.
         </p>
         <Link

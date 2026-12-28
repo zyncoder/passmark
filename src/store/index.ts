@@ -15,7 +15,7 @@ export const useAppStore = create<AppState>()(
       clearSession: () => set({ user: null }),
     }),
     {
-      name: 'passmark-storage', // name of the item in the storage (must be unique)
+      name: 'zonepass-storage', // name of the item in the storage (must be unique)
     }
   )
 )

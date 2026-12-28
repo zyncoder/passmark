@@ -73,7 +73,7 @@ interface GuardDB extends DBSchema {
   }
 }
 
-const DB_NAME = "passmark-guard"
+const DB_NAME = "zonepass-guard"
 const DB_VERSION = 1
 
 let _db: Promise<IDBPDatabase<GuardDB>> | null = null

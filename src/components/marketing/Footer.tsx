@@ -16,7 +16,7 @@ export function Footer() {
             The modern accreditation platform for event organizers. Review vendor applications, issue passes, and check them at the gate.
           </p>
           <div className="text-[13px] text-neutral-400">
-            &copy; {new Date().getFullYear()} Passmark Platform. All rights reserved.
+            &copy; {new Date().getFullYear()} Zonepass Platform. All rights reserved.
           </div>
         </div>
 

@@ -4,10 +4,10 @@ import QRCode from "qrcode"
 const HMAC_ALG = "sha256"
 
 function getSecret(): string {
-  const s = process.env.PASSMARK_QR_HMAC_SECRET
+  const s = process.env.ZONEPASS_QR_HMAC_SECRET
   if (!s || s.length < 16) {
     throw new Error(
-      "PASSMARK_QR_HMAC_SECRET is missing or too short. " +
+      "ZONEPASS_QR_HMAC_SECRET is missing or too short. " +
         "Set a 32+ char secret in .env.local before minting credentials."
     )
   }

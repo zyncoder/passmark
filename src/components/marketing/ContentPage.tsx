@@ -28,7 +28,7 @@ export function ContentPage({ path, title, description, intro, related, article,
   children: React.ReactNode
 }) {
   const url = SITE_URL + path
-  const publisher = { "@type": "Organization", name: "Passmark", url: SITE_URL, logo: `${SITE_URL}/logo.png` }
+  const publisher = { "@type": "Organization", name: "Zonepass", url: SITE_URL, logo: `${SITE_URL}/logo.png` }
   return (
     <div className="min-h-screen bg-white">
       <JsonLd
@@ -41,7 +41,7 @@ export function ContentPage({ path, title, description, intro, related, article,
             {
               "@type": "BreadcrumbList",
               itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Passmark", item: SITE_URL },
+                { "@type": "ListItem", position: 1, name: "Zonepass", item: SITE_URL },
                 { "@type": "ListItem", position: 2, name: title, item: url },
               ],
             },
@@ -62,7 +62,7 @@ export function ContentPage({ path, title, description, intro, related, article,
           <div className="mt-16 rounded-2xl bg-brand-dark text-white p-7 md:p-9">
             <h2 className="text-2xl font-bold tracking-[-0.02em]">Run accreditation in one place</h2>
             <p className="mt-2 text-[16px] text-white/85 leading-relaxed">
-              Passmark takes vendor applications, approvals, badge printing and gate checks off spreadsheets. From ₹14,999 per event.
+              Zonepass takes vendor applications, approvals, badge printing and gate checks off spreadsheets. From ₹14,999 per event.
             </p>
             <Link href="/#pricing" className={buttonClass("secondary", "mt-6 border-transparent text-brand-dark focus-visible:outline-white")}>
               See pricing

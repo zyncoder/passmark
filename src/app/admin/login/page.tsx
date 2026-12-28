@@ -10,7 +10,7 @@ export default function AdminLoginPage() {
         <p className="text-[14px] text-neutral-600 mt-1 mb-6">Sign in to access the control panel.</p>
         <LoginForm
           redirectTo="/admin/dashboard"
-          emailPlaceholder="admin@passmark.in"
+          emailPlaceholder="you@company.com"
           role={{ table: "passmark_admins", error: "This account isn't an admin account." }}
         />
       </div>

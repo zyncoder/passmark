@@ -15,7 +15,7 @@ export default function Page() {
       path={path}
       title={title}
       description={description}
-      intro="Caterers, stall builders, AV crews and exhibitors all need passes, and their lists change until the last night. Passmark lets each vendor manage their own team while you keep control of the numbers."
+      intro="Caterers, stall builders, AV crews and exhibitors all need passes, and their lists change until the last night. Zonepass lets each vendor manage their own team while you keep control of the numbers."
       related={["/guides/vendor-accreditation-form", "/event-access-control", "/guides/event-accreditation-zones"]}
     >
       <h2>Why vendor passes go wrong</h2>
@@ -27,7 +27,7 @@ export default function Page() {
         <li><strong>Every pass opens every door.</strong> The person delivering water can walk into the production office.</li>
       </ul>
 
-      <h2>How it works in Passmark</h2>
+      <h2>How it works in Zonepass</h2>
       <h3>1. Set a quota for each vendor</h3>
       <p>Add vendors one at a time or import them from a CSV. Each vendor organisation gets its own login and a number of applications it can submit. When the quota is used up, the vendor has to ask you for more.</p>
       <h3>2. Vendors enter their own team</h3>
@@ -39,8 +39,8 @@ export default function Page() {
 
       <h2>Spreadsheet or pass system?</h2>
       <DataTable
-        caption="Vendor passes on a spreadsheet compared with Passmark"
-        head={["Task", "Spreadsheet and email", "Passmark"]}
+        caption="Vendor passes on a spreadsheet compared with Zonepass"
+        head={["Task", "Spreadsheet and email", "Zonepass"]}
         rows={[
           ["Limit passes per vendor", "Count rows by hand", "Quota checked on every submission"],
           ["Collect photos", "Loose attachments to match to names", "Uploaded with each application"],

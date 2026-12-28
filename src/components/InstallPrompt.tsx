@@ -8,7 +8,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>
 }
 
-const DISMISS_KEY = "passmark-install-dismissed-at"
+const DISMISS_KEY = "zonepass-install-dismissed-at"
 const DISMISS_DAYS = 7
 
 export function InstallPrompt({ context }: { context: "guard" | "vendor" | "default" }) {
@@ -47,8 +47,8 @@ export function InstallPrompt({ context }: { context: "guard" | "vendor" | "defa
   if (!visible) return null
 
   const copy = context === "guard"
-    ? "Install Passmark on your phone for fast on-site scanning, even offline."
-    : "Install Passmark for one-tap access and offline support."
+    ? "Install Zonepass on your phone for fast on-site scanning, even offline."
+    : "Install Zonepass for one-tap access and offline support."
 
   return (
     <div className="fixed bottom-20 md:bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-96 z-50 bg-white border border-neutral-200 shadow-lg rounded-2xl p-4 flex gap-3 items-start">
@@ -56,7 +56,7 @@ export function InstallPrompt({ context }: { context: "guard" | "vendor" | "defa
         <Download className="w-5 h-5" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[14px] font-semibold text-neutral-900">Install Passmark</p>
+        <p className="text-[14px] font-semibold text-neutral-900">Install Zonepass</p>
         <p className="text-[13px] text-neutral-600 mt-0.5">{copy}</p>
         <div className="flex gap-2 mt-3">
           <button

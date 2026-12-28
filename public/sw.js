@@ -1,4 +1,4 @@
-/* Passmark Service Worker
+/* Zonepass Service Worker
  * - App-shell + static asset caching for all roles
  * - Offline fallback page
  * - Background Sync for the vendor submission queue and the
@@ -6,7 +6,7 @@
  *   listens for "sync" events and pings clients to drain the queues).
  */
 
-const VERSION = "passmark-sw-v1"
+const VERSION = "zonepass-sw-v1"
 const SHELL_CACHE = `${VERSION}-shell`
 const RUNTIME_CACHE = `${VERSION}-runtime`
 
@@ -122,7 +122,7 @@ self.addEventListener("fetch", (event) => {
 // We don't drain queues directly here because outbox lives in
 // IndexedDB owned by the client app; instead we wake the client.
 self.addEventListener("sync", (event) => {
-  if (event.tag === "passmark-scan-sync" || event.tag === "passmark-form-sync") {
+  if (event.tag === "zonepass-scan-sync" || event.tag === "zonepass-form-sync") {
     event.waitUntil(notifyClients({ type: "SYNC", tag: event.tag }))
   }
 })
@@ -134,14 +134,14 @@ async function notifyClients(payload) {
 
 // ── Web Push ─────────────────────────────────────────────────
 self.addEventListener("push", (event) => {
-  let data = { title: "Passmark", body: "" }
+  let data = { title: "Zonepass", body: "" }
   try {
     if (event.data) data = event.data.json()
   } catch {
     if (event.data) data.body = event.data.text()
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Passmark", {
+    self.registration.showNotification(data.title || "Zonepass", {
       body: data.body || "",
       icon: "/logo.png",
       badge: "/favicon.png",

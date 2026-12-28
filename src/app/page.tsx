@@ -12,17 +12,17 @@ const description =
 
 export const metadata = {
   ...pageMetadata({ title: "Event Accreditation Software in India", description, path: "/" }),
-  title: { absolute: "Event Accreditation Software in India | Passmark" },
+  title: { absolute: "Event Accreditation Software in India | Zonepass" },
 }
 
 const schema = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Passmark", url: SITE_URL, logo: `${SITE_URL}/logo.png` },
-    { "@type": "WebSite", name: "Passmark", url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } },
+    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Zonepass", url: SITE_URL, logo: `${SITE_URL}/logo.png` },
+    { "@type": "WebSite", name: "Zonepass", url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } },
     {
       "@type": "SoftwareApplication",
-      name: "Passmark",
+      name: "Zonepass",
       description,
       url: SITE_URL,
       applicationCategory: "BusinessApplication",

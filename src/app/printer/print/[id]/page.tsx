@@ -70,7 +70,7 @@ export default function PrintCardPage({
         {/* Front */}
         <div className="card-face card-front">
           <div className="card-header">
-            <span className="card-org">{a?.vendor_profiles?.org_name ?? "PASSMARK"}</span>
+            <span className="card-org">{a?.vendor_profiles?.org_name ?? "ZONEPASS"}</span>
             <span className="card-tag">ACCREDITED</span>
           </div>
           <div className="card-body">

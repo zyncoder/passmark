@@ -12,7 +12,7 @@ export function Header() {
   return (
     <header className="fixed top-0 w-full z-50 bg-white border-b border-neutral-200">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/" aria-label="Passmark home">
+        <Link href="/" aria-label="Zonepass home">
           <Logo size={28} />
         </Link>
         <nav aria-label="Main" className="hidden md:flex items-center gap-8 text-[14px] font-medium text-neutral-600">

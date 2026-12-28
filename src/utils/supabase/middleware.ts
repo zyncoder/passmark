@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { dashboardForRole, isRoleRoute, resolveRole, type Role } from '@/lib/roles'
 
-const ROLE_COOKIE = 'passmark.role'
+const ROLE_COOKIE = 'zonepass.role'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })

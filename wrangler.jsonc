@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "passmark",
+  "name": "zonepass",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-05-01",
   "compatibility_flags": [
@@ -23,14 +23,15 @@
    * Cloudflare CI. The values below are placeholders for `wrangler dev`.
    */
   "vars": {
-    "VAPID_SUBJECT": "mailto:ops@passmark.in",
-    "EMAIL_FROM": "Passmark <noreply@passmark.in>"
+    // Sender for all email, e.g. "Zonepass <noreply@your-domain>". The domain must be
+    // verified in Resend. While this is empty, no email is sent.
+    "EMAIL_FROM": ""
   }
   /**
    * Secrets — DO NOT commit. Set via:
    *
    *   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-   *   wrangler secret put PASSMARK_QR_HMAC_SECRET
+   *   wrangler secret put ZONEPASS_QR_HMAC_SECRET
    *   wrangler secret put VAPID_PRIVATE_KEY
    *   wrangler secret put RESEND_API_KEY   (EMAIL_FROM must be on a domain verified in Resend)
    *   wrangler secret put NEXT_PUBLIC_SUPABASE_URL

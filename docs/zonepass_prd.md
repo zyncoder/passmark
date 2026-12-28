@@ -1,5 +1,5 @@
 # Product Requirements Document
-## Passmark — Event Accreditation Platform
+## Zonepass — Event Accreditation Platform
 **Version:** 1.0  
 **Status:** Draft  
 **Owner:** Product  
@@ -10,7 +10,7 @@
 ## 1. Overview
 
 ### 1.1 Product Summary
-Passmark is a SaaS accreditation management platform for event organizers. It enables vendors, press representatives, and other stakeholders to submit accreditation applications, and gives event administrators full control over review, approval, and badge generation — at a fraction of the cost of incumbent solutions.
+Zonepass is a SaaS accreditation management platform for event organizers. It enables vendors, press representatives, and other stakeholders to submit accreditation applications, and gives event administrators full control over review, approval, and badge generation — at a fraction of the cost of incumbent solutions.
 
 ### 1.2 Problem Statement
 Event organizers managing vendor/media accreditation manually — via email, Google Forms, or expensive bundled tools like BookMyShow's internal Accred system — face fragmented workflows, no audit trail, and slow turnaround on credential issuance. Mid-market organizers (film festivals, trade expos, corporate summits, sports tournaments) have no affordable, purpose-built alternative.

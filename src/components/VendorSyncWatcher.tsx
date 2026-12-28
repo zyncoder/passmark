@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast"
 
 /**
  * Drains the vendor submission outbox whenever the browser comes back online
- * or the service worker fires a passmark-form-sync event. Mounted inside the
+ * or the service worker fires a zonepass-form-sync event. Mounted inside the
  * vendor layout.
  */
 export function VendorSyncWatcher() {
@@ -47,7 +47,7 @@ export function VendorSyncWatcher() {
     window.addEventListener("online", onOnline)
 
     const onMsg = (event: MessageEvent) => {
-      if (event.data?.type === "SYNC" && event.data.tag === "passmark-form-sync") flush()
+      if (event.data?.type === "SYNC" && event.data.tag === "zonepass-form-sync") flush()
     }
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("message", onMsg)

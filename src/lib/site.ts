@@ -5,7 +5,7 @@ import type { Metadata } from "next"
  * Change it here once a custom domain points at the Worker. A canonical link to
  * an address that doesn't serve this site keeps pages out of search results.
  */
-export const SITE_URL = "https://passmark.rajeevroyuni.workers.dev"
+export const SITE_URL = "https://zonepass.rajeevroyuni.workers.dev"
 
 /** Public pages other than the homepage. Drives the sitemap and footer. */
 export const PAGES = [
@@ -28,7 +28,7 @@ export function pageMetadata({ title, description, path, type = "website" }: {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, type, siteName: "Passmark", locale: "en_IN", images: ["/og.png"] },
+    openGraph: { title, description, url: path, type, siteName: "Zonepass", locale: "en_IN", images: ["/og.png"] },
     twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
   }
 }

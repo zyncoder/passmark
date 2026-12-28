@@ -66,7 +66,7 @@ export function LoginForm({ redirectTo, emailPlaceholder, role, children }: Logi
     setIsLoading(true)
     setFormError(null)
     const error = await signIn(data).catch(
-      () => "We couldn't reach Passmark. Check your connection and try again."
+      () => "We couldn't reach Zonepass. Check your connection and try again."
     )
     if (error) {
       setFormError(error)

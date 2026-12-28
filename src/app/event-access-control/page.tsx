@@ -15,7 +15,7 @@ export default function Page() {
       path={path}
       title={title}
       description={description}
-      intro="Venue networks tend to fail when the crowd arrives. Passmark keeps the pass list on the guard's phone, so backstage, media and production gates keep working."
+      intro="Venue networks tend to fail when the crowd arrives. Zonepass keeps the pass list on the guard's phone, so backstage, media and production gates keep working."
       related={["/guides/event-accreditation-zones", "/vendor-pass-management", "/guides/what-is-event-accreditation"]}
     >
       <h2>What a guard sees</h2>
@@ -42,7 +42,7 @@ export default function Page() {
       <p><strong>One limit to plan for:</strong> a phone that is offline cannot know about a pass you cancelled a minute ago. Sync every phone just before opening, and again after cancelling a pass that matters.</p>
 
       <h2>Can someone fake a pass?</h2>
-      <p>Anyone can make a QR code, but each Passmark pass has its own ID that must match the approved list on the phone. A made-up code is not on the list, so it is refused. A photocopy of a genuine pass would still match, which is why the photo matters: the code says the pass is real, and the photo says it belongs to this person.</p>
+      <p>Anyone can make a QR code, but each Zonepass pass has its own ID that must match the approved list on the phone. A made-up code is not on the list, so it is refused. A photocopy of a genuine pass would still match, which is why the photo matters: the code says the pass is real, and the photo says it belongs to this person.</p>
 
       <h2>Setting up your gates</h2>
       <ul>

@@ -4,12 +4,11 @@ import { SITE_URL } from "@/lib/site"
 /**
  * Transactional email through Resend's HTTP API.
  *
- * Needs RESEND_API_KEY. EMAIL_FROM must use a domain verified in Resend.
+ * Needs RESEND_API_KEY and EMAIL_FROM, whose domain must be verified in Resend.
  * Sending never throws: callers get `sent: false` and decide what to tell the
  * admin, because a failed email must not undo the action that triggered it.
  */
 
-const DEFAULT_FROM = "Passmark <noreply@passmark.in>"
 const BATCH_LIMIT = 100
 
 export interface Email {
@@ -20,7 +19,7 @@ export interface Email {
 }
 
 export function isEmailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY)
+  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM)
 }
 
 export function isValidEmail(value: string): boolean {
@@ -33,8 +32,8 @@ export function siteUrl(path: string): string {
 
 async function post(path: string, body: unknown, idempotencyKey: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY
-  if (!key) {
-    console.error("Email not sent: RESEND_API_KEY is not set")
+  if (!key || !process.env.EMAIL_FROM) {
+    console.error("Email not sent: RESEND_API_KEY or EMAIL_FROM is not set")
     return false
   }
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -61,7 +60,7 @@ async function post(path: string, body: unknown, idempotencyKey: string): Promis
 }
 
 const payload = ({ to, ...rest }: Email) => ({
-  from: process.env.EMAIL_FROM || DEFAULT_FROM,
+  from: process.env.EMAIL_FROM,
   to: [to],
   ...rest,
 })
@@ -111,7 +110,7 @@ function render({ heading, intro, details = [], action, footer }: Content): Pick
 
   const html = `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#f5f5f3;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1a1a18">
 <div style="max-width:520px;margin:0 auto;padding:32px;background:#ffffff;border-radius:8px">
-<p style="margin:0 0 24px;font-weight:bold;color:#2D6A2E">Passmark</p>
+<p style="margin:0 0 24px;font-weight:bold;color:#2D6A2E">Zonepass</p>
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">${escapeHtml(heading)}</h1>
 <p style="margin:0 0 20px">${escapeHtml(intro)}</p>
 ${rows}
@@ -134,13 +133,13 @@ const WELCOME = {
 export function welcomeEmail(role: keyof typeof WELCOME, to: string, password: string): Email {
   return {
     to,
-    subject: "Your Passmark login",
+    subject: "Your Zonepass login",
     ...render({
-      heading: "Your Passmark account is ready",
+      heading: "Your Zonepass account is ready",
       intro: WELCOME[role].intro,
       details: [["Email", to], ["Temporary password", password]],
       action: { label: "Log in", url: siteUrl(WELCOME[role].path) },
-      footer: "Keep this password private. Passmark will never ask you for it.",
+      footer: "Keep this password private. Zonepass will never ask you for it.",
     }),
   }
 }
@@ -174,7 +173,7 @@ export function passwordResetEmail(to: string, tokenHash: string): Email {
   // The token sits after the # so it never reaches server logs or referrers.
   return {
     to,
-    subject: "Reset your Passmark password",
+    subject: "Reset your Zonepass password",
     ...render({
       heading: "Reset your password",
       intro: "Use this link to choose a new password. It works once and expires soon.",

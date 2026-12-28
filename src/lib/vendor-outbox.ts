@@ -25,7 +25,7 @@ let _db: Promise<IDBPDatabase<VendorDB>> | null = null
 
 function getDB() {
   if (!_db) {
-    _db = openDB<VendorDB>("passmark-vendor", 1, {
+    _db = openDB<VendorDB>("zonepass-vendor", 1, {
       upgrade(db) {
         if (!db.objectStoreNames.contains("pending")) {
           db.createObjectStore("pending", { keyPath: "id", autoIncrement: true })

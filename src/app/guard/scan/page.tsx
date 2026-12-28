@@ -28,10 +28,10 @@ const RESULT_DISPLAY_MS = 2500
 
 function getDeviceId(): string {
   if (typeof window === "undefined") return "ssr"
-  let v = localStorage.getItem("passmark-device-id")
+  let v = localStorage.getItem("zonepass-device-id")
   if (!v) {
     v = `${navigator.platform || "web"}-${Math.random().toString(36).slice(2, 10)}`
-    localStorage.setItem("passmark-device-id", v)
+    localStorage.setItem("zonepass-device-id", v)
   }
   return v
 }
@@ -211,7 +211,7 @@ export default function GuardScanPage() {
       if (navigator.onLine) {
         flushScanOutbox().catch(() => {})
       } else {
-        requestBackgroundSync("passmark-scan-sync").catch(() => {})
+        requestBackgroundSync("zonepass-scan-sync").catch(() => {})
       }
 
       setTimeout(() => setResult(null), RESULT_DISPLAY_MS)

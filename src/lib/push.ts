@@ -1,4 +1,5 @@
 import webpush from "web-push"
+import { SITE_URL } from "./site"
 import { createAdminClient } from "./supabase-admin"
 
 let configured = false
@@ -7,7 +8,7 @@ function configure() {
   if (configured) return
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
   const priv = process.env.VAPID_PRIVATE_KEY
-  const subject = process.env.VAPID_SUBJECT || "mailto:ops@passmark.in"
+  const subject = process.env.VAPID_SUBJECT || SITE_URL
   if (!pub || !priv) return // push disabled
   webpush.setVapidDetails(subject, pub, priv)
   configured = true

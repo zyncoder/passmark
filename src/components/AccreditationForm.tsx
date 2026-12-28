@@ -225,7 +225,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
         try {
           const reg = await navigator.serviceWorker?.ready
           const sync = (reg as unknown as { sync?: { register(tag: string): Promise<void> } })?.sync
-          if (sync) await sync.register("passmark-form-sync")
+          if (sync) await sync.register("zonepass-form-sync")
         } catch {}
         setWasQueued(true)
       }
