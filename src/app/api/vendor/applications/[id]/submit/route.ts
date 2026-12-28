@@ -41,7 +41,12 @@ export async function POST(
       updated_at: new Date().toISOString(),
     })
     .eq("id", id)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) {
+    // Raised by the database when the quota is used up or the row is locked.
+    // 409 tells the offline queue that retrying won't help.
+    const refused = error.code === "P0001" || error.code === "42501"
+    return NextResponse.json({ error: error.message }, { status: refused ? 409 : 500 })
+  }
 
   await logActivity(supabase, {
     eventId: app.event_id,

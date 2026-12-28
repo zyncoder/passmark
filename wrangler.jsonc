@@ -24,7 +24,8 @@
    */
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://passmark.in",
-    "VAPID_SUBJECT": "mailto:ops@passmark.in"
+    "VAPID_SUBJECT": "mailto:ops@passmark.in",
+    "EMAIL_FROM": "Passmark <noreply@passmark.in>"
   }
   /**
    * Secrets — DO NOT commit. Set via:
@@ -32,6 +33,7 @@
    *   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
    *   wrangler secret put PASSMARK_QR_HMAC_SECRET
    *   wrangler secret put VAPID_PRIVATE_KEY
+   *   wrangler secret put RESEND_API_KEY   (EMAIL_FROM must be on a domain verified in Resend)
    *   wrangler secret put NEXT_PUBLIC_SUPABASE_URL
    *   wrangler secret put NEXT_PUBLIC_SUPABASE_ANON_KEY
    *   wrangler secret put NEXT_PUBLIC_VAPID_PUBLIC_KEY

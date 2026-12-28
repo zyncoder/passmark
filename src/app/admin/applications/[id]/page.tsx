@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import { Field, fieldClass, fieldErrorClass } from "@/components/ui/input"
 import { cn, idTypeLabel } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
-import { sendEmail, EmailTemplates } from "@/lib/email"
 
 type Decision = "approve" | "reject" | "request-info"
 
@@ -103,20 +102,11 @@ export default function AdminApplicationReviewPage({
       const result = await res.json()
       if (!res.ok) throw new Error(result.error ?? "Action failed")
 
-      addToast(`Status updated: ${STATUS_LABEL[decision]}`, "success")
-      if (decision !== "approve") {
-        await sendEmail({
-          to: app.email,
-          subject: `Application Update: ${STATUS_LABEL[decision]}`,
-          body: EmailTemplates.statusChange(STATUS_LABEL[decision], remarks),
-        })
-      } else {
-        await sendEmail({
-          to: app.email,
-          subject: `Application Approved`,
-          body: EmailTemplates.statusChange("Approved"),
-        })
-      }
+      addToast(
+        `Status updated: ${STATUS_LABEL[decision]}` +
+          (result.emailSent ? "" : ". The vendor could not be emailed."),
+        result.emailSent ? "success" : "error"
+      )
       await load()
     } catch (e: any) {
       addToast(e.message ?? "Action failed", "error")

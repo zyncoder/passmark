@@ -140,7 +140,8 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
     let savedAppId = applicationId
 
     if (applicationId) {
-      await supabase.from('applications').update(appPayload).eq('id', applicationId)
+      const { error } = await supabase.from('applications').update(appPayload).eq('id', applicationId)
+      if (error) throw error
     } else {
       const { data: newApp, error } = await supabase.from('applications').insert(appPayload).select().single()
       if (error) throw error
@@ -201,7 +202,15 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
 
       try {
         const res = await fetch(`/api/vendor/applications/${id}/submit`, { method: "POST" })
-        if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error || "submit failed")
+        if (res.status === 409) {
+          // Refused, not offline: the draft is saved, so say why and stay on it.
+          const { error } = await res.json().catch(() => ({}))
+          addToast(`${error || "This application can't be submitted."} Your draft is saved.`, "error")
+          setIsSubmitting(false)
+          if (!applicationId) router.push(`/form/${id}/edit`)
+          return
+        }
+        if (!res.ok) throw new Error("submit failed")
       } catch (err) {
         // Network down or server errored — queue the submission and tell
         // the SW to retry it via Background Sync.

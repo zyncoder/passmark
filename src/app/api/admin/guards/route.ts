@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
 import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
+import { isValidEmail, sendEmail, welcomeEmail } from "@/lib/email"
+import { generateTempPassword } from "@/lib/temp-password"
 
 export const runtime = "nodejs"
 
-function generateTempPassword(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
-  let s = ""
-  for (let i = 0; i < 10; i++) s += chars.charAt(Math.floor(Math.random() * chars.length))
-  return s + "!1Aa"
-}
 
 export async function POST(request: NextRequest) {
   const caller = await assertCaller(request.headers.get("Authorization"), "admin")
@@ -18,7 +14,7 @@ export async function POST(request: NextRequest) {
   const email = (body?.email ?? "").trim().toLowerCase()
   const eventId: string | null = body?.eventId ?? null
   const zoneIds: string[] = Array.isArray(body?.zoneIds) ? body.zoneIds : []
-  if (!email) return NextResponse.json({ error: "Email required" }, { status: 400 })
+  if (!isValidEmail(email)) return NextResponse.json({ error: "Enter a valid email address" }, { status: 400 })
 
   const admin = createAdminClient()
   const tempPassword = generateTempPassword()
@@ -56,5 +52,16 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  return NextResponse.json({ success: true, userId: created.user.id, tempPassword })
+  const emailSent = await sendEmail(
+    welcomeEmail("guard", email, tempPassword),
+    `welcome/${created.user.id}`
+  )
+
+  // The password only goes back to the admin when they have to pass it on.
+  return NextResponse.json({
+    success: true,
+    userId: created.user.id,
+    emailSent,
+    ...(emailSent ? {} : { tempPassword }),
+  })
 }

@@ -1,13 +1,18 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { isValidEmail, sendEmail, welcomeEmail } from '@/lib/email'
+import { generateTempPassword } from '@/lib/temp-password'
+
+export const runtime = 'nodejs'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { email, orgName, quota, designation } = body
+    const { orgName, quota, designation } = body
+    const email = String(body.email ?? '').trim().toLowerCase()
 
-    if (!email || !orgName) {
-      return NextResponse.json({ error: 'Email and organisation name are required' }, { status: 400 })
+    if (!isValidEmail(email) || !orgName) {
+      return NextResponse.json({ error: 'A valid email and organisation name are required' }, { status: 400 })
     }
 
     // Use Service Role Key for admin operations
@@ -93,23 +98,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `Profile creation failed: ${profileError.message}` }, { status: 500 })
     }
 
+    const emailSent = await sendEmail(
+      welcomeEmail('vendor', email, tempPassword),
+      `welcome/${newUser.user.id}`
+    )
+
+    // The password only goes back to the admin when they have to pass it on.
     return NextResponse.json({
       success: true,
       userId: newUser.user.id,
-      tempPassword,
+      emailSent,
+      ...(emailSent ? {} : { tempPassword }),
       message: `Vendor account created for ${email}`,
     })
 
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 })
   }
-}
-
-function generateTempPassword(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
-  let password = ''
-  for (let i = 0; i < 10; i++) {
-    password += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return password + '!1Aa' // Ensure it meets complexity requirements
 }

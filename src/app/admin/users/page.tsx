@@ -12,7 +12,6 @@ import { Input } from "@/components/ui/input"
 import { Tabs } from "@/components/ui/tabs"
 import { Dialog } from "@/components/ui/dialog"
 import { useToast } from "@/hooks/use-toast"
-import { EmailTemplates, sendEmail } from "@/lib/email"
 
 type Tab = "vendors" | "printers" | "guards"
 
@@ -32,6 +31,8 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = React.useState<any>(null)
   const [newQuota, setNewQuota] = React.useState("")
   const [isSubmitting, setIsSubmitting] = React.useState(false)
+  // Accounts whose login email failed: the admin has to pass these on.
+  const [unsentLogins, setUnsentLogins] = React.useState<{ email: string; password: string }[]>([])
 
   const [isAddVendorOpen, setIsAddVendorOpen] = React.useState(false)
   const [newVendor, setNewVendor] = React.useState({ email: "", orgName: "", quota: "5" })
@@ -96,12 +97,8 @@ export default function AdminUsersPage() {
       })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || "Failed to invite vendor")
-      await sendEmail({
-        to: newVendor.email,
-        subject: "Passmark Platform Invitation",
-        body: EmailTemplates.vendorWelcome(newVendor.email, result.tempPassword),
-      })
-      addToast(`Vendor account created for ${newVendor.email}`, "success")
+      if (result.emailSent) addToast(`Login details sent to ${newVendor.email}`, "success")
+      else setUnsentLogins([{ email: newVendor.email, password: result.tempPassword }])
       setIsAddVendorOpen(false)
       setNewVendor({ email: "", orgName: "", quota: "5" })
       load()
@@ -123,12 +120,8 @@ export default function AdminUsersPage() {
       })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || "Failed to create printer")
-      await sendEmail({
-        to: newPrinter.email,
-        subject: "Passmark Printer Account",
-        body: EmailTemplates.vendorWelcome(newPrinter.email, result.tempPassword),
-      })
-      addToast(`Printer account created for ${newPrinter.email}`, "success")
+      if (result.emailSent) addToast(`Login details sent to ${newPrinter.email}`, "success")
+      else setUnsentLogins([{ email: newPrinter.email, password: result.tempPassword }])
       setIsAddPrinterOpen(false)
       setNewPrinter({ email: "" })
       load()
@@ -153,12 +146,8 @@ export default function AdminUsersPage() {
       })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || "Failed to create guard")
-      await sendEmail({
-        to: newGuard.email,
-        subject: "Passmark Guard App Invitation",
-        body: EmailTemplates.vendorWelcome(newGuard.email, result.tempPassword),
-      })
-      addToast(`Guard account created for ${newGuard.email}`, "success")
+      if (result.emailSent) addToast(`Login details sent to ${newGuard.email}`, "success")
+      else setUnsentLogins([{ email: newGuard.email, password: result.tempPassword }])
       setIsAddGuardOpen(false)
       setNewGuard({ email: "", zoneIds: new Set() })
       load()
@@ -233,6 +222,15 @@ export default function AdminUsersPage() {
     )
   }
 
+  const copyLogins = async () => {
+    try {
+      await navigator.clipboard.writeText(unsentLogins.map((l) => `${l.email}\t${l.password}`).join("\n"))
+      addToast("Copied", "success")
+    } catch {
+      addToast("Copy failed. Select the text instead.", "error")
+    }
+  }
+
   const handleCSVPick = (file: File) => {
     Papa.parse(file, {
       header: true,
@@ -265,6 +263,11 @@ export default function AdminUsersPage() {
       addToast(
         `Imported ${result.counts.created} · ${result.counts.exists} existed · ${result.counts.error} errors`,
         result.counts.error ? "error" : "success"
+      )
+      setUnsentLogins(
+        result.results
+          .filter((r: any) => r.tempPassword)
+          .map((r: any) => ({ email: r.email, password: r.tempPassword }))
       )
       setIsImportOpen(false)
       setImportPreview([])
@@ -591,6 +594,33 @@ export default function AdminUsersPage() {
               </table>
             </div>
           )}
+        </div>
+      </Dialog>
+
+      <Dialog
+        isOpen={unsentLogins.length > 0}
+        onClose={() => setUnsentLogins([])}
+        title="Login email not sent"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setUnsentLogins([])}>Done</Button>
+            <Button onClick={copyLogins}>Copy</Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-[14px] text-neutral-600">
+            {unsentLogins.length === 1 ? "The account was created" : `${unsentLogins.length} accounts were created`}, but we
+            couldn&apos;t email the login details. Share them yourself. You won&apos;t see them here again.
+          </p>
+          <ul className="max-h-60 overflow-y-auto divide-y divide-neutral-200 border border-neutral-200 rounded-lg text-[14px]">
+            {unsentLogins.map((l) => (
+              <li key={l.email} className="px-3 py-2">
+                <span className="block break-all text-neutral-600">{l.email}</span>
+                <code className="break-all">{l.password}</code>
+              </li>
+            ))}
+          </ul>
         </div>
       </Dialog>
     </div>

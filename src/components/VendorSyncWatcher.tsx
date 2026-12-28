@@ -25,6 +25,12 @@ export function VendorSyncWatcher() {
           method: "POST",
         })
         if (res.ok) flushed.push(p.id!)
+        else if (res.status === 409) {
+          // Refused for good (quota used up, already reviewed): stop retrying.
+          await clearPending([p.id!])
+          const { error } = await res.json().catch(() => ({}))
+          addToast(error || "A queued application could not be submitted.", "error")
+        }
       } catch {
         /* still offline, leave queued */
       }

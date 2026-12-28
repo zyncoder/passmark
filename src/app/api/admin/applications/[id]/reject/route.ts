@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
 import { logActivity } from "@/lib/activity"
+import { emailVendorDecision } from "@/lib/decision-email"
 import { sendPushToUser } from "@/lib/push"
 
 export const runtime = "nodejs"
@@ -20,10 +21,11 @@ export async function POST(
 
   const { id: applicationId } = await ctx.params
   const supabase = createAdminClient()
+  const decidedAt = new Date().toISOString()
 
   const { data: app } = await supabase
     .from("applications")
-    .select("id, event_id, user_id, first_name")
+    .select("id, event_id, user_id, first_name, last_name")
     .eq("id", applicationId)
     .single()
 
@@ -34,7 +36,7 @@ export async function POST(
     .update({
       status: "REJECTED",
       admin_remarks: remarks,
-      decided_at: new Date().toISOString(),
+      decided_at: decidedAt,
       decided_by: caller.userId,
       updated_at: new Date().toISOString(),
     })
@@ -60,5 +62,7 @@ export async function POST(
     })
   }
 
-  return NextResponse.json({ success: true })
+  const emailSent = await emailVendorDecision(supabase, { ...app, decision: "rejected", remarks, decidedAt })
+
+  return NextResponse.json({ success: true, emailSent })
 }

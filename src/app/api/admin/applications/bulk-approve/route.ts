@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
 import { mintCredentialQr } from "@/lib/qr"
 import { logActivity } from "@/lib/activity"
+import { emailVendorsApproved } from "@/lib/decision-email"
 
 export const runtime = "nodejs"
 
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
 
   const { data: apps, error: fetchErr } = await supabase
     .from("applications")
-    .select("id, event_id, status")
+    .select("id, event_id, status, user_id, first_name, last_name")
     .in("id", ids)
 
   if (fetchErr) return NextResponse.json({ error: fetchErr.message }, { status: 500 })
@@ -100,8 +101,15 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  const approvedIds = new Set(results.filter((r) => r.credentialId).map((r) => r.applicationId))
+  const emailsUnsent = await emailVendorsApproved(
+    supabase,
+    candidates.filter((a) => approvedIds.has(a.id))
+  )
+
   return NextResponse.json({
     success: true,
+    emailsUnsent,
     processed: results.length,
     skipped: ids.length - candidates.length,
     results,

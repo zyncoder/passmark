@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
 import { mintCredentialQr } from "@/lib/qr"
 import { logActivity } from "@/lib/activity"
+import { emailVendorDecision } from "@/lib/decision-email"
 import { sendPushToUser, sendPushToRole } from "@/lib/push"
 
 export const runtime = "nodejs"
@@ -16,6 +17,7 @@ export async function POST(
 
   const { id: applicationId } = await ctx.params
   const supabase = createAdminClient()
+  const decidedAt = new Date().toISOString()
 
   const { data: app, error: appErr } = await supabase
     .from("applications")
@@ -43,7 +45,7 @@ export async function POST(
     .update({
       status: "APPROVED",
       admin_remarks: null,
-      decided_at: new Date().toISOString(),
+      decided_at: decidedAt,
       decided_by: caller.userId,
       updated_at: new Date().toISOString(),
     })
@@ -135,8 +137,11 @@ export async function POST(
     url: "/printer/queue",
   })
 
+  const emailSent = await emailVendorDecision(supabase, { ...app, decision: "approved", decidedAt })
+
   return NextResponse.json({
     success: true,
+    emailSent,
     credentialId,
     qrDataUrl: qr.dataUrl,
   })

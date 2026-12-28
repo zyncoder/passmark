@@ -97,8 +97,9 @@ export default function AdminApplicationsPage() {
       const failures = result.results.filter((r: any) => r.error).length
       addToast(
         `Approved ${result.processed - failures} of ${selected.size}` +
-          (failures ? ` (${failures} failed)` : ""),
-        failures ? "error" : "success"
+          (failures ? ` (${failures} failed)` : "") +
+          (result.emailsUnsent ? `. ${result.emailsUnsent} vendor emails were not sent.` : ""),
+        failures || result.emailsUnsent ? "error" : "success"
       )
       setSelected(new Set())
       await load()

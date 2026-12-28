@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
+import { randomUUID } from "node:crypto"
 import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
+import { isValidEmail, sendEmails, welcomeEmail } from "@/lib/email"
+import { generateTempPassword } from "@/lib/temp-password"
 
 export const runtime = "nodejs"
 
@@ -9,13 +12,6 @@ interface VendorRow {
   email: string
   designation?: string
   quota?: number
-}
-
-function generateTempPassword(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
-  let s = ""
-  for (let i = 0; i < 10; i++) s += chars.charAt(Math.floor(Math.random() * chars.length))
-  return s + "!1Aa"
 }
 
 export async function POST(request: NextRequest) {
@@ -44,8 +40,8 @@ export async function POST(request: NextRequest) {
   for (const row of rows) {
     const email = (row.email ?? "").trim().toLowerCase()
     const org = (row.org_name ?? "").trim()
-    if (!email || !org) {
-      results.push({ email, status: "error", reason: "email and org_name required" })
+    if (!isValidEmail(email) || !org) {
+      results.push({ email, status: "error", reason: "valid email and org_name required" })
       continue
     }
 
@@ -89,6 +85,16 @@ export async function POST(request: NextRequest) {
 
     results.push({ email, status: "created", tempPassword })
   }
+
+  const invited = results.filter((r) => r.status === "created")
+  const sent = await sendEmails(
+    invited.map((r) => welcomeEmail("vendor", r.email, r.tempPassword!)),
+    `welcome-import/${randomUUID()}`
+  )
+  // Passwords only go back to the admin when they have to pass them on.
+  invited.forEach((r, i) => {
+    if (sent[i]) delete r.tempPassword
+  })
 
   return NextResponse.json({
     success: true,
