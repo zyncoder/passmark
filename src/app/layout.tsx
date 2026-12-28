@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -9,19 +10,13 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Passmark — Event Accreditation Platform",
+    default: "Passmark — Event Accreditation Software",
     template: "%s | Passmark",
   },
   description:
-    "The modern accreditation platform for event organizers. Review vendor applications, issue passes, and check them at the gate.",
-  keywords: [
-    "accreditation",
-    "event management",
-    "vendor passes",
-    "credential management",
-    "event security",
-  ],
+    "Review vendor applications, issue passes, and check them at the gate.",
   authors: [{ name: "Passmark" }],
   manifest: "/manifest.webmanifest",
   applicationName: "Passmark",
@@ -29,21 +24,6 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "default",
     title: "Passmark",
-  },
-  openGraph: {
-    title: "Passmark — Event Accreditation Platform",
-    description:
-      "Review vendor applications, issue passes, and check them at the gate.",
-    url: "https://passmark.in",
-    siteName: "Passmark",
-    type: "website",
-    locale: "en_IN",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Passmark — Event Accreditation Platform",
-    description:
-      "The modern accreditation platform for event organizers.",
   },
   robots: {
     index: true,

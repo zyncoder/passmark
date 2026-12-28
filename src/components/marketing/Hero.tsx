@@ -40,11 +40,11 @@ export function Hero() {
     <section className="bg-neutral-50 border-b border-neutral-200 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 pt-28 pb-16 md:pt-36 md:pb-24 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-12 lg:gap-16 items-center">
         <div className="max-w-xl">
-          <h1 className="text-[40px] sm:text-[52px] lg:text-[60px] font-bold tracking-[-0.03em] leading-[1.05] text-balance">
-            The operating system for active events
+          <h1 className="text-[40px] sm:text-[50px] lg:text-[56px] font-bold tracking-[-0.03em] leading-[1.05] text-balance">
+            Event accreditation software for vendor and crew passes
           </h1>
           <p className="mt-6 text-[17px] sm:text-lg text-neutral-600 leading-relaxed">
-            Unified control over vendor accreditations, access zones, and credential workflows, built for modern event organizers.
+            Collect applications, approve them, print passes and check them at the gate. Built for event organizers in India.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/login" className={buttonClass("default", "h-12 px-7 text-[15px]")}>Get started</Link>

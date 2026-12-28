@@ -16,9 +16,9 @@ export function Header() {
           <Logo size={28} />
         </Link>
         <nav aria-label="Main" className="hidden md:flex items-center gap-8 text-[14px] font-medium text-neutral-600">
-          <a href="#features" className="hover:text-neutral-900 transition-colors">Features</a>
-          <a href="#how-it-works" className="hover:text-neutral-900 transition-colors">How it works</a>
-          <a href="#pricing" className="hover:text-neutral-900 transition-colors">Pricing</a>
+          <Link href="/#features" className="hover:text-neutral-900 transition-colors">Features</Link>
+          <Link href="/#how-it-works" className="hover:text-neutral-900 transition-colors">How it works</Link>
+          <Link href="/#pricing" className="hover:text-neutral-900 transition-colors">Pricing</Link>
         </nav>
         <div className="hidden md:flex items-center gap-3">
           <Link href="/login" className="text-[14px] font-medium text-neutral-600 hover:text-neutral-900 px-4 py-2 rounded-xl hover:bg-neutral-100 transition-all">
@@ -42,9 +42,9 @@ export function Header() {
       {/* Mobile Menu */}
       {mobileOpen && (
         <div className="md:hidden bg-white border-t border-neutral-200 px-6 py-4 space-y-3">
-          <a href="#features" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700 hover:text-brand transition-colors">Features</a>
-          <a href="#how-it-works" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700 hover:text-brand transition-colors">How it works</a>
-          <a href="#pricing" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700 hover:text-brand transition-colors">Pricing</a>
+          <Link href="/#features" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700 hover:text-brand transition-colors">Features</Link>
+          <Link href="/#how-it-works" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700 hover:text-brand transition-colors">How it works</Link>
+          <Link href="/#pricing" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700 hover:text-brand transition-colors">Pricing</Link>
           <hr className="border-neutral-200" />
           <Link href="/login" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700">Sign in</Link>
           <Link href="/login" onClick={() => setMobileOpen(false)} className={buttonClass("default", "w-full mt-2")}>Get started</Link>

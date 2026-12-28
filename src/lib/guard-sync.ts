@@ -78,7 +78,19 @@ export async function pullCredentialSync(): Promise<SyncResult> {
   }
 }
 
-export async function flushScanOutbox(): Promise<{ flushed: number; remaining: number; ok: boolean }> {
+type FlushResult = { flushed: number; remaining: number; ok: boolean }
+let flushing: Promise<FlushResult> | null = null
+
+/**
+ * Upload saved scans. Reconnecting fires several triggers at once, so callers
+ * share one upload; otherwise the same scans would be logged twice.
+ */
+export function flushScanOutbox(): Promise<FlushResult> {
+  flushing ??= uploadScans().finally(() => { flushing = null })
+  return flushing
+}
+
+async function uploadScans(): Promise<FlushResult> {
   const supabase = createClient()
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) return { flushed: 0, remaining: 0, ok: false }

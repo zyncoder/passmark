@@ -1,4 +1,5 @@
 import "server-only"
+import { SITE_URL } from "@/lib/site"
 
 /**
  * Transactional email through Resend's HTTP API.
@@ -27,7 +28,7 @@ export function isValidEmail(value: string): boolean {
 }
 
 export function siteUrl(path: string): string {
-  return new URL(path, process.env.NEXT_PUBLIC_SITE_URL || "https://passmark.in").toString()
+  return new URL(path, SITE_URL).toString()
 }
 
 async function post(path: string, body: unknown, idempotencyKey: string): Promise<boolean> {

@@ -9,7 +9,7 @@ const features = [
   {
     icon: ScanLine,
     title: "Checked at the gate",
-    description: "Every pass carries a signed QR code. Guards scan it on a phone to check the pass and its zones, even offline. When online, they see the holder's photo too.",
+    description: "Every pass carries its own QR code. Guards scan it on a phone to check the pass and its zones, even offline. When online, they see the holder's photo too.",
   },
   {
     icon: Users,

@@ -3,7 +3,6 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { CheckCircle2, XCircle, AlertCircle, RefreshCw } from "lucide-react"
-import { createClient } from "@/utils/supabase/client"
 import { QrScanner } from "@/components/QrScanner"
 import {
   enqueueScan,
@@ -71,7 +70,6 @@ function playTone(kind: "allow" | "deny" | "warn") {
 }
 
 export default function GuardScanPage() {
-  const supabase = createClient()
   const router = useRouter()
   const [activeZone, setActiveZone] = React.useState<{ id: string; name: string } | null>(null)
   const [result, setResult] = React.useState<ScanResult | null>(null)
@@ -197,21 +195,19 @@ export default function GuardScanPage() {
       else playTone("deny")
 
       // Persist + try to sync
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        await enqueueScan({
-          credentialId: credId,
-          guardId: user.id,
-          eventId: (await getMeta<string>("event_id")) ?? "",
-          zoneId: activeZone.id,
-          zoneLabel: activeZone.name,
-          outcome,
-          reason: res.reason ?? null,
-          scannedAt: new Date().toISOString(),
-          deviceId: getDeviceId(),
-          rawPayload: rawText,
-        })
-      }
+      // No auth lookup here: it needs the network, and offline scans were lost
+      // when it failed. The server takes the guard from the token on upload.
+      await enqueueScan({
+        credentialId: credId,
+        eventId: (await getMeta<string>("event_id")) ?? "",
+        zoneId: activeZone.id,
+        zoneLabel: activeZone.name,
+        outcome,
+        reason: res.reason ?? null,
+        scannedAt: new Date().toISOString(),
+        deviceId: getDeviceId(),
+        rawPayload: rawText,
+      })
       if (navigator.onLine) {
         flushScanOutbox().catch(() => {})
       } else {
@@ -220,7 +216,7 @@ export default function GuardScanPage() {
 
       setTimeout(() => setResult(null), RESULT_DISPLAY_MS)
     },
-    [activeZone, supabase]
+    [activeZone]
   )
 
   const handleResync = async () => {

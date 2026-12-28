@@ -23,7 +23,6 @@
    * Cloudflare CI. The values below are placeholders for `wrangler dev`.
    */
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://passmark.in",
     "VAPID_SUBJECT": "mailto:ops@passmark.in",
     "EMAIL_FROM": "Passmark <noreply@passmark.in>"
   }

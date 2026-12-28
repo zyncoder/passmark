@@ -30,7 +30,6 @@ export interface CachedZone {
 export interface OutboxScan {
   id?: number
   credentialId: string | null
-  guardId: string
   eventId: string
   zoneId: string
   zoneLabel: string
