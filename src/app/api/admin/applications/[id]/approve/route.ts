@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
 import { mintCredentialQr } from "@/lib/qr"
 import { logActivity } from "@/lib/activity"
+import { lockApprovedPhoto } from "@/lib/approved-photo"
 import { emailVendorDecision } from "@/lib/decision-email"
 import { sendPushToUser, sendPushToRole } from "@/lib/push"
 
@@ -21,7 +22,7 @@ export async function POST(
 
   const { data: app, error: appErr } = await supabase
     .from("applications")
-    .select("id, event_id, user_id, status, first_name, last_name, email")
+    .select("id, event_id, user_id, status, first_name, last_name, email, photo_path")
     .eq("id", applicationId)
     .single()
 
@@ -39,10 +40,21 @@ export async function POST(
     )
   }
 
+  let photo
+  try {
+    photo = await lockApprovedPhoto(supabase, app)
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Could not save the approved photo" },
+      { status: 500 }
+    )
+  }
+
   // 1) Flip application status
   const { error: updErr } = await supabase
     .from("applications")
     .update({
+      ...photo,
       status: "APPROVED",
       admin_remarks: null,
       decided_at: decidedAt,

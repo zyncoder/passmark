@@ -52,6 +52,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
   const [photoFile, setPhotoFile] = React.useState<File | null>(null)
   const [existingPhotoUrl, setExistingPhotoUrl] = React.useState<string | null>(null)
   const [photoError, setPhotoError] = React.useState<string | undefined>()
+  const createdId = React.useRef<string | undefined>(undefined)
   const [wasQueued, setWasQueued] = React.useState(false)
   const [review, setReview] = React.useState<{ status: BadgeStatus; remarks: string | null } | null>(null)
 
@@ -137,21 +138,24 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
       ...(status === 'SUBMITTED' ? { submitted_at: new Date().toISOString() } : {})
     }
 
-    let savedAppId = applicationId
+    // On a retry, update the draft the first attempt created.
+    const existingId = applicationId ?? createdId.current
+    let savedAppId = existingId
 
-    if (applicationId) {
-      const { error } = await supabase.from('applications').update(appPayload).eq('id', applicationId)
+    if (existingId) {
+      const { error } = await supabase.from('applications').update(appPayload).eq('id', existingId)
       if (error) throw error
     } else {
       const { data: newApp, error } = await supabase.from('applications').insert(appPayload).select().single()
       if (error) throw error
       savedAppId = newApp.id
+      createdId.current = newApp.id
     }
 
     if (!savedAppId) throw new Error("Failed to save application")
 
     // Save Zones
-    if (applicationId) {
+    if (existingId) {
       await supabase.from('application_zones').delete().eq('application_id', savedAppId)
     }
     if (data.zones && data.zones.length > 0) {
@@ -159,15 +163,18 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
       await supabase.from('application_zones').insert(zoneInserts)
     }
 
-    // Save Photo (Mocked for V1 if storage isn't fully set up, but we will try)
     if (photoFile) {
-      const ext = photoFile.name.split('.').pop()
+      const ext = photoFile.type === 'image/png' ? 'png' : 'jpg'
       const filePath = `${eventId}/${savedAppId}/photo.${ext}`
       const { error: uploadError } = await supabase.storage.from('application-photos').upload(filePath, photoFile, { upsert: true })
       
-      if (!uploadError) {
-        const { data: urlData } = supabase.storage.from('application-photos').getPublicUrl(filePath)
-        await supabase.from('applications').update({ photo_url: urlData.publicUrl, photo_path: filePath }).eq('id', savedAppId)
+      const { data: urlData } = supabase.storage.from('application-photos').getPublicUrl(filePath)
+      const { error: photoError } = uploadError
+        ? { error: uploadError }
+        : await supabase.from('applications').update({ photo_url: urlData.publicUrl, photo_path: filePath }).eq('id', savedAppId)
+      if (photoError) {
+        console.error('Photo upload failed', photoError.message)
+        throw new Error('The photo could not be uploaded. The other details are saved, so try again.')
       }
     }
 
@@ -235,6 +242,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
     if (fillAnother) {
       // Already on /form/new the component stays mounted, so clear it by hand.
       reset()
+      createdId.current = undefined
       setPhotoFile(null)
       setExistingPhotoUrl(null)
       setIsSubmitting(false)

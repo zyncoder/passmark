@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
 import { mintCredentialQr } from "@/lib/qr"
 import { logActivity } from "@/lib/activity"
+import { lockApprovedPhoto } from "@/lib/approved-photo"
 import { emailVendorsApproved } from "@/lib/decision-email"
 
 export const runtime = "nodejs"
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
 
   const { data: apps, error: fetchErr } = await supabase
     .from("applications")
-    .select("id, event_id, status, user_id, first_name, last_name")
+    .select("id, event_id, status, user_id, first_name, last_name, photo_path")
     .in("id", ids)
 
   if (fetchErr) return NextResponse.json({ error: fetchErr.message }, { status: 500 })
@@ -35,6 +36,7 @@ export async function POST(request: NextRequest) {
   for (const app of candidates) {
     const credentialId = randomUUID()
     try {
+      const photo = await lockApprovedPhoto(supabase, app)
       const qr = await mintCredentialQr({
         credentialId,
         eventId: app.event_id!,
@@ -58,6 +60,7 @@ export async function POST(request: NextRequest) {
       await supabase
         .from("applications")
         .update({
+          ...photo,
           status: "APPROVED",
           decided_at: new Date().toISOString(),
           decided_by: caller.userId,
