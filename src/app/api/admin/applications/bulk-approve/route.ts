@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   const supabase = createAdminClient()
 
   const { data: apps, error: fetchErr } = await supabase
-    .from("applications")
+    .from("passmark_applications")
     .select("id, event_id, status, user_id, first_name, last_name, photo_path")
     .in("id", ids)
 
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
         ts: Date.now(),
       })
 
-      const { error: credErr } = await supabase.from("credentials").insert({
+      const { error: credErr } = await supabase.from("passmark_credentials").insert({
         id: credentialId,
         event_id: app.event_id,
         application_id: app.id,
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       if (credErr) throw new Error(credErr.message)
 
       await supabase
-        .from("applications")
+        .from("passmark_applications")
         .update({
           ...photo,
           status: "APPROVED",
@@ -69,13 +69,13 @@ export async function POST(request: NextRequest) {
         .eq("id", app.id)
 
       const { data: appZones } = await supabase
-        .from("application_zones")
+        .from("passmark_application_zones")
         .select("zone_id")
         .eq("application_id", app.id)
 
       if (appZones && appZones.length > 0) {
         await supabase
-          .from("credential_zones")
+          .from("passmark_credential_zones")
           .insert(appZones.map((z) => ({ credential_id: credentialId, zone_id: z.zone_id })))
       }
 

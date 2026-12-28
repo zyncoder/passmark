@@ -29,8 +29,8 @@ export default function AdminReportsPage() {
   React.useEffect(() => {
     async function loadSummary() {
       const { data: apps } = await supabase
-        .from("applications")
-        .select("status, vendor_profiles ( org_name )")
+        .from("passmark_applications")
+        .select("status, vendor_profiles:passmark_vendor_profiles ( org_name )")
         .neq("status", "DRAFT")
       const grouped = new Map<string, { submitted: number; approved: number }>()
       for (const a of apps ?? []) {
@@ -49,7 +49,7 @@ export default function AdminReportsPage() {
       const approvalRate = Math.round((approved / total) * 1000) / 10
 
       const { count: backlog } = await supabase
-        .from("credentials")
+        .from("passmark_credentials")
         .select("*", { count: "exact", head: true })
         .eq("print_status", "PENDING")
 
@@ -65,8 +65,8 @@ export default function AdminReportsPage() {
   const exportApplications = async () => {
     setBusy("apps")
     const { data } = await supabase
-      .from("applications")
-      .select(`*, vendor_profiles ( org_name )`)
+      .from("passmark_applications")
+      .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name )`)
     if (data) {
       const rows = data.map((a: any) => ({
         ApplicationID: a.id,
@@ -91,11 +91,11 @@ export default function AdminReportsPage() {
   const exportCredentials = async () => {
     setBusy("creds")
     const { data } = await supabase
-      .from("credentials")
+      .from("passmark_credentials")
       .select(`
         id, serial_number, print_status, is_active, created_at,
-        applications ( first_name, last_name, designation, email, vendor_profiles ( org_name ) ),
-        credential_zones ( zones ( name ) )
+        applications:passmark_applications ( first_name, last_name, designation, email, vendor_profiles:passmark_vendor_profiles ( org_name ) ),
+        credential_zones:passmark_credential_zones ( zones:passmark_zones ( name ) )
       `)
       .order("created_at", { ascending: false })
     if (data) {
@@ -119,11 +119,11 @@ export default function AdminReportsPage() {
   const exportScans = async () => {
     setBusy("scans")
     const { data } = await supabase
-      .from("scan_logs")
+      .from("passmark_scan_logs")
       .select(`
         id, scanned_at, outcome, zone_label, reason, device_id,
-        credentials ( serial_number, applications ( first_name, last_name ) ),
-        guards ( username )
+        credentials:passmark_credentials ( serial_number, applications:passmark_applications ( first_name, last_name ) ),
+        guards:passmark_guards ( username )
       `)
       .order("scanned_at", { ascending: false })
       .limit(50_000)

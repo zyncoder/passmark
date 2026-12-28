@@ -21,7 +21,7 @@ export async function POST(
   const decidedAt = new Date().toISOString()
 
   const { data: app, error: appErr } = await supabase
-    .from("applications")
+    .from("passmark_applications")
     .select("id, event_id, user_id, status, first_name, last_name, email, photo_path")
     .eq("id", applicationId)
     .single()
@@ -52,7 +52,7 @@ export async function POST(
 
   // 1) Flip application status
   const { error: updErr } = await supabase
-    .from("applications")
+    .from("passmark_applications")
     .update({
       ...photo,
       status: "APPROVED",
@@ -83,7 +83,7 @@ export async function POST(
     )
   }
 
-  const { error: credErr } = await supabase.from("credentials").insert({
+  const { error: credErr } = await supabase.from("passmark_credentials").insert({
     id: credentialId,
     event_id: app.event_id,
     application_id: app.id,
@@ -103,7 +103,7 @@ export async function POST(
 
   // 3) Snapshot the application's requested zones onto the credential
   const { data: appZones } = await supabase
-    .from("application_zones")
+    .from("passmark_application_zones")
     .select("zone_id")
     .eq("application_id", app.id)
 
@@ -112,7 +112,7 @@ export async function POST(
       credential_id: credentialId,
       zone_id: z.zone_id,
     }))
-    await supabase.from("credential_zones").insert(rows)
+    await supabase.from("passmark_credential_zones").insert(rows)
   }
 
   // 4) Activity events

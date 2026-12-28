@@ -43,8 +43,8 @@ export default function AdminApplicationReviewPage({
   const load = React.useCallback(async () => {
     if (!appId) return
     const { data } = await supabase
-      .from("applications")
-      .select(`*, vendor_profiles ( org_name, designation )`)
+      .from("passmark_applications")
+      .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name, designation )`)
       .eq("id", appId)
       .single()
 
@@ -53,15 +53,15 @@ export default function AdminApplicationReviewPage({
       setRemarks(data.admin_remarks || "")
 
       const { data: zonesData } = await supabase
-        .from("application_zones")
-        .select("zones (name)")
+        .from("passmark_application_zones")
+        .select("zones:passmark_zones (name)")
         .eq("application_id", appId)
       if (zonesData) {
         setZones(zonesData.map((z: any) => z.zones?.name).filter(Boolean))
       }
 
       const { data: credData } = await supabase
-        .from("credentials")
+        .from("passmark_credentials")
         .select("id, qr_data_url, print_status, serial_number, is_active")
         .eq("application_id", appId)
         .maybeSingle()

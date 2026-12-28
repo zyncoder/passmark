@@ -11,7 +11,7 @@ export default function AdminLoginPage() {
         <LoginForm
           redirectTo="/admin/dashboard"
           emailPlaceholder="admin@passmark.in"
-          role={{ table: "admins", error: "This account isn't an admin account." }}
+          role={{ table: "passmark_admins", error: "This account isn't an admin account." }}
         />
       </div>
     </main>

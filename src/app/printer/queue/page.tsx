@@ -18,11 +18,11 @@ export default function PrinterQueuePage() {
 
   const load = React.useCallback(async () => {
     const q = supabase
-      .from("credentials")
+      .from("passmark_credentials")
       .select(`
         id, print_status, created_at, serial_number,
-        applications ( first_name, last_name, designation, photo_url, vendor_profiles ( org_name ) ),
-        credential_zones ( zones ( name ) )
+        applications:passmark_applications ( first_name, last_name, designation, photo_url, vendor_profiles:passmark_vendor_profiles ( org_name ) ),
+        credential_zones:passmark_credential_zones ( zones:passmark_zones ( name ) )
       `)
       .eq("is_active", true)
       .order("created_at", { ascending: true })

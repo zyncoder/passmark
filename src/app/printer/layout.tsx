@@ -21,7 +21,7 @@ export default function PrinterLayout({ children }: { children: React.ReactNode 
     async function load() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data } = await supabase.from("printers").select("*").eq("id", user.id).maybeSingle()
+      const { data } = await supabase.from("passmark_printers").select("*").eq("id", user.id).maybeSingle()
       setMe(data)
     }
     load()

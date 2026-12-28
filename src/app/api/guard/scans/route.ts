@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
 
   const admin = createAdminClient()
   const { data: guard } = await admin
-    .from("guards")
+    .from("passmark_guards")
     .select("event_id")
     .eq("id", caller.userId)
     .single()
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     raw_payload: s.rawPayload ?? null,
   }))
 
-  const { error } = await admin.from("scan_logs").insert(rows)
+  const { error } = await admin.from("passmark_scan_logs").insert(rows)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   // One activity entry per non-allow scan (allow scans are routine; logging
@@ -87,10 +87,10 @@ export async function GET(request: NextRequest) {
   const admin = createAdminClient()
 
   const { data, error } = await admin
-    .from("scan_logs")
+    .from("passmark_scan_logs")
     .select(`
       id, scanned_at, outcome, zone_label, reason,
-      credentials ( serial_number, applications ( first_name, last_name ) )
+      credentials:passmark_credentials ( serial_number, applications:passmark_applications ( first_name, last_name ) )
     `)
     .eq("guard_id", caller.userId)
     .order("scanned_at", { ascending: false })

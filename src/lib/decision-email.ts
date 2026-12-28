@@ -22,7 +22,7 @@ export async function emailVendorDecision(
 ): Promise<boolean> {
   if (!app.user_id) return false
   const { data } = await supabase
-    .from("vendor_profiles")
+    .from("passmark_vendor_profiles")
     .select("username")
     .eq("id", app.user_id)
     .maybeSingle()
@@ -40,7 +40,7 @@ export async function emailVendorsApproved(
 ): Promise<number> {
   if (apps.length === 0) return 0
   const { data } = await supabase
-    .from("vendor_profiles")
+    .from("passmark_vendor_profiles")
     .select("id, username")
     .in("id", [...new Set(apps.map((a) => a.user_id).filter(Boolean))])
   const emailOf = new Map((data ?? []).map((v) => [v.id, v.username]))

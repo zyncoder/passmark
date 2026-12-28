@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
 
   const admin = createAdminClient()
   const { data: activeEvent } = await admin
-    .from("events")
+    .from("passmark_events")
     .select("id")
     .eq("is_active", true)
     .maybeSingle()
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
       continue
     }
 
-    const { error: profileErr } = await admin.from("vendor_profiles").insert({
+    const { error: profileErr } = await admin.from("passmark_vendor_profiles").insert({
       id: created.user.id,
       username: email,
       org_name: org,

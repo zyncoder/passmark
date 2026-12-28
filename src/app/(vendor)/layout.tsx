@@ -23,7 +23,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     async function loadUser() {
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
-        const { data } = await supabase.from('vendor_profiles').select('*').eq('id', user.id).single()
+        const { data } = await supabase.from('passmark_vendor_profiles').select('*').eq('id', user.id).single()
         setProfile(data)
       }
     }

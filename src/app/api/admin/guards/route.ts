@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Create returned no user" }, { status: 500 })
   }
 
-  const { error: guardErr } = await admin.from("guards").insert({
+  const { error: guardErr } = await admin.from("passmark_guards").insert({
     id: created.user.id,
     username: email,
     event_id: eventId,
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (zoneIds.length > 0) {
-    await admin.from("guard_zones").insert(
+    await admin.from("passmark_guard_zones").insert(
       zoneIds.map((zid) => ({ guard_id: created.user!.id, zone_id: zid }))
     )
   }

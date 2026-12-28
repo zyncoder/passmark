@@ -35,9 +35,9 @@ export async function assertCaller(
   if (requiredRole === "any") return { userId: user.id, email: user.email ?? null }
 
   const table =
-    requiredRole === "admin" ? "admins" :
-    requiredRole === "printer" ? "printers" :
-    "guards"
+    requiredRole === "admin" ? "passmark_admins" :
+    requiredRole === "printer" ? "passmark_printers" :
+    "passmark_guards"
 
   const { data: roleRow } = await admin.from(table).select("id").eq("id", user.id).maybeSingle()
   if (!roleRow) return null

@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Create returned no user" }, { status: 500 })
   }
 
-  const { error: insertErr } = await admin.from("printers").insert({
+  const { error: insertErr } = await admin.from("passmark_printers").insert({
     id: created.user.id,
     username: email,
     event_id: eventId,

@@ -23,7 +23,7 @@ export async function POST(
   const decidedAt = new Date().toISOString()
 
   const { data: app } = await supabase
-    .from("applications")
+    .from("passmark_applications")
     .select("id, event_id, user_id, first_name, last_name")
     .eq("id", applicationId)
     .single()
@@ -31,7 +31,7 @@ export async function POST(
   if (!app) return NextResponse.json({ error: "Application not found" }, { status: 404 })
 
   const { error } = await supabase
-    .from("applications")
+    .from("passmark_applications")
     .update({
       status: "DRAFT",
       admin_remarks: remarks,

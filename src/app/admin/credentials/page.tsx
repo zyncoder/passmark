@@ -19,10 +19,10 @@ export default function AdminCredentialsPage() {
   React.useEffect(() => {
     async function load() {
       const { data } = await supabase
-        .from("credentials")
+        .from("passmark_credentials")
         .select(`
           id, serial_number, print_status, is_active, created_at,
-          applications ( first_name, last_name, designation, vendor_profiles ( org_name ) )
+          applications:passmark_applications ( first_name, last_name, designation, vendor_profiles:passmark_vendor_profiles ( org_name ) )
         `)
         .order("created_at", { ascending: false })
       setCreds(data || [])

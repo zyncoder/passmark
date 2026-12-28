@@ -15,7 +15,7 @@ export async function POST(
   const admin = createAdminClient()
 
   const { data: cred } = await admin
-    .from("credentials")
+    .from("passmark_credentials")
     .select("event_id, print_status, is_active")
     .eq("id", id)
     .single()
@@ -26,7 +26,7 @@ export async function POST(
   }
 
   const { error } = await admin
-    .from("credentials")
+    .from("passmark_credentials")
     .update({ print_status: "PRINTING" })
     .eq("id", id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

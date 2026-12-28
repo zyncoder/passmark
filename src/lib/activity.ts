@@ -25,7 +25,7 @@ export interface ActivityInput {
 }
 
 export async function logActivity(supabase: SupabaseClient, input: ActivityInput) {
-  const { error } = await supabase.from("activity_events").insert({
+  const { error } = await supabase.from("passmark_activity_events").insert({
     event_id: input.eventId ?? null,
     actor_id: input.actorId ?? null,
     actor_role: input.actorRole ?? null,

@@ -11,7 +11,7 @@ export default function PrinterLoginPage() {
         <LoginForm
           redirectTo="/printer/queue"
           emailPlaceholder="printer@event.in"
-          role={{ table: "printers", error: "This account isn't a printer account." }}
+          role={{ table: "passmark_printers", error: "This account isn't a printer account." }}
         />
       </div>
     </main>

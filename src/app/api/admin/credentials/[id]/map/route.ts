@@ -22,7 +22,7 @@ export async function POST(
   const supabase = createAdminClient()
 
   const { data: cred } = await supabase
-    .from("credentials")
+    .from("passmark_credentials")
     .select("id, event_id, application_id, print_status, qr_payload, qr_signature")
     .eq("id", credentialId)
     .single()
@@ -47,7 +47,7 @@ export async function POST(
   }
 
   const { error } = await supabase
-    .from("credentials")
+    .from("passmark_credentials")
     .update({
       serial_number: serial,
       mapped_at: new Date().toISOString(),

@@ -17,10 +17,10 @@ export default function PrinterHistoryPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
       const { data } = await supabase
-        .from("credentials")
+        .from("passmark_credentials")
         .select(`
           id, print_status, printed_at, serial_number,
-          applications ( first_name, last_name, vendor_profiles ( org_name ) )
+          applications:passmark_applications ( first_name, last_name, vendor_profiles:passmark_vendor_profiles ( org_name ) )
         `)
         .eq("printed_by", user.id)
         .order("printed_at", { ascending: false })

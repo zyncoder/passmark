@@ -23,8 +23,8 @@ export default function DashboardPage() {
       if (!user) return
 
       const [{ data: profileData }, { data: appsData }] = await Promise.all([
-        supabase.from('vendor_profiles').select('*').eq('id', user.id).single(),
-        supabase.from('applications').select('*').eq('user_id', user.id).order('updated_at', { ascending: false })
+        supabase.from('passmark_vendor_profiles').select('*').eq('id', user.id).single(),
+        supabase.from('passmark_applications').select('*').eq('user_id', user.id).order('updated_at', { ascending: false })
       ])
 
       // First login: the profile has to be completed before anything else.

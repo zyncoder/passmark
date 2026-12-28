@@ -50,15 +50,15 @@ export default function AdminDashboardPage() {
         { count: printed },
         { count: guards },
       ] = await Promise.all([
-        supabase.from("vendor_profiles").select("*", { count: "exact", head: true }),
-        supabase.from("applications").select("*", { count: "exact", head: true }),
+        supabase.from("passmark_vendor_profiles").select("*", { count: "exact", head: true }),
+        supabase.from("passmark_applications").select("*", { count: "exact", head: true }),
         supabase
-          .from("applications")
+          .from("passmark_applications")
           .select("*", { count: "exact", head: true })
           .in("status", ["SUBMITTED", "UNDER_REVIEW"]),
-        supabase.from("applications").select("*", { count: "exact", head: true }).eq("status", "APPROVED"),
-        supabase.from("credentials").select("*", { count: "exact", head: true }).in("print_status", ["PRINTED", "MAPPED"]),
-        supabase.from("guards").select("*", { count: "exact", head: true }).eq("is_active", true),
+        supabase.from("passmark_applications").select("*", { count: "exact", head: true }).eq("status", "APPROVED"),
+        supabase.from("passmark_credentials").select("*", { count: "exact", head: true }).in("print_status", ["PRINTED", "MAPPED"]),
+        supabase.from("passmark_guards").select("*", { count: "exact", head: true }).eq("is_active", true),
       ])
       setStats({
         vendors: vendors || 0,
@@ -70,15 +70,15 @@ export default function AdminDashboardPage() {
       })
 
       const { data: apps } = await supabase
-        .from("applications")
-        .select(`*, vendor_profiles ( org_name )`)
+        .from("passmark_applications")
+        .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name )`)
         .neq("status", "DRAFT")
         .order("updated_at", { ascending: false })
         .limit(10)
       setRecentApps(apps || [])
 
       const { data: feed } = await supabase
-        .from("activity_events")
+        .from("passmark_activity_events")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(20)

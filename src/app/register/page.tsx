@@ -60,7 +60,7 @@ export default function RegisterPage() {
       }
 
       const { data, error } = await supabase
-        .from("vendor_profiles")
+        .from("passmark_vendor_profiles")
         .select("*")
         .eq("id", user.id)
         .single()
@@ -90,7 +90,7 @@ export default function RegisterPage() {
     if (!user) return
 
     const { error } = await supabase
-      .from("vendor_profiles")
+      .from("passmark_vendor_profiles")
       .update({
         address_line1: data.addressLine1,
         address_line2: data.addressLine2,

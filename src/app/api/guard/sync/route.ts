@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   const admin = createAdminClient()
 
   const { data: guard } = await admin
-    .from("guards")
+    .from("passmark_guards")
     .select("id, event_id, is_active")
     .eq("id", caller.userId)
     .single()
@@ -35,14 +35,14 @@ export async function GET(request: NextRequest) {
     { data: zones },
     { data: credentials },
   ] = await Promise.all([
-    admin.from("guard_zones").select("zone_id, zones ( name )").eq("guard_id", caller.userId),
-    admin.from("zones").select("id, name").eq("event_id", guard.event_id),
+    admin.from("passmark_guard_zones").select("zone_id, zones:passmark_zones ( name )").eq("guard_id", caller.userId),
+    admin.from("passmark_zones").select("id, name").eq("event_id", guard.event_id),
     admin
-      .from("credentials")
+      .from("passmark_credentials")
       .select(`
         id, event_id, application_id, serial_number, is_active,
-        applications ( first_name, last_name, designation, photo_url, vendor_profiles ( org_name ) ),
-        credential_zones ( zone_id )
+        applications:passmark_applications ( first_name, last_name, designation, photo_url, vendor_profiles:passmark_vendor_profiles ( org_name ) ),
+        credential_zones:passmark_credential_zones ( zone_id )
       `)
       .eq("event_id", guard.event_id)
       .eq("is_active", true),

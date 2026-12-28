@@ -25,7 +25,7 @@ export async function sendPushToUser(userId: string, payload: PushPayload) {
 
   const admin = createAdminClient()
   const { data: subs } = await admin
-    .from("push_subscriptions")
+    .from("passmark_push_subscriptions")
     .select("id, endpoint, p256dh, auth_key")
     .eq("user_id", userId)
 
@@ -46,7 +46,7 @@ export async function sendPushToUser(userId: string, payload: PushPayload) {
       const err = e as { statusCode?: number }
       // 410 Gone → subscription expired; clean it up.
       if (err.statusCode === 410 || err.statusCode === 404) {
-        await admin.from("push_subscriptions").delete().eq("id", sub.id)
+        await admin.from("passmark_push_subscriptions").delete().eq("id", sub.id)
       }
     }
   }
@@ -60,7 +60,7 @@ export async function sendPushToRole(
   configure()
   if (!configured) return { sent: 0, reason: "vapid-not-set" }
   const admin = createAdminClient()
-  const table = role === "admin" ? "admins" : role === "printer" ? "printers" : "guards"
+  const table = role === "admin" ? "passmark_admins" : role === "printer" ? "passmark_printers" : "passmark_guards"
   const { data: ids } = await admin.from(table).select("id")
   if (!ids || ids.length === 0) return { sent: 0 }
   let sent = 0

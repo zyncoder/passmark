@@ -21,7 +21,7 @@ export async function POST(
 
   const admin = createAdminClient()
   const { data: cred } = await admin
-    .from("credentials")
+    .from("passmark_credentials")
     .select("id, event_id, application_id, qr_payload")
     .eq("id", id)
     .single()
@@ -40,7 +40,7 @@ export async function POST(
   }
 
   const { error } = await admin
-    .from("credentials")
+    .from("passmark_credentials")
     .update({
       print_status: "PRINTED",
       printed_at: new Date().toISOString(),

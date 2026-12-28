@@ -13,7 +13,7 @@ export default function GuardLoginPage() {
         <LoginForm
           redirectTo="/guard/zone"
           emailPlaceholder="guard@event.in"
-          role={{ table: "guards", mustBeActive: true, error: "This isn't an active guard account." }}
+          role={{ table: "passmark_guards", mustBeActive: true, error: "This isn't an active guard account." }}
         />
       </div>
       <InstallPrompt context="guard" />

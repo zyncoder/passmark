@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: adminCheck } = await supabaseAdmin
-      .from('admins')
+      .from('passmark_admins')
       .select('id')
       .eq('id', caller.id)
       .single()
@@ -73,14 +73,14 @@ export async function POST(request: NextRequest) {
 
     // Get active event
     const { data: activeEvent } = await supabaseAdmin
-      .from('events')
+      .from('passmark_events')
       .select('id')
       .eq('is_active', true)
       .single()
 
     // Create vendor profile
     const { error: profileError } = await supabaseAdmin
-      .from('vendor_profiles')
+      .from('passmark_vendor_profiles')
       .insert({
         id: newUser.user.id,
         username: email,

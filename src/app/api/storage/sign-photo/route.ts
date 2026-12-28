@@ -21,15 +21,15 @@ export async function POST(request: NextRequest) {
   // who owns the application this photo belongs to.
   const admin = createAdminClient()
   const [{ data: isAdmin }, { data: isPrinter }, { data: isGuard }] = await Promise.all([
-    admin.from("admins").select("id").eq("id", user.id).maybeSingle(),
-    admin.from("printers").select("id").eq("id", user.id).maybeSingle(),
-    admin.from("guards").select("id").eq("id", user.id).maybeSingle(),
+    admin.from("passmark_admins").select("id").eq("id", user.id).maybeSingle(),
+    admin.from("passmark_printers").select("id").eq("id", user.id).maybeSingle(),
+    admin.from("passmark_guards").select("id").eq("id", user.id).maybeSingle(),
   ])
 
   let allowed = !!(isAdmin || isPrinter || isGuard)
   if (!allowed) {
     const { data: app } = await admin
-      .from("applications")
+      .from("passmark_applications")
       .select("user_id")
       .eq("photo_path", path)
       .maybeSingle()

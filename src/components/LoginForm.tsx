@@ -21,7 +21,7 @@ interface LoginFormProps {
   redirectTo: string
   emailPlaceholder: string
   /** Only accounts with a row in this table may continue. */
-  role?: { table: "admins" | "printers" | "guards"; mustBeActive?: boolean; error: string }
+  role?: { table: "passmark_admins" | "passmark_printers" | "passmark_guards"; mustBeActive?: boolean; error: string }
   /** Rendered between the password field and the submit button. */
   children?: React.ReactNode
 }

@@ -22,7 +22,7 @@ export async function PATCH(
   }
 
   const admin = createAdminClient()
-  const { error } = await admin.from("printers").update(updates).eq("id", id)
+  const { error } = await admin.from("passmark_printers").update(updates).eq("id", id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   return NextResponse.json({ success: true })
@@ -37,7 +37,7 @@ export async function DELETE(
 
   const { id } = await ctx.params
   const admin = createAdminClient()
-  await admin.from("printers").delete().eq("id", id)
+  await admin.from("passmark_printers").delete().eq("id", id)
   await admin.auth.admin.deleteUser(id)
   return NextResponse.json({ success: true })
 }

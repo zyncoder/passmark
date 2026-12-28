@@ -64,12 +64,12 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
   React.useEffect(() => {
     async function init() {
       // Load zones
-      const { data: zonesData } = await supabase.from('zones').select('*')
+      const { data: zonesData } = await supabase.from('passmark_zones').select('*')
       if (zonesData) setZones(zonesData)
 
       if (applicationId) {
         // Load application
-        const { data: appData } = await supabase.from('applications').select('*').eq('id', applicationId).single()
+        const { data: appData } = await supabase.from('passmark_applications').select('*').eq('id', applicationId).single()
         if (appData) {
           setReview({ status: appData.status, remarks: appData.admin_remarks })
           setValue('firstName', appData.first_name || '')
@@ -82,7 +82,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
           if (appData.photo_url) setExistingPhotoUrl(appData.photo_url)
 
           // Load app zones
-          const { data: appZones } = await supabase.from('application_zones').select('zone_id').eq('application_id', applicationId)
+          const { data: appZones } = await supabase.from('passmark_application_zones').select('zone_id').eq('application_id', applicationId)
           if (appZones) {
             setValue('zones', appZones.map((z: any) => z.zone_id))
           }
@@ -120,7 +120,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
     if (!user) return null
 
     // Get active event
-    const { data: eventData } = await supabase.from('events').select('id').eq('is_active', true).single()
+    const { data: eventData } = await supabase.from('passmark_events').select('id').eq('is_active', true).single()
     const eventId = eventData?.id
 
     const appPayload = {
@@ -143,10 +143,10 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
     let savedAppId = existingId
 
     if (existingId) {
-      const { error } = await supabase.from('applications').update(appPayload).eq('id', existingId)
+      const { error } = await supabase.from('passmark_applications').update(appPayload).eq('id', existingId)
       if (error) throw error
     } else {
-      const { data: newApp, error } = await supabase.from('applications').insert(appPayload).select().single()
+      const { data: newApp, error } = await supabase.from('passmark_applications').insert(appPayload).select().single()
       if (error) throw error
       savedAppId = newApp.id
       createdId.current = newApp.id
@@ -156,11 +156,11 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
 
     // Save Zones
     if (existingId) {
-      await supabase.from('application_zones').delete().eq('application_id', savedAppId)
+      await supabase.from('passmark_application_zones').delete().eq('application_id', savedAppId)
     }
     if (data.zones && data.zones.length > 0) {
       const zoneInserts = data.zones.map(z => ({ application_id: savedAppId, zone_id: z }))
-      await supabase.from('application_zones').insert(zoneInserts)
+      await supabase.from('passmark_application_zones').insert(zoneInserts)
     }
 
     if (photoFile) {
@@ -171,7 +171,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
       const { data: urlData } = supabase.storage.from('application-photos').getPublicUrl(filePath)
       const { error: photoError } = uploadError
         ? { error: uploadError }
-        : await supabase.from('applications').update({ photo_url: urlData.publicUrl, photo_path: filePath }).eq('id', savedAppId)
+        : await supabase.from('passmark_applications').update({ photo_url: urlData.publicUrl, photo_path: filePath }).eq('id', savedAppId)
       if (photoError) {
         console.error('Photo upload failed', photoError.message)
         throw new Error('The photo could not be uploaded. The other details are saved, so try again.')

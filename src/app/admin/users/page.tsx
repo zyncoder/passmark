@@ -53,15 +53,15 @@ export default function AdminUsersPage() {
     setLoading(true)
     const [v, p, g, z] = await Promise.all([
       supabase
-        .from("vendor_profiles")
-        .select(`*, applications (id, status)`)
+        .from("passmark_vendor_profiles")
+        .select(`*, applications:passmark_applications (id, status)`)
         .order("created_at", { ascending: false }),
-      supabase.from("printers").select("*").order("created_at", { ascending: false }),
+      supabase.from("passmark_printers").select("*").order("created_at", { ascending: false }),
       supabase
-        .from("guards")
-        .select("*, guard_zones ( zone_id, zones ( id, name ) )")
+        .from("passmark_guards")
+        .select("*, guard_zones:passmark_guard_zones ( zone_id, zones:passmark_zones ( id, name ) )")
         .order("created_at", { ascending: false }),
-      supabase.from("zones").select("*").order("name"),
+      supabase.from("passmark_zones").select("*").order("name"),
     ])
     setVendors(v.data || [])
     setPrinters(p.data || [])
@@ -173,7 +173,7 @@ export default function AdminUsersPage() {
       return
     }
     const { error } = await supabase
-      .from("vendor_profiles")
+      .from("passmark_vendor_profiles")
       .update({ quota: n })
       .eq("id", selectedUser.id)
     if (error) addToast(error.message, "error")
@@ -188,7 +188,7 @@ export default function AdminUsersPage() {
   const handleToggleVendor = async (user: any) => {
     const next = !user.is_active
     const { error } = await supabase
-      .from("vendor_profiles")
+      .from("passmark_vendor_profiles")
       .update({ is_active: next })
       .eq("id", user.id)
     if (error) return addToast(error.message, "error")

@@ -7,7 +7,7 @@ const WINDOW_MINUTES = 15
 export async function isLocked(email: string): Promise<{ locked: boolean; until?: string }> {
   const admin = createAdminClient()
   const { data: lock } = await admin
-    .from("account_locks")
+    .from("passmark_account_locks")
     .select("locked_until")
     .eq("email", email)
     .maybeSingle()
@@ -16,24 +16,24 @@ export async function isLocked(email: string): Promise<{ locked: boolean; until?
     return { locked: true, until: lock.locked_until }
   }
   // expired — clean it up lazily
-  await admin.from("account_locks").delete().eq("email", email)
+  await admin.from("passmark_account_locks").delete().eq("email", email)
   return { locked: false }
 }
 
 export async function recordFailure(email: string, ip: string | null) {
   const admin = createAdminClient()
-  await admin.from("failed_logins").insert({ email, ip })
+  await admin.from("passmark_failed_logins").insert({ email, ip })
 
   const since = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString()
   const { count } = await admin
-    .from("failed_logins")
+    .from("passmark_failed_logins")
     .select("*", { count: "exact", head: true })
     .eq("email", email)
     .gte("attempted_at", since)
 
   if ((count ?? 0) >= MAX_FAILS) {
     const lockedUntil = new Date(Date.now() + LOCK_MINUTES * 60 * 1000).toISOString()
-    await admin.from("account_locks").upsert(
+    await admin.from("passmark_account_locks").upsert(
       { email, locked_until: lockedUntil, reason: `${count} failed attempts` },
       { onConflict: "email" }
     )
@@ -42,8 +42,8 @@ export async function recordFailure(email: string, ip: string | null) {
 
 export async function recordSuccess(email: string) {
   const admin = createAdminClient()
-  await admin.from("failed_logins").delete().eq("email", email)
-  await admin.from("account_locks").delete().eq("email", email)
+  await admin.from("passmark_failed_logins").delete().eq("email", email)
+  await admin.from("passmark_account_locks").delete().eq("email", email)
 }
 
 /**

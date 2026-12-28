@@ -34,7 +34,7 @@ async function sendReset(email: string) {
   // Older accounts may hold mixed-case emails; escape LIKE wildcards.
   const pattern = email.replace(/[\\%_]/g, "\\$&")
   const matches = await Promise.all(
-    ["vendor_profiles", "admins", "printers", "guards"].map((table) =>
+    ["passmark_vendor_profiles", "passmark_admins", "passmark_printers", "passmark_guards"].map((table) =>
       admin.from(table).select("id").ilike("username", pattern).maybeSingle()
     )
   )

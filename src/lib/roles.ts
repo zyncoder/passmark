@@ -35,10 +35,10 @@ export async function resolveRole(
   userId: string
 ): Promise<Role> {
   const [admin, printer, guard, vendor] = await Promise.all([
-    supabase.from("admins").select("id").eq("id", userId).maybeSingle(),
-    supabase.from("printers").select("id").eq("id", userId).maybeSingle(),
-    supabase.from("guards").select("id").eq("id", userId).maybeSingle(),
-    supabase.from("vendor_profiles").select("id").eq("id", userId).maybeSingle(),
+    supabase.from("passmark_admins").select("id").eq("id", userId).maybeSingle(),
+    supabase.from("passmark_printers").select("id").eq("id", userId).maybeSingle(),
+    supabase.from("passmark_guards").select("id").eq("id", userId).maybeSingle(),
+    supabase.from("passmark_vendor_profiles").select("id").eq("id", userId).maybeSingle(),
   ])
 
   if (admin.data) return "admin"

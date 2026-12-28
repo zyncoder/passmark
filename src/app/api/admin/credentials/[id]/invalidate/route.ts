@@ -19,7 +19,7 @@ export async function POST(
   const supabase = createAdminClient()
 
   const { data: cred } = await supabase
-    .from("credentials")
+    .from("passmark_credentials")
     .select("id, event_id, is_active")
     .eq("id", credentialId)
     .single()
@@ -30,7 +30,7 @@ export async function POST(
   }
 
   const { error } = await supabase
-    .from("credentials")
+    .from("passmark_credentials")
     .update({
       is_active: false,
       invalidated_at: new Date().toISOString(),

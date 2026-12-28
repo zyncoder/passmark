@@ -20,7 +20,7 @@ export async function POST(
 
   const { id } = await ctx.params
   const { data: app } = await supabase
-    .from("applications")
+    .from("passmark_applications")
     .select("id, user_id, status, event_id, first_name, last_name")
     .eq("id", id)
     .single()
@@ -34,7 +34,7 @@ export async function POST(
   }
 
   const { error } = await supabase
-    .from("applications")
+    .from("passmark_applications")
     .update({
       status: "SUBMITTED",
       submitted_at: new Date().toISOString(),

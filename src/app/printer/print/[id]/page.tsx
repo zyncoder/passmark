@@ -24,17 +24,17 @@ export default function PrintCardPage({
     if (!id) return
     async function load() {
       const { data } = await supabase
-        .from("credentials")
+        .from("passmark_credentials")
         .select(`
           id, qr_data_url, serial_number, print_status,
-          applications ( first_name, last_name, designation, photo_url, vendor_profiles ( org_name ) )
+          applications:passmark_applications ( first_name, last_name, designation, photo_url, vendor_profiles:passmark_vendor_profiles ( org_name ) )
         `)
         .eq("id", id)
         .single()
       setCred(data)
       const { data: cz } = await supabase
-        .from("credential_zones")
-        .select("zones ( name )")
+        .from("passmark_credential_zones")
+        .select("zones:passmark_zones ( name )")
         .eq("credential_id", id)
       setZones((cz || []).map((z: any) => z.zones?.name).filter(Boolean))
     }

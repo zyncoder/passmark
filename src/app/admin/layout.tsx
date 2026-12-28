@@ -27,7 +27,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
         // Admin validation
-        const { data } = await supabase.from('admins').select('*').eq('id', user.id).single()
+        const { data } = await supabase.from('passmark_admins').select('*').eq('id', user.id).single()
         if (data) {
           setAdmin(data)
         } else if (!isLoginPage) {

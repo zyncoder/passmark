@@ -28,8 +28,8 @@ export default function AdminApplicationsPage() {
 
   const load = React.useCallback(async () => {
     const { data } = await supabase
-      .from("applications")
-      .select(`*, vendor_profiles ( org_name )`)
+      .from("passmark_applications")
+      .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name )`)
       .neq("status", "DRAFT")
       .order("updated_at", { ascending: false })
     if (data) setApplications(data)

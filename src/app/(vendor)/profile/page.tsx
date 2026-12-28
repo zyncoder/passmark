@@ -29,7 +29,7 @@ export default function ProfilePage() {
     async function load() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data } = await supabase.from("vendor_profiles").select("*").eq("id", user.id).single()
+      const { data } = await supabase.from("passmark_vendor_profiles").select("*").eq("id", user.id).single()
       if (data) {
         setProfile(data)
         setForm({
@@ -49,7 +49,7 @@ export default function ProfilePage() {
   const handleSave = async () => {
     setSaving(true)
     const { error } = await supabase
-      .from("vendor_profiles")
+      .from("passmark_vendor_profiles")
       .update(form)
       .eq("id", profile.id)
 

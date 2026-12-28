@@ -33,17 +33,17 @@ export default function PrinterJobPage({
   const load = React.useCallback(async () => {
     if (!id) return
     const { data } = await supabase
-      .from("credentials")
+      .from("passmark_credentials")
       .select(`
         id, print_status, is_active, qr_data_url, serial_number,
-        applications ( id, first_name, last_name, designation, photo_url, vendor_profiles ( org_name ) )
+        applications:passmark_applications ( id, first_name, last_name, designation, photo_url, vendor_profiles:passmark_vendor_profiles ( org_name ) )
       `)
       .eq("id", id)
       .single()
     setJob(data)
     const { data: cz } = await supabase
-      .from("credential_zones")
-      .select("zones ( name )")
+      .from("passmark_credential_zones")
+      .select("zones:passmark_zones ( name )")
       .eq("credential_id", id)
     setZones((cz || []).map((z: any) => z.zones?.name).filter(Boolean))
   }, [id, supabase])
