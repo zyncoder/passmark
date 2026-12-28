@@ -1,20 +1,23 @@
 "use client"
 
 import * as React from "react"
+import { PageHeader, PageSkeleton } from "@/components/ui/page"
 import Link from "next/link"
 import { createClient } from "@/utils/supabase/client"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Field, fieldClass, fieldErrorClass } from "@/components/ui/input"
+import { cn, idTypeLabel } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
 import { sendEmail, EmailTemplates } from "@/lib/email"
 
 type Decision = "approve" | "reject" | "request-info"
 
 const STATUS_LABEL: Record<Decision, string> = {
-  approve: "APPROVED",
-  reject: "REJECTED",
-  "request-info": "Information Requested",
+  approve: "Approved",
+  reject: "Rejected",
+  "request-info": "Information requested",
 }
 
 export default function AdminApplicationReviewPage({
@@ -31,6 +34,7 @@ export default function AdminApplicationReviewPage({
   const [zones, setZones] = React.useState<string[]>([])
   const [loading, setLoading] = React.useState(true)
   const [remarks, setRemarks] = React.useState("")
+  const [remarksError, setRemarksError] = React.useState<string | undefined>()
   const [isUpdating, setIsUpdating] = React.useState(false)
 
   React.useEffect(() => {
@@ -73,7 +77,8 @@ export default function AdminApplicationReviewPage({
 
   const decide = async (decision: Decision) => {
     if ((decision === "reject" || decision === "request-info") && !remarks.trim()) {
-      addToast(`Remarks are required to ${decision === "reject" ? "reject" : "request more info"}.`, "error")
+      setRemarksError(`Add remarks to ${decision === "reject" ? "reject" : "request more information"}.`)
+      document.getElementById("remarks")?.focus()
       return
     }
     setIsUpdating(true)
@@ -109,7 +114,7 @@ export default function AdminApplicationReviewPage({
         await sendEmail({
           to: app.email,
           subject: `Application Approved`,
-          body: EmailTemplates.statusChange("APPROVED"),
+          body: EmailTemplates.statusChange("Approved"),
         })
       }
       await load()
@@ -120,67 +125,64 @@ export default function AdminApplicationReviewPage({
     }
   }
 
-  if (loading) return <div className="p-8">Loading application...</div>
-  if (!app) return <div className="p-8">Application not found.</div>
+  if (loading) return <PageSkeleton label="Loading application" />
+  if (!app) return <p className="text-neutral-600">Application not found.</p>
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Application Review</h1>
-        <Badge status={app.status as any} />
-        {credential && !credential.is_active && (
-          <span className="px-2 py-0.5 rounded-md text-[12px] font-medium bg-red-100 text-red-800">
-            Credential Revoked
-          </span>
-        )}
+      <div>
+        <Link href="/admin/applications" className="inline-block py-1 mb-2 text-[14px] font-medium text-neutral-600 hover:text-neutral-900 underline-offset-4 hover:underline">
+          All applications
+        </Link>
+        <PageHeader
+          title={`${app.first_name ?? ""} ${app.last_name ?? ""}`.trim() || "Unnamed applicant"}
+          description={app.vendor_profiles?.org_name}
+          badge={
+            <>
+              <Badge status={app.status} />
+              {credential && !credential.is_active && <Badge status="REVOKED" />}
+            </>
+          }
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardContent className="p-6 space-y-6">
-              <h2 className="text-lg font-semibold border-b pb-2">Personal Information</h2>
-              <div className="grid grid-cols-2 gap-y-4 gap-x-8 text-[14px]">
-                <div>
-                  <p className="text-neutral-600">Full Name</p>
-                  <p className="font-medium text-neutral-900">{app.first_name} {app.last_name}</p>
+              <div className="flex flex-col sm:flex-row gap-6">
+                <div className="w-36 aspect-[4/5] shrink-0 bg-neutral-100 rounded-xl overflow-hidden">
+                  {app.photo_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={app.photo_url} alt="Applicant" className="w-full h-full object-cover" />
+                  ) : (
+                    <p className="flex items-center justify-center w-full h-full text-neutral-600 text-[13px]">No photo</p>
+                  )}
                 </div>
-                <div>
-                  <p className="text-neutral-600">Organisation</p>
-                  <p className="font-medium text-neutral-900">{app.vendor_profiles?.org_name}</p>
-                </div>
-                <div>
-                  <p className="text-neutral-600">Designation</p>
-                  <p className="font-medium text-neutral-900">{app.designation}</p>
-                </div>
-                <div>
-                  <p className="text-neutral-600">Email</p>
-                  <p className="font-medium text-neutral-900">{app.email}</p>
-                </div>
-                <div>
-                  <p className="text-neutral-600">Mobile</p>
-                  <p className="font-medium text-neutral-900">{app.mobile}</p>
-                </div>
+                <dl className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 text-[14px] content-start">
+                  {[
+                    ["Designation", app.designation],
+                    ["Mobile", app.mobile],
+                    ["Email", app.email],
+                    ["Organisation", app.vendor_profiles?.org_name],
+                    ["ID type", idTypeLabel(app.id_type)],
+                    ["ID number", app.id_number],
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-neutral-600">{label}</dt>
+                      <dd className="font-medium text-neutral-900 [overflow-wrap:anywhere]">{value || "—"}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
 
-              <h2 className="text-lg font-semibold border-b pb-2 pt-4">Identification</h2>
-              <div className="grid grid-cols-2 gap-y-4 gap-x-8 text-[14px]">
-                <div>
-                  <p className="text-neutral-600">ID Type</p>
-                  <p className="font-medium text-neutral-900">{app.id_type}</p>
-                </div>
-                <div>
-                  <p className="text-neutral-600">ID Number</p>
-                  <p className="font-medium text-neutral-900">{app.id_number}</p>
-                </div>
-              </div>
-
-              <h2 className="text-lg font-semibold border-b pb-2 pt-4">Requested Access Zones</h2>
+              <div className="border-t border-neutral-200 pt-5">
+              <h2 className="text-[15px] font-semibold mb-3">Requested access zones</h2>
               <div className="flex flex-wrap gap-2">
                 {zones.map((z, i) => (
                   <span
                     key={i}
-                    className="px-2.5 py-1 bg-neutral-100 border border-neutral-300 rounded-md text-[13px] font-medium"
+                    className="px-3 py-1 bg-neutral-100 rounded-md text-[13px] font-medium"
                   >
                     {z}
                   </span>
@@ -189,6 +191,7 @@ export default function AdminApplicationReviewPage({
                   <span className="text-[13px] text-neutral-600">None requested</span>
                 )}
               </div>
+              </div>
             </CardContent>
           </Card>
 
@@ -196,11 +199,11 @@ export default function AdminApplicationReviewPage({
             <Card>
               <CardContent className="p-6 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold">Credential</h2>
+                  <h2 className="text-[15px] font-semibold">Credential</h2>
                   <span className="text-[13px] text-neutral-600">
-                    Print status: <strong className="text-neutral-900">{credential.print_status}</strong>
+                    <Badge status={credential.print_status} />
                     {credential.serial_number && (
-                      <> · Serial <strong>{credential.serial_number}</strong></>
+                      <> Serial <strong>{credential.serial_number}</strong></>
                     )}
                   </span>
                 </div>
@@ -224,45 +227,33 @@ export default function AdminApplicationReviewPage({
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="lg:sticky lg:top-6">
           <Card>
-            <CardContent className="p-6">
-              <h2 className="text-[14px] font-semibold text-neutral-600 uppercase tracking-wider mb-4">
-                Applicant Photo
-              </h2>
-              <div className="w-full aspect-[3/4] bg-neutral-100 border border-neutral-300 rounded-lg overflow-hidden">
-                {app.photo_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={app.photo_url} alt="Applicant" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="flex items-center justify-center w-full h-full text-neutral-600 text-sm">
-                    No photo
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="sticky top-6">
             <CardContent className="p-6 space-y-4">
-              <h2 className="text-[14px] font-semibold text-neutral-600 uppercase tracking-wider">
-                Decision Panel
-              </h2>
-              <div className="space-y-2">
-                <label className="text-[13px] font-medium text-neutral-900">Admin Remarks</label>
+              <h2 className="text-[15px] font-semibold text-neutral-900">Decision</h2>
+              <Field
+                id="remarks"
+                label="Remarks"
+                error={remarksError}
+                helperText="Sent to the applicant. Required to reject or request information."
+              >
                 <textarea
-                  className="w-full h-24 rounded-lg border-[1.5px] border-neutral-300 p-3 text-[14px] focus-visible:outline-none focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-[rgba(27,79,216,0.15)] resize-none"
-                  placeholder="Required for reject / request info"
+                  id="remarks"
+                  aria-describedby="remarks-note"
+                  aria-invalid={remarksError ? true : undefined}
+                  className={cn(fieldClass, "h-28 py-3 text-[14px] resize-y", remarksError && fieldErrorClass)}
                   value={remarks}
-                  onChange={(e) => setRemarks(e.target.value)}
+                  onChange={(e) => {
+                    setRemarks(e.target.value)
+                    setRemarksError(undefined)
+                  }}
                   disabled={isUpdating}
                 />
-              </div>
+              </Field>
 
               <div className="grid grid-cols-2 gap-2">
                 <Button
-                  variant="default"
-                  className="bg-success hover:bg-green-700 w-full"
+                  className="w-full"
                   onClick={() => decide("approve")}
                   disabled={isUpdating || app.status === "APPROVED"}
                 >
@@ -278,12 +269,12 @@ export default function AdminApplicationReviewPage({
                 </Button>
               </div>
               <Button
-                variant="ghost"
-                className="w-full text-brand hover:bg-brand-light"
+                variant="secondary"
+                className="w-full"
                 onClick={() => decide("request-info")}
                 disabled={isUpdating}
               >
-                Request More Info
+                Request more information
               </Button>
             </CardContent>
           </Card>

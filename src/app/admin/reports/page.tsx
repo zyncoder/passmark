@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { PageHeader, StatStrip } from "@/components/ui/page"
 import Papa from "papaparse"
 import { createClient } from "@/utils/supabase/client"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
 function download(filename: string, csv: string) {
@@ -143,48 +144,39 @@ export default function AdminReportsPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Reports</h1>
-        <p className="text-[14px] text-neutral-600 mt-1">Exports and summary statistics.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Reports" description="Exports and summary statistics." />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardContent className="p-6">
-            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-neutral-600">Approval Rate</h3>
-            <p className="text-3xl font-bold mt-1">{summary.approvalRate}%</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-neutral-600">Printing Backlog</h3>
-            <p className="text-3xl font-bold mt-1">{summary.printingBacklog}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6 space-y-3">
-            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-neutral-600">Exports</h3>
-            <Button className="w-full" variant="secondary" onClick={exportApplications} disabled={busy !== null}>
-              {busy === "apps" ? "Exporting..." : "All Applications (CSV)"}
-            </Button>
-            <Button className="w-full" variant="secondary" onClick={exportCredentials} disabled={busy !== null}>
-              {busy === "creds" ? "Exporting..." : "Credentials (CSV)"}
-            </Button>
-            <Button className="w-full" variant="secondary" onClick={exportScans} disabled={busy !== null}>
-              {busy === "scans" ? "Exporting..." : "Scan Log (CSV)"}
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <StatStrip
+        stats={[
+          { label: "Approval rate", value: `${summary.approvalRate}%` },
+          { label: "Cards waiting to print", value: summary.printingBacklog },
+        ]}
+      />
 
-      <Card>
-        <div className="p-6 border-b border-neutral-100">
-          <h2 className="text-lg font-semibold">Submissions by Vendor (top 10)</h2>
+      <section>
+        <h2 className="text-lg font-semibold">Exports</h2>
+        <p className="text-[14px] text-neutral-600 mt-1 mb-4">Each download is a CSV of the full event.</p>
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+          <Button variant="secondary" onClick={exportApplications} disabled={busy !== null}>
+            {busy === "apps" ? "Exporting..." : "Applications"}
+          </Button>
+          <Button variant="secondary" onClick={exportCredentials} disabled={busy !== null}>
+            {busy === "creds" ? "Exporting..." : "Credentials"}
+          </Button>
+          <Button variant="secondary" onClick={exportScans} disabled={busy !== null}>
+            {busy === "scans" ? "Exporting..." : "Scan log"}
+          </Button>
+        </div>
+      </section>
+
+      <Card className="overflow-hidden">
+        <div className="p-6 border-b border-neutral-200">
+          <h2 className="text-lg font-semibold">Top 10 vendors by submissions</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[14px]">
-            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-100">
+          <table className="stack-table w-full text-left text-[14px]">
+            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
               <tr>
                 <th className="px-6 py-3 font-medium">Organisation</th>
                 <th className="px-6 py-3 font-medium">Submitted</th>
@@ -192,13 +184,13 @@ export default function AdminReportsPage() {
                 <th className="px-6 py-3 font-medium">Rate</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-neutral-200">
               {summary.submissionByVendor.map((r) => (
                 <tr key={r.org}>
-                  <td className="px-6 py-3 text-neutral-900">{r.org}</td>
-                  <td className="px-6 py-3 text-neutral-600">{r.submitted}</td>
-                  <td className="px-6 py-3 text-neutral-600">{r.approved}</td>
-                  <td className="px-6 py-3 text-neutral-600">
+                  <td data-primary className="px-6 py-3 text-neutral-900">{r.org}</td>
+                  <td data-label="Submitted" className="px-6 py-3 text-neutral-600">{r.submitted}</td>
+                  <td data-label="Approved" className="px-6 py-3 text-neutral-600">{r.approved}</td>
+                  <td data-label="Rate" className="px-6 py-3 text-neutral-600">
                     {Math.round((r.approved / Math.max(1, r.submitted)) * 100)}%
                   </td>
                 </tr>

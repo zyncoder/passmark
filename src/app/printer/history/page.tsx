@@ -1,6 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { Badge } from "@/components/ui/badge"
+import { formatDateTime } from "@/lib/utils"
+import { PageHeader, PageSkeleton } from "@/components/ui/page"
 import { createClient } from "@/utils/supabase/client"
 import { Card } from "@/components/ui/card"
 
@@ -28,35 +31,32 @@ export default function PrinterHistoryPage() {
     load()
   }, [supabase])
 
-  if (loading) return <div className="p-8">Loading history...</div>
+  if (loading) return <PageSkeleton label="Loading history" />
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Print History</h1>
-        <p className="text-[14px] text-neutral-600 mt-1">Cards you've printed.</p>
-      </div>
-      <Card>
+      <PageHeader title="Print History" description="Cards printed from this account." />
+      <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[14px] whitespace-nowrap">
-            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-100">
+          <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
+            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
               <tr>
-                <th className="px-6 py-4 font-medium">Applicant</th>
-                <th className="px-6 py-4 font-medium">Organisation</th>
-                <th className="px-6 py-4 font-medium">Serial</th>
-                <th className="px-6 py-4 font-medium">Status</th>
-                <th className="px-6 py-4 font-medium">Printed</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Applicant</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Organisation</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Serial</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Printed</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-neutral-200">
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-6 py-3 text-neutral-900">{r.applications?.first_name} {r.applications?.last_name}</td>
-                  <td className="px-6 py-3 text-neutral-600">{r.applications?.vendor_profiles?.org_name}</td>
-                  <td className="px-6 py-3 text-neutral-600">{r.serial_number || "—"}</td>
-                  <td className="px-6 py-3 text-neutral-600">{r.print_status}</td>
-                  <td className="px-6 py-3 text-neutral-600">
-                    {r.printed_at ? new Date(r.printed_at).toLocaleString("en-GB") : "—"}
+                  <td data-primary className="px-6 py-3 text-neutral-900">{r.applications?.first_name} {r.applications?.last_name}</td>
+                  <td data-label="Organisation" className="px-6 py-3 text-neutral-600">{r.applications?.vendor_profiles?.org_name}</td>
+                  <td data-label="Serial" className="px-6 py-3 text-neutral-600">{r.serial_number || "—"}</td>
+                  <td data-label="Status" className="px-6 py-3 text-neutral-600"><Badge status={r.print_status} /></td>
+                  <td data-label="Printed" className="px-6 py-3 text-neutral-600">
+                    {r.printed_at ? formatDateTime(r.printed_at) : "—"}
                   </td>
                 </tr>
               ))}

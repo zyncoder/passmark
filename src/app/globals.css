@@ -6,6 +6,7 @@
   --color-brand-dark: #1A5D1A;
   --color-brand-light: #E8F5E9;
   --color-brand-50: #F1F8F1;
+  --color-brand-on-dark: #8FD091;
   
   /* ── Semantic ── */
   --color-success: #16A34A;
@@ -18,7 +19,7 @@
   --color-neutral-200: #E4E4E0;
   --color-neutral-300: #D4D4CF;
   --color-neutral-400: #A3A39E;
-  --color-neutral-500: #71716C;
+  --color-neutral-500: #686863;
   --color-neutral-600: #52524E;
   --color-neutral-700: #3D3D3A;
   --color-neutral-800: #282826;
@@ -27,31 +28,97 @@
   
   /* ── Typography ── */
   --font-sans: var(--font-jakarta);
-
-  /* ── Animations ── */
-  --animate-fade-in: fade-in 0.5s ease-out forwards;
-  --animate-slide-up: slide-up 0.5s ease-out forwards;
-  --animate-float: float 6s ease-in-out infinite;
-
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  @keyframes slide-up {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes float {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-    100% { transform: translateY(0px); }
-  }
 }
 
 body {
   background: var(--color-neutral-50);
   color: var(--color-neutral-900);
   font-family: var(--font-sans);
+}
+
+html {
+  accent-color: var(--color-brand);
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: var(--color-white);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+table,
+dd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Data tables become labelled records on phones, so status and actions stay
+   on screen instead of scrolling out of view. Labels come from data-label. */
+@media (max-width: 639px) {
+  .stack-table thead { display: none; }
+  .stack-table,
+  .stack-table tbody { display: block; }
+  .stack-table tr {
+    display: block;
+    position: relative;
+    padding: 12px 16px;
+  }
+  .stack-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 4px 0;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: none;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--color-neutral-500);
+    font-weight: 400;
+  }
+  .stack-table td > a,
+  .stack-table td > button { padding-block: 10px; }
+  .stack-table td[data-primary] {
+    display: block;
+    text-align: left;
+    font-size: 15px;
+  }
+  .stack-table td[data-select] {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+  }
+  .stack-table td[data-select] ~ td[data-primary] { padding-right: 40px; }
+  .stack-table td[colspan] { display: block; text-align: center; padding: 20px 0; }
+}
+
+/* The hero pass settles once, as if hung on its lanyard. */
+.pass-settle {
+  transform-origin: 50% -40px;
+  animation: pass-settle 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes pass-settle {
+  from { transform: translateY(-14px) rotate(-5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Tailwind's built-in `print:` variants handle hiding nav/headers per

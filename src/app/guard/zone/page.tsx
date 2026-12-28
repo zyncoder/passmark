@@ -51,11 +51,11 @@ export default function GuardZonePage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col p-6 gap-6">
+    <div className="flex-1 flex flex-col p-5 gap-6 w-full max-w-xl mx-auto">
       <div>
-        <h1 className="text-xl font-bold">Pick your checkpoint zone</h1>
-        <p className="text-[13px] text-white/60 mt-1">
-          You can only validate credentials whose access includes this zone.
+        <h1 className="text-xl font-bold">Choose your checkpoint</h1>
+        <p className="text-[13px] text-white/70 mt-1">
+          Only passes with access to this zone will be allowed through.
         </p>
       </div>
 
@@ -77,24 +77,25 @@ export default function GuardZonePage() {
 
       <div className="grid gap-3">
         {zones.length === 0 && (
-          <p className="text-[13px] text-white/60">
+          <p className="text-[13px] text-white/70">
             No zones assigned. Tap <strong>Sync now</strong>, or ask Admin to assign zones.
           </p>
         )}
         {zones.map((z) => (
           <button
+            type="button"
             key={z.id}
             onClick={() => pickZone(z)}
-            className={`text-left bg-neutral-800 border border-white/10 rounded-2xl p-4 flex justify-between items-center transition-colors ${
-              z.id === activeZoneId ? "ring-2 ring-brand" : ""
+            className={`text-left bg-neutral-800 border border-white/10 rounded-2xl p-4 min-h-16 hover:bg-neutral-700 flex justify-between items-center transition-colors ${
+              z.id === activeZoneId ? "ring-2 ring-brand-on-dark" : ""
             }`}
           >
             <div>
               <p className="text-[16px] font-semibold">{z.name}</p>
-              <p className="text-[12px] text-white/60">Tap to start scanning this zone</p>
+              <p className="text-[13px] text-white/70">Tap to start scanning this zone</p>
             </div>
             {z.id === activeZoneId && (
-              <span className="text-[11px] font-medium text-brand uppercase tracking-wider">Active</span>
+              <span className="text-[13px] font-semibold text-brand-on-dark">Current</span>
             )}
           </button>
         ))}

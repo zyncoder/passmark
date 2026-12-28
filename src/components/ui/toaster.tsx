@@ -10,7 +10,7 @@ export function Toaster() {
   const { toasts, removeToast } = useToast()
 
   return (
-    <div className="fixed bottom-0 right-0 z-50 flex flex-col gap-2 p-6 pointer-events-none w-full max-w-sm">
+    <div role="status" aria-live="polite" className="fixed top-0 sm:top-auto sm:bottom-20 right-0 z-[60] flex flex-col gap-2 p-4 sm:p-6 pointer-events-none w-full max-w-sm">
       <AnimatePresence>
         {toasts.map((toast) => (
           <motion.div
@@ -20,11 +20,11 @@ export function Toaster() {
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              "pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-white p-4 shadow-lg",
+              "pointer-events-auto flex w-full items-start gap-3 rounded-xl border bg-white p-4 shadow-lg",
               {
-                "border-l-4 border-l-success": toast.type === "success",
-                "border-l-4 border-l-danger": toast.type === "error",
-                "border-l-4 border-l-brand": toast.type === "info",
+                "border-success/50": toast.type === "success",
+                "border-danger/50": toast.type === "error",
+                "border-brand/50": toast.type === "info",
               }
             )}
           >
@@ -37,6 +37,8 @@ export function Toaster() {
               {toast.message}
             </div>
             <button
+              type="button"
+              aria-label="Dismiss"
               onClick={() => removeToast(toast.id)}
               className="text-neutral-600 hover:text-neutral-900 transition-colors"
             >

@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import { formatDate } from "@/lib/utils"
+import { PageHeader, PageSkeleton } from "@/components/ui/page"
 import Link from "next/link"
 import Papa from "papaparse"
 import { createClient } from "@/utils/supabase/client"
@@ -8,6 +10,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
 
 export default function AdminApplicationsPage() {
@@ -132,114 +135,114 @@ export default function AdminApplicationsPage() {
     document.body.removeChild(link)
   }
 
-  if (loading) return <div className="p-8">Loading applications...</div>
+  if (loading) return <PageSkeleton label="Loading applications" />
 
   const pendingSelectableCount = filteredApps.filter((a) =>
     ["SUBMITTED", "UNDER_REVIEW"].includes(a.status)
   ).length
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Applications</h1>
-          <p className="text-[14px] text-neutral-600 mt-1">Review and manage submitted applications.</p>
-        </div>
-        <div className="flex gap-2">
-          {selected.size > 0 && (
-            <Button onClick={handleBulkApprove} disabled={isBulkRunning}>
-              {isBulkRunning ? "Approving..." : `Approve ${selected.size} selected`}
+    <div className="space-y-6">
+      <PageHeader
+        title="Applications"
+        description="Review and manage submitted applications."
+        actions={
+          <>
+            {selected.size > 0 && (
+              <Button onClick={handleBulkApprove} disabled={isBulkRunning}>
+                {isBulkRunning ? "Approving..." : `Approve ${selected.size} selected`}
+              </Button>
+            )}
+            <Button variant="secondary" onClick={handleExportCSV} disabled={filteredApps.length === 0}>
+              Export CSV
             </Button>
-          )}
-          <Button variant="secondary" onClick={handleExportCSV} disabled={filteredApps.length === 0}>
-            Export CSV
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      <Card>
-        <div className="p-4 border-b border-neutral-100 flex flex-col lg:flex-row gap-3 bg-neutral-50/50 rounded-t-xl">
-          <Input
-            placeholder="Search by applicant or organisation..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="max-w-md bg-white"
-          />
-          <select
-            className="h-10 px-3 rounded-lg border-[1.5px] border-neutral-300 text-[14px] text-neutral-900 bg-white"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="ALL">All statuses</option>
-            <option value="SUBMITTED">Submitted</option>
-            <option value="UNDER_REVIEW">Under Review</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-          </select>
-          <input
-            type="date"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-            className="h-10 px-3 rounded-lg border-[1.5px] border-neutral-300 text-[14px] text-neutral-900 bg-white"
-          />
-          <input
-            type="date"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-            className="h-10 px-3 rounded-lg border-[1.5px] border-neutral-300 text-[14px] text-neutral-900 bg-white"
-          />
+      <Card className="overflow-hidden">
+        <div className="p-4 border-b border-neutral-200 grid grid-cols-2 lg:grid-cols-[minmax(0,1fr)_180px_160px_160px] gap-3 items-end">
+          <div className="col-span-2 lg:col-span-1">
+            <Input
+              label="Search"
+              type="search"
+              placeholder="Applicant or organisation"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <div className="col-span-2 lg:col-span-1">
+            <Select
+              label="Status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              options={[
+                { value: "ALL", label: "All statuses" },
+                { value: "SUBMITTED", label: "Submitted" },
+                { value: "UNDER_REVIEW", label: "Under review" },
+                { value: "APPROVED", label: "Approved" },
+                { value: "REJECTED", label: "Rejected" },
+              ]}
+            />
+          </div>
+          <Input label="From" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+          <Input label="To" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[14px] whitespace-nowrap">
-            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-100">
+          <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
+            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
               <tr>
                 <th className="px-4 py-4 font-medium w-10">
                   <input
                     type="checkbox"
+                    aria-label="Select all applications awaiting a decision"
+                    className="w-4 h-4 align-middle"
                     checked={pendingSelectableCount > 0 && selected.size === pendingSelectableCount}
                     onChange={toggleAll}
                     disabled={pendingSelectableCount === 0}
                   />
                 </th>
-                <th className="px-6 py-4 font-medium">Applicant</th>
-                <th className="px-6 py-4 font-medium">Organisation</th>
-                <th className="px-6 py-4 font-medium">Date</th>
-                <th className="px-6 py-4 font-medium">Status</th>
-                <th className="px-6 py-4 font-medium text-right">Action</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Applicant</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Organisation</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Date</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-neutral-200">
               {filteredApps.map((app) => {
                 const isSelectable = ["SUBMITTED", "UNDER_REVIEW"].includes(app.status)
                 return (
-                  <tr key={app.id} className="hover:bg-neutral-50/50">
-                    <td className="px-4 py-4">
+                  <tr key={app.id} className="hover:bg-neutral-50">
+                    <td data-select className="px-4 py-4">
                       <input
                         type="checkbox"
+                        aria-label={`Select ${app.first_name} ${app.last_name}`}
+                        className="w-4 h-4 align-middle"
                         checked={selected.has(app.id)}
                         onChange={() => toggleSelect(app.id)}
                         disabled={!isSelectable}
                       />
                     </td>
-                    <td className="px-6 py-4 font-medium text-neutral-900">
+                    <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">
                       {app.first_name} {app.last_name}
                     </td>
-                    <td className="px-6 py-4 text-neutral-600">
+                    <td data-label="Organisation" className="px-4 lg:px-6 py-3.5 text-neutral-600">
                       {app.vendor_profiles?.org_name}
                     </td>
-                    <td className="px-6 py-4 text-neutral-600">
-                      {new Date(app.updated_at).toLocaleDateString("en-GB")}
+                    <td data-label="Date" className="px-4 lg:px-6 py-3.5 text-neutral-600">
+                      {formatDate(app.updated_at)}
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-label="Status" className="px-4 lg:px-6 py-3.5">
                       <Badge status={app.status as any} />
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 lg:px-6 py-3.5 text-right">
                       <Link
                         href={`/admin/applications/${app.id}`}
                         className="text-brand hover:text-brand-dark font-medium"
                       >
-                        Review
+                        {isSelectable ? "Review" : "View"}
                       </Link>
                     </td>
                   </tr>
@@ -248,7 +251,21 @@ export default function AdminApplicationsPage() {
               {filteredApps.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-6 py-8 text-center text-neutral-500">
-                    No applications match your filters.
+                    <p>{applications.length === 0 ? "No applications submitted yet." : "No applications match your filters."}</p>
+                    {applications.length > 0 && (
+                      <Button
+                        variant="secondary"
+                        className="mt-4"
+                        onClick={() => {
+                          setSearchQuery("")
+                          setStatusFilter("ALL")
+                          setDateFrom("")
+                          setDateTo("")
+                        }}
+                      >
+                        Clear filters
+                      </Button>
+                    )}
                   </td>
                 </tr>
               )}

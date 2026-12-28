@@ -78,22 +78,22 @@ const FileUpload = React.forwardRef<HTMLInputElement, FileUploadProps>(
     };
 
     const displayError = error || localError;
+    // While empty the whole zone labels the input, so click and keyboard both work.
+    const Zone = previewUrl ? "div" : "label";
 
     return (
       <div className={cn("flex flex-col gap-1 w-full", className)}>
         {label && (
-          <label className="text-[13px] font-medium text-neutral-900">
-            {label}
-          </label>
+          <p className="text-[13px] font-medium">{label}</p>
         )}
-        <div
+        <Zone
           className={cn(
-            "relative flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg transition-colors cursor-pointer overflow-hidden",
-            dragActive ? "border-brand bg-brand-light" : "border-neutral-300 hover:bg-neutral-50",
-            displayError && "border-danger bg-[#FEF2F2]",
+            "relative flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-xl transition-colors overflow-hidden has-focus-visible:border-brand has-focus-visible:ring-[3px] has-focus-visible:ring-brand/20",
+            !previewUrl && "cursor-pointer",
+            dragActive ? "border-brand bg-brand-light" : "border-neutral-300 hover:border-neutral-400 hover:bg-neutral-50",
+            displayError && "border-danger bg-red-50",
             previewUrl && "p-4 border-solid border-neutral-300"
           )}
-          onClick={() => !previewUrl && inputRef.current?.click()}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
@@ -101,7 +101,9 @@ const FileUpload = React.forwardRef<HTMLInputElement, FileUploadProps>(
           <input
             type="file"
             ref={inputRef}
-            className="hidden"
+            className="sr-only"
+            aria-label={label ?? "Upload file"}
+            aria-invalid={displayError ? true : undefined}
             accept={accept}
             disabled={disabled}
             onChange={handleChange}
@@ -109,13 +111,14 @@ const FileUpload = React.forwardRef<HTMLInputElement, FileUploadProps>(
           
           {previewUrl ? (
             <div className="flex flex-col items-center w-full gap-3">
-              <div className="relative w-full max-w-[200px] aspect-[4/3] rounded-md overflow-hidden bg-neutral-100 border border-neutral-300">
+              <div className="relative w-full max-w-[144px] aspect-[4/5] rounded-md overflow-hidden bg-neutral-100 border border-neutral-300">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
                 <button
                   type="button"
+                  aria-label="Remove photo"
                   onClick={handleRemove}
-                  className="absolute top-2 right-2 bg-white/80 p-1.5 rounded-full hover:bg-white text-neutral-900 shadow-sm transition-all"
+                  className="absolute top-2 right-2 bg-white p-2 rounded-full hover:bg-white text-neutral-900 shadow-sm transition-all"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -128,19 +131,17 @@ const FileUpload = React.forwardRef<HTMLInputElement, FileUploadProps>(
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 text-center">
-              <div className="w-10 h-10 rounded-full bg-brand-light text-brand flex items-center justify-center mb-1">
-                <UploadCloud className="w-5 h-5" />
-              </div>
+              <UploadCloud className="w-6 h-6 text-brand" aria-hidden />
               <p className="text-[14px] font-medium text-neutral-900">
-                Click to upload or drag and drop
+                Choose a photo or drag it here
               </p>
-              <p className="text-[12px] text-neutral-600">
-                SVG, PNG, JPG or GIF ({minSizeKB}KB - {maxSizeMB}MB)
+              <p className="text-[13px] text-neutral-600">
+                JPG or PNG, {minSizeKB} KB to {maxSizeMB} MB
               </p>
             </div>
           )}
-        </div>
-        {displayError && <span className="text-[12px] text-danger">{displayError}</span>}
+        </Zone>
+        {displayError && <span className="text-[13px] font-medium text-danger">{displayError}</span>}
         {!displayError && helperText && <span className="text-[12px] text-neutral-600">{helperText}</span>}
       </div>
     )

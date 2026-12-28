@@ -4,9 +4,11 @@ import * as React from "react"
 import Link from "next/link"
 import { createClient } from "@/utils/supabase/client"
 import { useRouter } from "next/navigation"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonClass } from "@/components/ui/button"
+import { PageHeader, PageSkeleton, StatStrip } from "@/components/ui/page"
+import { formatDate } from "@/lib/utils"
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -25,15 +27,21 @@ export default function DashboardPage() {
         supabase.from('applications').select('*').eq('user_id', user.id).order('updated_at', { ascending: false })
       ])
 
+      // First login: the profile has to be completed before anything else.
+      if (profileData && !profileData.is_registered) {
+        router.replace('/register')
+        return
+      }
+
       setProfile(profileData)
       setApplications(appsData || [])
       setLoading(false)
     }
     loadDashboard()
-  }, [supabase])
+  }, [supabase, router])
 
   if (loading) {
-    return <div className="p-8">Loading dashboard...</div>
+    return <div className="p-4 sm:p-8 max-w-6xl mx-auto"><PageSkeleton label="Loading dashboard" /></div>
   }
 
   const submittedCount = applications.filter(a => a.status !== 'DRAFT').length
@@ -43,91 +51,65 @@ export default function DashboardPage() {
 
   return (
     <div className="p-4 sm:p-8 space-y-6 max-w-6xl mx-auto">
-      <div className="flex justify-between items-end">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Dashboard</h1>
-          <p className="text-[14px] text-neutral-600 mt-1">Manage your accreditation applications.</p>
-        </div>
-        <div className="hidden sm:block">
+      <PageHeader
+        title="Dashboard"
+        description="Manage your accreditation applications."
+        actions={
           <Button onClick={() => router.push('/form/new')} disabled={remaining <= 0}>
-            New Application
+            New application
           </Button>
-        </div>
+        }
+      />
+
+      <div className="space-y-3">
+        <StatStrip
+          stats={[
+            { label: "Remaining", value: <>{remaining} <span className="text-[14px] font-medium tracking-normal text-neutral-600">of {quota}</span></> },
+            { label: "Submitted", value: submittedCount },
+            { label: "Saved drafts", value: savedCount },
+          ]}
+        />
+        {remaining <= 0 && (
+          <p className="text-[14px] text-neutral-700">
+            You have used all your application slots. Ask your event organizer for a higher quota.
+          </p>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="md:col-span-2">
-          <CardContent className="p-6">
-            <h3 className="text-[14px] font-semibold text-neutral-600 mb-2 uppercase tracking-wider">Applications Remaining</h3>
-            <div className="flex items-center gap-4">
-              <div className="flex-1 h-3 bg-neutral-100 rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-brand rounded-full transition-all" 
-                  style={{ width: `${(submittedCount / quota) * 100}%` }}
-                />
-              </div>
-              <span className="text-[16px] font-semibold text-neutral-900">
-                {submittedCount} of {quota} used
-              </span>
-            </div>
-            {remaining <= 0 && (
-              <p className="text-[13px] text-danger mt-2">You have reached your application limit.</p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6 flex flex-col justify-center h-full">
-            <h3 className="text-[14px] font-semibold text-neutral-600 mb-1 uppercase tracking-wider">Submitted</h3>
-            <p className="text-3xl font-bold text-neutral-900">{submittedCount}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6 flex flex-col justify-center h-full">
-            <h3 className="text-[14px] font-semibold text-neutral-600 mb-1 uppercase tracking-wider">Saved Drafts</h3>
-            <p className="text-3xl font-bold text-neutral-900">{savedCount}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="sm:hidden flex mt-4">
-        <Button className="w-full" onClick={() => router.push('/form/new')} disabled={remaining <= 0}>
-          New Application
-        </Button>
-      </div>
-
-      <Card>
+      <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[14px] whitespace-nowrap">
-            <thead className="border-b border-neutral-100 bg-neutral-50 text-neutral-600">
+          <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
+            <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
               <tr>
-                <th className="px-6 py-4 font-medium">Applicant Name</th>
-                <th className="px-6 py-4 font-medium">Status</th>
-                <th className="px-6 py-4 font-medium">Last Updated</th>
-                <th className="px-6 py-4 font-medium text-right">Actions</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Applicant Name</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Last Updated</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-neutral-200">
               {applications.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-8 text-center text-neutral-600">
-                    No applications found. Click "New Application" to get started.
+                    <p>No applications yet. Start by filling your first form.</p>
+                    {remaining > 0 && (
+                      <Link href="/form/new" className={buttonClass("secondary", "mt-4")}>Start an application</Link>
+                    )}
                   </td>
                 </tr>
               ) : (
                 applications.map((app) => (
-                  <tr key={app.id} className="hover:bg-neutral-50/50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-neutral-900">
-                      {app.first_name ? `${app.first_name} ${app.last_name}` : <span className="text-neutral-300 italic">Not provided</span>}
+                  <tr key={app.id} className="hover:bg-neutral-50 transition-colors">
+                    <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">
+                      {app.first_name ? `${app.first_name} ${app.last_name}` : <span className="text-neutral-500">Name not added yet</span>}
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-label="Status" className="px-4 lg:px-6 py-3.5">
                       <Badge status={app.status as any} />
                     </td>
-                    <td className="px-6 py-4 text-neutral-600">
-                      {new Date(app.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    <td data-label="Last Updated" className="px-4 lg:px-6 py-3.5 text-neutral-600">
+                      {formatDate(app.updated_at)}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 lg:px-6 py-3.5 text-right">
                       <Link 
                         href={`/form/${app.id}/${['DRAFT', 'SUBMITTED'].includes(app.status) ? 'edit' : 'view'}`}
                         className="text-brand hover:text-brand-dark font-medium"

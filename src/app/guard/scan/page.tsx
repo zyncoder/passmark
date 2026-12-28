@@ -4,7 +4,6 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { CheckCircle2, XCircle, AlertCircle, RefreshCw } from "lucide-react"
 import { createClient } from "@/utils/supabase/client"
-import { Button } from "@/components/ui/button"
 import { QrScanner } from "@/components/QrScanner"
 import {
   enqueueScan,
@@ -231,33 +230,34 @@ export default function GuardScanPage() {
   }
 
   if (!activeZone) {
-    return <div className="p-6 text-white/70">Pick a zone first.</div>
+    return <div className="p-6 text-white/70">Opening your checkpoint...</div>
   }
 
   const flash =
     result?.outcome === "ALLOW"
-      ? "bg-green-600"
+      ? "bg-green-700 text-white"
       : result?.outcome === "ALREADY_SCANNED"
-      ? "bg-amber-500"
+      ? "bg-amber-300 text-amber-950"
       : result
-      ? "bg-red-600"
+      ? "bg-red-700 text-white"
       : ""
 
   return (
-    <div className="relative flex-1 flex flex-col">
+    <div className="flex-1 flex flex-col w-full max-w-xl mx-auto">
       <div className="px-5 pt-5 pb-3 flex items-center justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-widest text-white/40">Zone</p>
-          <p className="text-[18px] font-bold">{activeZone.name}</p>
+          <p className="text-[13px] text-white/70">Checkpoint</p>
+          <p className="text-xl font-bold">{activeZone.name}</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`text-[11px] font-medium px-2 py-1 rounded ${online ? "bg-green-700/50" : "bg-red-700/50"}`}>
+          <span className={`text-[13px] font-medium px-2.5 py-1 rounded-full ${online ? "bg-green-900 text-green-100" : "bg-amber-300 text-amber-950"}`}>
             {online ? "Online" : "Offline"}
           </span>
           <button
             onClick={handleResync}
-            className="p-2 rounded-lg border border-white/10 hover:bg-white/10"
-            aria-label="Sync"
+            type="button"
+            className="w-11 h-11 flex items-center justify-center rounded-xl border border-white/20 hover:bg-white/10"
+            aria-label="Sync credentials"
             disabled={busy}
           >
             <RefreshCw className={`w-4 h-4 ${busy ? "animate-spin" : ""}`} />
@@ -269,39 +269,47 @@ export default function GuardScanPage() {
         <QrScanner active={!result} onDecode={handleScan} />
       </div>
 
-      <div className="px-5 pb-3 text-center text-[12px] text-white/50">
+      <div className="px-5 pb-3 text-center text-[13px] text-white/70">
         Hold the QR steady inside the frame. Results play a sound; check the screen if sound is off.
       </div>
 
       {result && (
-        <div className={`pointer-events-none absolute inset-0 ${flash} flex items-center justify-center transition-opacity`}>
+        <div role="alert" className={`pointer-events-none fixed inset-0 z-50 ${flash} flex items-center justify-center`}>
           <div className="text-center px-6 max-w-sm">
-            {result.outcome === "ALLOW" && <CheckCircle2 className="w-20 h-20 mx-auto mb-3" />}
-            {result.outcome === "ALREADY_SCANNED" && <AlertCircle className="w-20 h-20 mx-auto mb-3" />}
-            {(result.outcome === "DENY_ZONE" ||
-              result.outcome === "DENY_REVOKED" ||
-              result.outcome === "DENY_INVALID") && <XCircle className="w-20 h-20 mx-auto mb-3" />}
-            <p className="text-3xl font-bold mb-1">
+            <div className="flex items-center justify-center gap-5 mb-5">
+              {result.photoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={result.photoUrl} alt="Pass holder" className="w-32 h-40 rounded-2xl object-cover bg-black/20" />
+              )}
+              {result.outcome === "ALLOW" ? (
+                <CheckCircle2 className="w-20 h-20" aria-hidden />
+              ) : result.outcome === "ALREADY_SCANNED" ? (
+                <AlertCircle className="w-20 h-20" aria-hidden />
+              ) : (
+                <XCircle className="w-20 h-20" aria-hidden />
+              )}
+            </div>
+            <p className="text-4xl font-bold tracking-tight mb-2">
               {result.outcome === "ALLOW"
-                ? "Access Granted"
+                ? "Access granted"
                 : result.outcome === "ALREADY_SCANNED"
-                ? "Already Scanned"
-                : "Access Denied"}
+                ? "Already scanned"
+                : "Access denied"}
             </p>
             {result.applicantName && (
-              <p className="text-lg font-semibold opacity-95">{result.applicantName}</p>
+              <p className="text-xl font-semibold">{result.applicantName}</p>
             )}
             {result.org && (
-              <p className="text-[14px] opacity-90">
+              <p className="text-[16px]">
                 {result.org}
                 {result.designation ? ` · ${result.designation}` : ""}
               </p>
             )}
             {result.reason && (
-              <p className="text-[14px] mt-2 opacity-90">{result.reason}</p>
+              <p className="text-[16px] font-medium mt-3">{result.reason}</p>
             )}
             {result.firstScannedAt && (
-              <p className="text-[12px] mt-1 opacity-80">
+              <p className="text-[15px] mt-1">
                 First scanned at {new Date(result.firstScannedAt).toLocaleTimeString("en-GB")}
               </p>
             )}

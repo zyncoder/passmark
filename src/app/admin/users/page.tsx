@@ -1,11 +1,15 @@
 "use client"
 
 import * as React from "react"
+import { Badge } from "@/components/ui/badge"
+import { formatDate } from "@/lib/utils"
+import { PageHeader, PageSkeleton } from "@/components/ui/page"
 import Papa from "papaparse"
 import { createClient } from "@/utils/supabase/client"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Tabs } from "@/components/ui/tabs"
 import { Dialog } from "@/components/ui/dialog"
 import { useToast } from "@/hooks/use-toast"
 import { EmailTemplates, sendEmail } from "@/lib/email"
@@ -272,83 +276,72 @@ export default function AdminUsersPage() {
     }
   }
 
-  if (loading) return <div className="p-8">Loading users...</div>
+  if (loading) return <PageSkeleton label="Loading users" />
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-end">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Users</h1>
-          <p className="text-[14px] text-neutral-600 mt-1">Manage vendor, printer and guard accounts.</p>
-        </div>
-        <div className="flex gap-2">
-          {tab === "vendors" && (
+      <PageHeader
+        title="Users"
+        description="Manage vendor, printer and guard accounts."
+        actions={
+          tab === "vendors" ? (
             <>
               <Button variant="secondary" onClick={() => setIsImportOpen(true)}>Import CSV</Button>
-              <Button onClick={() => setIsAddVendorOpen(true)}>Add Vendor</Button>
+              <Button onClick={() => setIsAddVendorOpen(true)}>Add vendor</Button>
             </>
-          )}
-          {tab === "printers" && (
-            <Button onClick={() => setIsAddPrinterOpen(true)}>Add Printer</Button>
-          )}
-          {tab === "guards" && (
-            <Button onClick={() => setIsAddGuardOpen(true)}>Add Guard</Button>
-          )}
-        </div>
-      </div>
+          ) : tab === "printers" ? (
+            <Button onClick={() => setIsAddPrinterOpen(true)}>Add printer</Button>
+          ) : (
+            <Button onClick={() => setIsAddGuardOpen(true)}>Add guard</Button>
+          )
+        }
+      />
 
-      <div className="flex gap-1 border-b border-neutral-200">
-        {(["vendors", "printers", "guards"] as Tab[]).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`px-4 py-2 text-[14px] font-medium capitalize border-b-2 transition-colors ${
-              tab === t
-                ? "border-brand text-brand"
-                : "border-transparent text-neutral-600 hover:text-neutral-900"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        label="Account type"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: "vendors", label: "Vendors" },
+          { value: "printers", label: "Printers" },
+          { value: "guards", label: "Guards" },
+        ]}
+      />
 
       {tab === "vendors" && (
-        <Card>
+        <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[14px] whitespace-nowrap">
-              <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-100">
+            <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
+              <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
                 <tr>
-                  <th className="px-6 py-4 font-medium">Organisation</th>
-                  <th className="px-6 py-4 font-medium">Coordinator</th>
-                  <th className="px-6 py-4 font-medium">Status</th>
-                  <th className="px-6 py-4 font-medium">Quota Used</th>
-                  <th className="px-6 py-4 font-medium text-right">Actions</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Organisation</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Coordinator</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Quota Used</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-neutral-200">
                 {vendors.map((u) => {
                   const used = u.applications?.filter((a: any) => a.status !== "DRAFT").length || 0
                   return (
-                    <tr key={u.id} className="hover:bg-neutral-50/50">
-                      <td className="px-6 py-4 font-medium text-neutral-900">
+                    <tr key={u.id} className="hover:bg-neutral-50">
+                      <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">
                         {u.org_name}
                         <p className="text-xs text-neutral-500 font-normal mt-0.5">{u.username}</p>
                       </td>
-                      <td className="px-6 py-4 text-neutral-600">
+                      <td data-label="Coordinator" className="px-4 lg:px-6 py-3.5 text-neutral-600">
                         {u.first_name
                           ? `${u.first_name} ${u.last_name}`
-                          : <span className="italic text-neutral-400">Not registered</span>}
+                          : <span className="text-neutral-500">Not registered</span>}
                       </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${u.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-                          {u.is_active ? "Active" : "Inactive"}
-                        </span>
+                      <td data-label="Status" className="px-4 lg:px-6 py-3.5">
+                        <Badge status={u.is_active ? "ACTIVE" : "INACTIVE"} />
                       </td>
-                      <td className="px-6 py-4 text-neutral-600">{used} / {u.quota}</td>
-                      <td className="px-6 py-4 text-right space-x-3">
-                        <button onClick={() => handleEditQuota(u)} className="text-brand hover:text-brand-dark font-medium">Edit Quota</button>
-                        <button onClick={() => handleToggleVendor(u)} className={`${u.is_active ? "text-danger hover:text-red-800" : "text-success hover:text-green-800"} font-medium`}>
+                      <td data-label="Quota Used" className="px-4 lg:px-6 py-3.5 text-neutral-600">{used} / {u.quota}</td>
+                      <td className="px-4 lg:px-6 py-3.5 text-right space-x-3">
+                        <button onClick={() => handleEditQuota(u)} className="text-brand hover:text-brand-dark font-medium">Edit quota</button>
+                        <button onClick={() => handleToggleVendor(u)} className={`${u.is_active ? "text-danger hover:text-red-800" : "text-brand hover:text-brand-dark"} font-medium`}>
                           {u.is_active ? "Deactivate" : "Activate"}
                         </button>
                       </td>
@@ -356,7 +349,7 @@ export default function AdminUsersPage() {
                   )
                 })}
                 {vendors.length === 0 && (
-                  <tr><td colSpan={5} className="px-6 py-8 text-center text-neutral-500">No vendors found.</td></tr>
+                  <tr><td colSpan={5} className="px-6 py-8 text-center text-neutral-500">No vendors yet. Add one, or import a CSV.</td></tr>
                 )}
               </tbody>
             </table>
@@ -365,36 +358,34 @@ export default function AdminUsersPage() {
       )}
 
       {tab === "printers" && (
-        <Card>
+        <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[14px] whitespace-nowrap">
-              <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-100">
+            <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
+              <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
                 <tr>
-                  <th className="px-6 py-4 font-medium">Email</th>
-                  <th className="px-6 py-4 font-medium">Status</th>
-                  <th className="px-6 py-4 font-medium">Created</th>
-                  <th className="px-6 py-4 font-medium text-right">Actions</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Email</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Created</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-neutral-200">
                 {printers.map((p) => (
-                  <tr key={p.id} className="hover:bg-neutral-50/50">
-                    <td className="px-6 py-4 font-medium text-neutral-900">{p.username}</td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${p.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-                        {p.is_active ? "Active" : "Inactive"}
-                      </span>
+                  <tr key={p.id} className="hover:bg-neutral-50">
+                    <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">{p.username}</td>
+                    <td data-label="Status" className="px-4 lg:px-6 py-3.5">
+                      <Badge status={p.is_active ? "ACTIVE" : "INACTIVE"} />
                     </td>
-                    <td className="px-6 py-4 text-neutral-600">{new Date(p.created_at).toLocaleDateString("en-GB")}</td>
-                    <td className="px-6 py-4 text-right">
-                      <button onClick={() => togglePrinter(p)} className={`${p.is_active ? "text-danger" : "text-success"} font-medium`}>
+                    <td data-label="Created" className="px-4 lg:px-6 py-3.5 text-neutral-600">{formatDate(p.created_at)}</td>
+                    <td className="px-4 lg:px-6 py-3.5 text-right">
+                      <button onClick={() => togglePrinter(p)} className={`${p.is_active ? "text-danger hover:text-red-800" : "text-brand hover:text-brand-dark"} font-medium`}>
                         {p.is_active ? "Deactivate" : "Activate"}
                       </button>
                     </td>
                   </tr>
                 ))}
                 {printers.length === 0 && (
-                  <tr><td colSpan={4} className="px-6 py-8 text-center text-neutral-500">No printers.</td></tr>
+                  <tr><td colSpan={4} className="px-6 py-8 text-center text-neutral-500">No print stations yet. Add one to start printing cards.</td></tr>
                 )}
               </tbody>
             </table>
@@ -403,22 +394,22 @@ export default function AdminUsersPage() {
       )}
 
       {tab === "guards" && (
-        <Card>
+        <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[14px] whitespace-nowrap">
-              <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-100">
+            <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
+              <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
                 <tr>
-                  <th className="px-6 py-4 font-medium">Email</th>
-                  <th className="px-6 py-4 font-medium">Zones</th>
-                  <th className="px-6 py-4 font-medium">Status</th>
-                  <th className="px-6 py-4 font-medium text-right">Actions</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Email</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Zones</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
+                  <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-neutral-200">
                 {guards.map((g) => (
-                  <tr key={g.id} className="hover:bg-neutral-50/50">
-                    <td className="px-6 py-4 font-medium text-neutral-900">{g.username}</td>
-                    <td className="px-6 py-4 text-neutral-600">
+                  <tr key={g.id} className="hover:bg-neutral-50">
+                    <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">{g.username}</td>
+                    <td data-label="Zones" className="px-4 lg:px-6 py-3.5 text-neutral-600">
                       <div className="flex flex-wrap gap-1">
                         {(g.guard_zones || []).map((gz: any) => (
                           <span key={gz.zone_id} className="px-2 py-0.5 rounded text-[12px] bg-neutral-100">
@@ -426,24 +417,22 @@ export default function AdminUsersPage() {
                           </span>
                         ))}
                         {(!g.guard_zones || g.guard_zones.length === 0) && (
-                          <span className="italic text-neutral-400 text-[12px]">No zones</span>
+                          <span className="text-neutral-500 text-[12px]">No zones</span>
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${g.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-                        {g.is_active ? "Active" : "Inactive"}
-                      </span>
+                    <td data-label="Status" className="px-4 lg:px-6 py-3.5">
+                      <Badge status={g.is_active ? "ACTIVE" : "INACTIVE"} />
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <button onClick={() => toggleGuard(g)} className={`${g.is_active ? "text-danger" : "text-success"} font-medium`}>
+                    <td className="px-4 lg:px-6 py-3.5 text-right">
+                      <button onClick={() => toggleGuard(g)} className={`${g.is_active ? "text-danger hover:text-red-800" : "text-brand hover:text-brand-dark"} font-medium`}>
                         {g.is_active ? "Deactivate" : "Activate"}
                       </button>
                     </td>
                   </tr>
                 ))}
                 {guards.length === 0 && (
-                  <tr><td colSpan={4} className="px-6 py-8 text-center text-neutral-500">No guards.</td></tr>
+                  <tr><td colSpan={4} className="px-6 py-8 text-center text-neutral-500">No guards yet. Add one and assign their zones.</td></tr>
                 )}
               </tbody>
             </table>
@@ -455,7 +444,7 @@ export default function AdminUsersPage() {
       <Dialog
         isOpen={isQuotaOpen}
         onClose={() => setIsQuotaOpen(false)}
-        title="Edit Application Quota"
+        title="Edit application quota"
         footer={
           <>
             <Button variant="ghost" onClick={() => setIsQuotaOpen(false)} disabled={isSubmitting}>Cancel</Button>
@@ -467,34 +456,34 @@ export default function AdminUsersPage() {
           <p className="text-sm text-neutral-600">
             Set the max submissions for <span className="font-semibold text-neutral-900">{selectedUser?.org_name}</span>.
           </p>
-          <Input label="Application Quota" type="number" min="0" value={newQuota} onChange={(e) => setNewQuota(e.target.value)} disabled={isSubmitting} />
+          <Input label="Application quota" type="number" min="0" value={newQuota} onChange={(e) => setNewQuota(e.target.value)} disabled={isSubmitting} />
         </div>
       </Dialog>
 
       <Dialog
         isOpen={isAddVendorOpen}
         onClose={() => setIsAddVendorOpen(false)}
-        title="Invite New Vendor"
+        title="Invite a vendor"
         footer={
           <>
             <Button variant="ghost" onClick={() => setIsAddVendorOpen(false)} disabled={isSubmitting}>Cancel</Button>
             <Button onClick={handleAddVendor} disabled={isSubmitting || !newVendor.email || !newVendor.orgName}>
-              {isSubmitting ? "Inviting..." : "Send Invitation"}
+              {isSubmitting ? "Inviting..." : "Send invitation"}
             </Button>
           </>
         }
       >
         <div className="space-y-4">
-          <Input label="Organisation Name" value={newVendor.orgName} onChange={(e) => setNewVendor({ ...newVendor, orgName: e.target.value })} />
+          <Input label="Organisation name" value={newVendor.orgName} onChange={(e) => setNewVendor({ ...newVendor, orgName: e.target.value })} />
           <Input label="Email" type="email" value={newVendor.email} onChange={(e) => setNewVendor({ ...newVendor, email: e.target.value })} />
-          <Input label="Initial Quota" type="number" min="1" value={newVendor.quota} onChange={(e) => setNewVendor({ ...newVendor, quota: e.target.value })} />
+          <Input label="Initial quota" type="number" min="1" value={newVendor.quota} onChange={(e) => setNewVendor({ ...newVendor, quota: e.target.value })} />
         </div>
       </Dialog>
 
       <Dialog
         isOpen={isAddPrinterOpen}
         onClose={() => setIsAddPrinterOpen(false)}
-        title="Invite New Printer"
+        title="Add a print station"
         footer={
           <>
             <Button variant="ghost" onClick={() => setIsAddPrinterOpen(false)} disabled={isSubmitting}>Cancel</Button>
@@ -510,7 +499,7 @@ export default function AdminUsersPage() {
       <Dialog
         isOpen={isAddGuardOpen}
         onClose={() => setIsAddGuardOpen(false)}
-        title="Invite New Guard"
+        title="Add a guard"
         footer={
           <>
             <Button variant="ghost" onClick={() => setIsAddGuardOpen(false)} disabled={isSubmitting}>Cancel</Button>
@@ -528,13 +517,14 @@ export default function AdminUsersPage() {
             onChange={(e) => setNewGuard({ ...newGuard, email: e.target.value })}
           />
           <div>
-            <p className="text-[13px] font-medium text-neutral-900 mb-2">Allowed Zones</p>
+            <p className="text-[13px] font-medium text-neutral-900 mb-2">Allowed zones</p>
             <div className="space-y-2 max-h-40 overflow-y-auto border border-neutral-200 rounded-lg p-3">
               {zones.length === 0 && <p className="text-[13px] text-neutral-500">No zones defined yet.</p>}
               {zones.map((z) => (
-                <label key={z.id} className="flex items-center gap-2 text-[14px]">
+                <label key={z.id} className="flex items-center gap-3 py-1 text-[14px]">
                   <input
                     type="checkbox"
+                    className="w-4 h-4"
                     checked={newGuard.zoneIds.has(z.id)}
                     onChange={(e) => {
                       setNewGuard((g) => {
@@ -556,7 +546,7 @@ export default function AdminUsersPage() {
       <Dialog
         isOpen={isImportOpen}
         onClose={() => setIsImportOpen(false)}
-        title="Bulk Import Vendors"
+        title="Import vendors"
         footer={
           <>
             <Button variant="ghost" onClick={() => setIsImportOpen(false)} disabled={isSubmitting}>Cancel</Button>
@@ -576,6 +566,7 @@ export default function AdminUsersPage() {
           <input
             type="file"
             accept=".csv,text/csv"
+            aria-label="CSV file"
             onChange={(e) => {
               const f = e.target.files?.[0]
               if (f) handleCSVPick(f)
@@ -590,7 +581,7 @@ export default function AdminUsersPage() {
                 </thead>
                 <tbody>
                   {importPreview.slice(0, 25).map((r, i) => (
-                    <tr key={i} className="border-t border-neutral-100">
+                    <tr key={i} className="border-t border-neutral-200">
                       <td className="px-2 py-1">{r.org_name}</td>
                       <td className="px-2 py-1">{r.email}</td>
                       <td className="px-2 py-1">{r.quota}</td>

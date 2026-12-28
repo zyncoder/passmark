@@ -12,14 +12,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent } from "@/components/ui/card"
 import { createClient } from "@/utils/supabase/client"
 import { useToast } from "@/hooks/use-toast"
-
-const idTypeOptions = [
-  { value: "AADHAAR", label: "Aadhaar Card" },
-  { value: "PAN", label: "PAN Card" },
-  { value: "PASSPORT", label: "Passport" },
-  { value: "VOTER_ID", label: "Voter ID" },
-  { value: "DRIVING_LICENCE", label: "Driving Licence" },
-]
+import { Logo } from "@/components/ui/logo"
+import { PageSkeleton } from "@/components/ui/page"
+import { idTypeOptions } from "@/lib/utils"
 
 const registerSchema = z.object({
   addressLine1: z.string().min(1, "Address Line 1 is required"),
@@ -120,15 +115,16 @@ export default function RegisterPage() {
   }
 
   if (!profile) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+    return <div className="max-w-2xl mx-auto w-full py-12 px-4"><PageSkeleton label="Loading your profile" /></div>
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 py-12 px-4 sm:px-6">
+    <div className="min-h-dvh py-8 sm:py-12 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto space-y-8">
-        <div className="sticky top-0 z-10 bg-neutral-50 pb-4 pt-2 border-b border-neutral-300">
+        <Logo size={30} />
+        <div>
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Complete your profile</h1>
-          <p className="text-[14px] text-neutral-600">Complete your profile to continue to the dashboard.</p>
+          <p className="text-[14px] text-neutral-600 mt-1">We need these details once, before you can start applying.</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
@@ -137,11 +133,9 @@ export default function RegisterPage() {
             <h2 className="text-[18px] font-semibold text-neutral-900">Organisation Details</h2>
             <Card>
               <CardContent className="p-6 space-y-4">
-                <div className="flex flex-col gap-1">
-                  <label className="text-[13px] font-medium text-neutral-900">Organisation Name</label>
-                  <div className="inline-flex items-center px-3 py-1.5 rounded-md bg-brand-light text-brand text-[14px] font-medium w-fit border border-neutral-200">
-                    {profile.org_name}
-                  </div>
+                <div>
+                  <p className="text-[13px] font-medium">Organisation Name</p>
+                  <p className="text-[15px] text-neutral-700 mt-0.5">{profile.org_name}</p>
                 </div>
 
                 <Input
@@ -211,11 +205,9 @@ export default function RegisterPage() {
                   disabled={isLoading}
                 />
 
-                <div className="flex flex-col gap-1">
-                  <label className="text-[13px] font-medium text-neutral-900">Designation</label>
-                  <div className="inline-flex items-center px-3 py-1.5 rounded-md bg-brand-light text-brand text-[14px] font-medium w-fit border border-neutral-200">
-                    {profile.designation || "Not specified"}
-                  </div>
+                <div>
+                  <p className="text-[13px] font-medium">Designation</p>
+                  <p className="text-[15px] text-neutral-700 mt-0.5">{profile.designation || "Not specified"}</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -245,8 +237,8 @@ export default function RegisterPage() {
           <section className="space-y-4">
             <Card>
               <CardContent className="p-6 space-y-4">
-                <div className="h-40 overflow-y-auto p-4 border border-neutral-300 rounded-lg bg-neutral-50 text-[13px] text-neutral-600">
-                  <p className="font-semibold text-black mb-2">Terms and Conditions</p>
+                <div tabIndex={0} className="h-40 overflow-y-auto p-4 border border-neutral-300 rounded-lg bg-neutral-50 text-[13px] text-neutral-600">
+                  <p className="font-semibold text-neutral-900 mb-2">Terms and Conditions</p>
                   <p className="mb-2">1. By submitting this application, you confirm that all information provided is accurate and truthful.</p>
                   <p className="mb-2">2. Accreditation passes are non-transferable and must be worn visibly at all times during the event.</p>
                   <p className="mb-2">3. The event organizers reserve the right to revoke accreditation without notice if the holder breaches any security protocols or codes of conduct.</p>
@@ -269,7 +261,7 @@ export default function RegisterPage() {
             </Card>
 
             <Button type="submit" className="w-full" disabled={isLoading || !watch("tcAccepted")}>
-              {isLoading ? "Submitting..." : "Complete Registration"}
+              {isLoading ? "Submitting..." : "Complete registration"}
             </Button>
           </section>
         </form>

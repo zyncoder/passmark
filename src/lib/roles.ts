@@ -51,6 +51,16 @@ export async function resolveRole(
 export function isRoleRoute(
   pathname: string
 ): { scope: Role | "auth" | "public"; matched: boolean } {
+  // Login pages first: they share a prefix with the role routes they guard, so
+  // matching the prefix first would redirect each login page to itself.
+  if (
+    pathname === "/login" ||
+    pathname === "/admin/login" ||
+    pathname === "/printer/login" ||
+    pathname === "/guard/login"
+  ) {
+    return { scope: "auth", matched: true }
+  }
   if (pathname.startsWith("/admin")) return { scope: "admin", matched: true }
   if (pathname.startsWith("/printer")) return { scope: "printer", matched: true }
   if (pathname.startsWith("/guard")) return { scope: "guard", matched: true }
@@ -61,14 +71,6 @@ export function isRoleRoute(
     pathname.startsWith("/register")
   ) {
     return { scope: "vendor", matched: true }
-  }
-  if (
-    pathname === "/login" ||
-    pathname === "/admin/login" ||
-    pathname === "/printer/login" ||
-    pathname === "/guard/login"
-  ) {
-    return { scope: "auth", matched: true }
   }
   return { scope: "public", matched: false }
 }

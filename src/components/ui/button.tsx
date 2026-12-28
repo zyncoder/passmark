@@ -1,32 +1,34 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
+type Variant = "default" | "secondary" | "danger" | "ghost"
+
+const variants: Record<Variant, string> = {
+  default: "bg-brand text-white hover:bg-brand-dark",
+  secondary: "border border-neutral-300 text-neutral-800 bg-white hover:bg-neutral-50 hover:border-neutral-400",
+  danger: "bg-danger text-white hover:bg-red-700",
+  ghost: "bg-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
+}
+
+/** Button styling for elements that aren't buttons, such as a navigating Link. */
+export function buttonClass(variant: Variant = "default", className?: string) {
+  return cn(
+    "inline-flex items-center justify-center rounded-xl px-5 h-11 text-[14px] font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+    variants[variant],
+    className
+  )
+}
+
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "default" | "secondary" | "danger" | "ghost"
+  variant?: Variant
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "default", children, ...props }, ref) => {
-    return (
-      <button
-        ref={ref}
-        className={cn(
-          "inline-flex items-center justify-center rounded-xl px-5 h-11 text-[14px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]",
-          {
-            "bg-brand text-white hover:bg-brand-dark shadow-sm": variant === "default",
-            "border-[1.5px] border-neutral-200 text-neutral-700 bg-white hover:bg-neutral-50 hover:border-neutral-300": variant === "secondary",
-            "bg-danger text-white hover:bg-[#B91C1C] shadow-sm": variant === "danger",
-            "bg-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900": variant === "ghost",
-          },
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </button>
-    )
-  }
+  // type defaults to "button" so secondary actions never submit a parent form.
+  ({ className, variant, type = "button", ...props }, ref) => (
+    <button ref={ref} type={type} className={buttonClass(variant, className)} {...props} />
+  )
 )
 Button.displayName = "Button"
 

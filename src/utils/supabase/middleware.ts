@@ -51,6 +51,9 @@ export async function updateSession(request: NextRequest) {
     if (route.scope === 'vendor') {
       return NextResponse.redirect(new URL('/login', request.url))
     }
+    // Signed out: drop the cached role so the next account on this device
+    // isn't routed as the previous one.
+    if (request.cookies.has(ROLE_COOKIE)) supabaseResponse.cookies.delete(ROLE_COOKIE)
     return supabaseResponse
   }
 

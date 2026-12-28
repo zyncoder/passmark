@@ -1,9 +1,7 @@
-"use client"
-
-import * as React from "react"
-import { motion } from "framer-motion"
 import Link from "next/link"
 import { Check } from "lucide-react"
+import { buttonClass } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 const plans = [
   {
@@ -19,7 +17,7 @@ const plans = [
       "Email notifications",
       "CSV export",
     ],
-    cta: "Get Started",
+    cta: "Get started",
     highlighted: false,
   },
   {
@@ -35,7 +33,7 @@ const plans = [
       "Priority email support",
       "Custom branding",
     ],
-    cta: "Get Started",
+    cta: "Get started",
     highlighted: true,
   },
   {
@@ -51,112 +49,64 @@ const plans = [
       "Dedicated account manager",
       "On-site support available",
     ],
-    cta: "Contact Sales",
+    cta: "Contact sales",
     highlighted: false,
   },
 ]
 
 export function Pricing() {
   return (
-    <section id="pricing" className="py-24 md:py-32 bg-white border-t border-neutral-100">
+    <section id="pricing" className="py-20 md:py-28 bg-white">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-[13px] font-semibold text-neutral-400 mb-4 tracking-widest uppercase"
-          >
-            Pricing
-          </motion.p>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl md:text-[42px] font-bold tracking-[-0.02em] text-neutral-900 leading-[1.15] mb-5"
-          >
+        <div className="max-w-2xl mb-12">
+          <h2 className="text-3xl md:text-[42px] font-bold tracking-[-0.02em] leading-[1.15] text-balance">
             Simple, transparent pricing.
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-[17px] text-neutral-500 leading-relaxed"
-          >
+          </h2>
+          <p className="mt-4 text-[17px] text-neutral-600 leading-relaxed">
             Pay per event. No subscriptions. No hidden fees.
-          </motion.p>
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-          {plans.map((plan, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: idx * 0.1 }}
-              className={`relative rounded-2xl border p-8 transition-all ${
-                plan.highlighted
-                  ? "bg-brand border-brand shadow-xl shadow-brand/10 text-white scale-[1.02]"
-                  : "bg-white border-neutral-200 hover:border-neutral-300 hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.06)]"
-              }`}
-            >
-              {plan.highlighted && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                  <span className="bg-white text-brand text-[11px] font-bold px-4 py-1.5 rounded-full shadow-sm">
-                    Most Popular
-                  </span>
+        <div className="grid grid-cols-1 md:grid-cols-3 rounded-2xl border border-neutral-200 divide-y md:divide-y-0 md:divide-x divide-neutral-200 overflow-hidden">
+          {plans.map((plan) => {
+            const on = plan.highlighted
+            return (
+              <div key={plan.name} className={cn("flex flex-col p-6 lg:p-8", on && "bg-brand text-white")}>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-xl font-semibold">{plan.name}</h3>
+                  {on && (
+                    <span className="bg-white text-brand-dark text-[12px] font-semibold px-2.5 py-1 rounded-full">
+                      Most popular
+                    </span>
+                  )}
                 </div>
-              )}
-
-              <div className="mb-6">
-                <h3 className={`text-lg font-semibold mb-1 ${plan.highlighted ? "text-white" : "text-neutral-900"}`}>
-                  {plan.name}
-                </h3>
-                <p className={`text-[13px] ${plan.highlighted ? "text-white/60" : "text-neutral-500"}`}>
+                <p className={cn("text-[14px] mt-1 md:min-h-[42px]", on ? "text-white/90" : "text-neutral-600")}>
                   {plan.description}
                 </p>
-              </div>
 
-              <div className="mb-8">
-                <div className="flex items-baseline gap-1">
-                  <span className={`text-[13px] font-medium ${plan.highlighted ? "text-white/70" : "text-neutral-500"}`}>₹</span>
-                  <span className={`text-4xl font-bold tracking-tight ${plan.highlighted ? "text-white" : "text-neutral-900"}`}>
-                    {plan.price}
-                  </span>
-                </div>
-                <p className={`text-[13px] mt-1 ${plan.highlighted ? "text-white/50" : "text-neutral-400"}`}>
-                  per event · up to {plan.credentials} credentials
+                <p className="mt-6 text-4xl font-bold tracking-tight tabular-nums">₹{plan.price}</p>
+                <p className={cn("text-[14px] mt-1", on ? "text-white/90" : "text-neutral-600")}>
+                  per event, up to {plan.credentials} credentials
                 </p>
-              </div>
 
-              <div className="space-y-3 mb-8">
-                {plan.features.map((feature, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <div className={`mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                      plan.highlighted ? "bg-white/20" : "bg-brand-light"
-                    }`}>
-                      <Check className={`w-2.5 h-2.5 ${plan.highlighted ? "text-white" : "text-brand"}`} strokeWidth={3} />
-                    </div>
-                    <span className={`text-[14px] leading-snug ${plan.highlighted ? "text-white/80" : "text-neutral-600"}`}>
+                <ul className="mt-6 mb-8 space-y-3 flex-1">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5 text-[15px] leading-snug">
+                      <Check className={cn("w-4 h-4 mt-0.5 shrink-0", on ? "text-white" : "text-brand")} strokeWidth={2.5} aria-hidden />
                       {feature}
-                    </span>
-                  </div>
-                ))}
-              </div>
+                    </li>
+                  ))}
+                </ul>
 
-              <Link href="/login" className="block">
-                <button className={`w-full h-12 rounded-xl font-semibold text-[15px] transition-all active:scale-[0.98] ${
-                  plan.highlighted
-                    ? "bg-white text-brand hover:bg-white/90 shadow-sm"
-                    : "bg-neutral-900 text-white hover:bg-neutral-800 shadow-sm"
-                }`}>
+                <Link
+                  href="/login"
+                  className={buttonClass("secondary", cn("w-full", on && "border-transparent text-brand-dark focus-visible:outline-white"))}
+                >
                   {plan.cta}
-                </button>
-              </Link>
-            </motion.div>
-          ))}
+                </Link>
+              </div>
+            )
+          })}
         </div>
       </div>
     </section>

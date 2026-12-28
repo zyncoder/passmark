@@ -1,34 +1,50 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-export type BadgeStatus = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED';
+const neutral = "bg-neutral-100 text-neutral-700"
+const info = "bg-sky-50 text-sky-800"
+const warning = "bg-amber-50 text-amber-800"
+const success = "bg-green-100 text-green-800"
+const danger = "bg-red-50 text-red-800"
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
-  status: BadgeStatus;
+const statusConfig = {
+  // Applications
+  DRAFT: { label: "Draft", className: neutral },
+  SUBMITTED: { label: "Submitted", className: info },
+  UNDER_REVIEW: { label: "Under review", className: warning },
+  APPROVED: { label: "Approved", className: success },
+  REJECTED: { label: "Rejected", className: danger },
+  // Card printing
+  PENDING: { label: "To print", className: warning },
+  PRINTING: { label: "Printing", className: info },
+  PRINTED: { label: "Printed", className: success },
+  MAPPED: { label: "Mapped", className: success },
+  // Accounts and credentials
+  ACTIVE: { label: "Active", className: success },
+  INACTIVE: { label: "Inactive", className: neutral },
+  REVOKED: { label: "Revoked", className: danger },
+} as const
+
+export type BadgeStatus = keyof typeof statusConfig
+
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  status: BadgeStatus
 }
 
-const statusConfig: Record<BadgeStatus, { label: string; className: string }> = {
-  DRAFT: { label: 'Draft', className: 'bg-neutral-100 text-neutral-600' },
-  SUBMITTED: { label: 'Submitted', className: 'bg-brand-light text-brand' },
-  UNDER_REVIEW: { label: 'Under Review', className: 'bg-amber-50 text-amber-700' },
-  APPROVED: { label: 'Approved', className: 'bg-green-50 text-green-700' },
-  REJECTED: { label: 'Rejected', className: 'bg-red-50 text-red-700' },
-};
-
 function Badge({ className, status, ...props }: BadgeProps) {
-  const config = statusConfig[status];
-  
+  const config = statusConfig[status] ?? { label: status, className: neutral }
+
   return (
-    <div
+    <span
       className={cn(
-        "inline-flex items-center px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap",
+        "inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-semibold leading-none whitespace-nowrap",
         config.className,
         className
       )}
       {...props}
     >
       {config.label}
-    </div>
+    </span>
   )
 }
 

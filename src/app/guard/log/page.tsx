@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button"
 import { drainOutbox } from "@/lib/guard-db"
 import { flushScanOutbox } from "@/lib/guard-sync"
 
-const OUTCOME_COLOR: Record<string, string> = {
-  ALLOW: "bg-green-700",
-  DENY_ZONE: "bg-red-700",
-  DENY_REVOKED: "bg-red-700",
-  DENY_INVALID: "bg-red-700",
-  ALREADY_SCANNED: "bg-amber-600",
+const ALLOWED = "bg-green-900 text-green-100"
+const DENIED = "bg-red-900 text-red-100"
+
+const OUTCOME: Record<string, { label: string; className: string }> = {
+  ALLOW: { label: "Allowed", className: ALLOWED },
+  DENY_ZONE: { label: "Wrong zone", className: DENIED },
+  DENY_REVOKED: { label: "Revoked", className: DENIED },
+  DENY_INVALID: { label: "Invalid", className: DENIED },
+  ALREADY_SCANNED: { label: "Repeat scan", className: "bg-amber-300 text-amber-950" },
 }
 
 export default function GuardLogPage() {
@@ -47,12 +50,12 @@ export default function GuardLogPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col p-5 gap-5">
+    <div className="flex-1 flex flex-col p-5 gap-5 w-full max-w-xl mx-auto">
       <div>
-        <h1 className="text-xl font-bold">Scan Log</h1>
-        <p className="text-[13px] text-white/60 mt-1">
+        <h1 className="text-xl font-bold">Scan log</h1>
+        <p className="text-[13px] text-white/70 mt-1">
           {pending.length > 0
-            ? `${pending.length} scans queued offline.`
+            ? `${pending.length} ${pending.length === 1 ? "scan is" : "scans are"} saved on this phone.`
             : "All scans synced."}
         </p>
       </div>
@@ -71,21 +74,24 @@ export default function GuardLogPage() {
       <Card className="bg-neutral-800 border-white/10 text-white">
         <div className="divide-y divide-white/10">
           {serverScans.length === 0 && (
-            <p className="p-4 text-[14px] text-white/60">No scans yet.</p>
+            <p className="p-4 text-[14px] text-white/70">No scans yet.</p>
           )}
           {serverScans.map((s) => (
             <div key={s.id} className="px-4 py-3 flex items-center gap-3">
-              <span className={`w-2 h-2 rounded-full ${OUTCOME_COLOR[s.outcome] ?? "bg-neutral-500"}`} />
               <div className="flex-1 min-w-0">
                 <p className="text-[14px] font-medium truncate">
-                  {s.credentials?.applications?.first_name} {s.credentials?.applications?.last_name}
+                  {s.credentials?.applications
+                    ? `${s.credentials.applications.first_name} ${s.credentials.applications.last_name}`
+                    : "Unknown pass"}
                 </p>
-                <p className="text-[12px] text-white/60">
+                <p className="text-[13px] text-white/70">
                   {s.zone_label} · {new Date(s.scanned_at).toLocaleTimeString("en-GB")}
                 </p>
-                {s.reason && <p className="text-[12px] text-white/60">{s.reason}</p>}
+                {s.reason && <p className="text-[13px] text-white/70">{s.reason}</p>}
               </div>
-              <span className="text-[11px] font-semibold tracking-wider">{s.outcome}</span>
+              <span className={`px-2.5 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap ${OUTCOME[s.outcome]?.className ?? "bg-neutral-700"}`}>
+                {OUTCOME[s.outcome]?.label ?? s.outcome}
+              </span>
             </div>
           ))}
         </div>

@@ -14,15 +14,10 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Dialog } from "@/components/ui/dialog"
 import { createClient } from "@/utils/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { Badge, type BadgeStatus } from "@/components/ui/badge"
+import { PageHeader, PageSkeleton } from "@/components/ui/page"
 import { enqueuePending } from "@/lib/vendor-outbox"
-
-const idTypeOptions = [
-  { value: "AADHAAR", label: "Aadhaar Card" },
-  { value: "PAN", label: "PAN Card" },
-  { value: "PASSPORT", label: "Passport" },
-  { value: "VOTER_ID", label: "Voter ID" },
-  { value: "DRIVING_LICENCE", label: "Driving Licence" },
-]
+import { idTypeOptions } from "@/lib/utils"
 
 // The schema is flexible enough to allow saving partial drafts
 const formSchema = z.object({
@@ -56,8 +51,11 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
   const [zones, setZones] = React.useState<any[]>([])
   const [photoFile, setPhotoFile] = React.useState<File | null>(null)
   const [existingPhotoUrl, setExistingPhotoUrl] = React.useState<string | null>(null)
+  const [photoError, setPhotoError] = React.useState<string | undefined>()
+  const [wasQueued, setWasQueued] = React.useState(false)
+  const [review, setReview] = React.useState<{ status: BadgeStatus; remarks: string | null } | null>(null)
 
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormValues>({
+  const { register, handleSubmit, setValue, setError, clearErrors, setFocus, reset, watch, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: { zones: [], tcAccepted: false }
   })
@@ -70,8 +68,9 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
 
       if (applicationId) {
         // Load application
-        const { data: appData, error } = await supabase.from('applications').select('*').eq('id', applicationId).single()
+        const { data: appData } = await supabase.from('applications').select('*').eq('id', applicationId).single()
         if (appData) {
+          setReview({ status: appData.status, remarks: appData.admin_remarks })
           setValue('firstName', appData.first_name || '')
           setValue('lastName', appData.last_name || '')
           setValue('designation', appData.designation || '')
@@ -94,21 +93,25 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
   }, [applicationId, supabase, setValue])
 
   const validateForSubmit = (data: FormValues) => {
-    const errors: string[] = []
-    if (!data.firstName) errors.push("First name is required")
-    if (!data.lastName) errors.push("Last name is required")
-    if (!data.mobile || !/^[0-9]{10}$/.test(data.mobile)) errors.push("Valid 10-digit mobile is required")
-    if (!data.email || !/^\S+@\S+\.\S+$/.test(data.email)) errors.push("Valid email is required")
-    if (!data.idType) errors.push("ID Type is required")
-    if (!data.idNumber) errors.push("ID Number is required")
-    if (!data.tcAccepted) errors.push("You must accept the Terms and Conditions")
-    if (!photoFile && !existingPhotoUrl) errors.push("Photo upload is required")
-    
-    if (errors.length > 0) {
-      errors.forEach(e => addToast(e, "error"))
-      return false
-    }
-    return true
+    clearErrors()
+    const missing: [keyof FormValues, string][] = []
+    if (!data.firstName) missing.push(["firstName", "Enter the applicant's first name."])
+    if (!data.lastName) missing.push(["lastName", "Enter the applicant's last name."])
+    if (!data.mobile || !/^[0-9]{10}$/.test(data.mobile)) missing.push(["mobile", "Enter a 10-digit mobile number."])
+    if (!data.email || !/^\S+@\S+\.\S+$/.test(data.email)) missing.push(["email", "Enter a valid email address."])
+    if (!data.idType) missing.push(["idType", "Choose an ID type."])
+    if (!data.idNumber) missing.push(["idNumber", "Enter the ID card number."])
+    if (!data.tcAccepted) missing.push(["tcAccepted", "Accept the Terms and Conditions to submit."])
+    const photoMissing = !photoFile && !existingPhotoUrl
+
+    missing.forEach(([field, message]) => setError(field, { message }))
+    setPhotoError(photoMissing ? "Add a photo of the applicant." : undefined)
+
+    const count = missing.length + (photoMissing ? 1 : 0)
+    if (count === 0) return true
+    addToast(count === 1 ? "1 field needs attention" : `${count} fields need attention`, "error")
+    if (missing.length > 0) setFocus(missing[0][0])
+    return false
   }
 
   const saveApplication = async (data: FormValues, status: 'DRAFT' | 'SUBMITTED') => {
@@ -189,6 +192,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
     if (!validateForSubmit(data)) return
 
     setIsSubmitting(true)
+    setWasQueued(false)
     try {
       // Save as DRAFT first so the application row exists even if the submit
       // round-trip fails offline. Then attempt to finalise on the server.
@@ -207,7 +211,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
           const sync = (reg as unknown as { sync?: { register(tag: string): Promise<void> } })?.sync
           if (sync) await sync.register("passmark-form-sync")
         } catch {}
-        addToast("Queued — will submit when online", "success")
+        setWasQueued(true)
       }
 
       setShowPrompt(true)
@@ -220,6 +224,11 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
   const handlePromptChoice = (fillAnother: boolean) => {
     setShowPrompt(false)
     if (fillAnother) {
+      // Already on /form/new the component stays mounted, so clear it by hand.
+      reset()
+      setPhotoFile(null)
+      setExistingPhotoUrl(null)
+      setIsSubmitting(false)
       router.push("/form/new")
       router.refresh()
     } else {
@@ -230,56 +239,65 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
 
   const selectedZones = watch("zones") || []
 
-  if (isLoading) return <div className="p-8">Loading form...</div>
+  if (isLoading) return <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8"><PageSkeleton label="Loading form" /></div>
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8 pb-32">
-      <div className="pt-4 px-4 sm:px-0">
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-          {isReadOnly ? "View Application" : applicationId ? "Edit Application" : "New Application"}
-        </h1>
-        {applicationId && <p className="text-[14px] text-neutral-600">Ref: {applicationId.split('-')[0].toUpperCase()}</p>}
-      </div>
+    <>
+    <div className="max-w-3xl mx-auto space-y-8 px-4 py-6 sm:py-8">
+      <PageHeader
+        title={isReadOnly ? "View application" : applicationId ? "Edit application" : "New application"}
+        description={applicationId && `Ref: ${applicationId.split('-')[0].toUpperCase()}`}
+        badge={review && <Badge status={review.status} />}
+      />
 
-      <form className="space-y-6 px-4 sm:px-0">
+      {review?.remarks && (review.status === "DRAFT" || review.status === "REJECTED") && (
+        <div className="rounded-xl bg-amber-50 border border-amber-200 text-amber-950 px-4 py-3">
+          <p className="text-[14px] font-semibold">
+            {review.status === "DRAFT" ? "The organizer asked for changes" : "Reason for rejection"}
+          </p>
+          <p className="text-[14px] mt-0.5 whitespace-pre-line">{review.remarks}</p>
+        </div>
+      )}
+
+      <form className="space-y-8" onSubmit={(e) => e.preventDefault()}>
         {/* Section 1: Personal */}
-        <section className="space-y-4">
+        <section className="space-y-3">
           <h2 className="text-[18px] font-semibold text-neutral-900">Personal Information</h2>
           <Card>
             <CardContent className="p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input label="First Name" disabled={isReadOnly} {...register("firstName")} />
-                <Input label="Last Name" disabled={isReadOnly} {...register("lastName")} />
+                <Input label="First Name" disabled={isReadOnly} error={errors.firstName?.message} {...register("firstName")} />
+                <Input label="Last Name" disabled={isReadOnly} error={errors.lastName?.message} {...register("lastName")} />
               </div>
               <Input label="Designation" disabled={isReadOnly} {...register("designation")} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input label="Mobile Number" disabled={isReadOnly} {...register("mobile")} />
-                <Input label="Email ID" type="email" disabled={isReadOnly} {...register("email")} />
+                <Input label="Mobile Number" type="tel" inputMode="numeric" placeholder="10-digit number" disabled={isReadOnly} error={errors.mobile?.message} {...register("mobile")} />
+                <Input label="Email ID" type="email" disabled={isReadOnly} error={errors.email?.message} {...register("email")} />
               </div>
             </CardContent>
           </Card>
         </section>
 
         {/* Section 2: ID */}
-        <section className="space-y-4">
+        <section className="space-y-3">
           <h2 className="text-[18px] font-semibold text-neutral-900">Identification</h2>
           <Card>
             <CardContent className="p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Select
                   label="ID Type"
-                  disabled={isReadOnly}
+                  disabled={isReadOnly} error={errors.idType?.message}
                   options={[{ value: "", label: "Select ID Type" }, ...idTypeOptions]}
                   {...register("idType")}
                 />
-                <Input label="ID Card Number" disabled={isReadOnly} {...register("idNumber")} />
+                <Input label="ID Card Number" disabled={isReadOnly} error={errors.idNumber?.message} {...register("idNumber")} />
               </div>
             </CardContent>
           </Card>
         </section>
 
         {/* Section 3: Zones */}
-        <section className="space-y-4">
+        <section className="space-y-3">
           <h2 className="text-[18px] font-semibold text-neutral-900">Access Zones Request</h2>
           <Card>
             <CardContent className="p-6">
@@ -306,7 +324,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
         </section>
 
         {/* Section 4: Photo */}
-        <section className="space-y-4">
+        <section className="space-y-3">
           <h2 className="text-[18px] font-semibold text-neutral-900">Applicant Photo</h2>
           <Card>
             <CardContent className="p-6">
@@ -314,16 +332,22 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-32 h-40 bg-neutral-100 border border-neutral-300 rounded-lg overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={existingPhotoUrl} alt="Photo" className="w-full h-full object-cover" />
+                    <img src={existingPhotoUrl} alt="Applicant" className="w-full h-full object-cover" />
                   </div>
                   {!isReadOnly && (
-                    <Button variant="secondary" onClick={() => setExistingPhotoUrl(null)}>Change Photo</Button>
+                    <Button variant="secondary" onClick={() => setExistingPhotoUrl(null)}>Change photo</Button>
                   )}
                 </div>
+              ) : isReadOnly ? (
+                <p className="text-[14px] text-neutral-600">No photo provided.</p>
               ) : (
                 <FileUpload
                   value={photoFile}
-                  onChange={setPhotoFile}
+                  onChange={(file) => {
+                    setPhotoFile(file)
+                    setPhotoError(undefined)
+                  }}
+                  error={photoError}
                   disabled={isReadOnly}
                   accept="image/jpeg, image/png"
                   maxSizeMB={2}
@@ -335,7 +359,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
 
         {/* Section 5: T&C */}
         {!isReadOnly && (
-          <section className="space-y-4">
+          <section className="space-y-3">
             <Card>
               <CardContent className="p-6">
                 <Checkbox
@@ -343,21 +367,25 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
                   checked={watch("tcAccepted")}
                   onChange={(e) => setValue("tcAccepted", e.target.checked, { shouldValidate: true })}
                 />
+                <p className="text-[13px] text-neutral-600 mt-2 pl-[30px]">Needed to submit. You can save a draft without it.</p>
               </CardContent>
             </Card>
           </section>
         )}
       </form>
+    </div>
 
       {/* Sticky Bottom Bar */}
       {!isReadOnly && (
-        <div className="fixed bottom-0 sm:bottom-0 left-0 sm:left-64 right-0 bg-white border-t border-neutral-300 p-4 flex justify-end gap-3 z-40">
+        <div className="sticky bottom-0 z-40 bg-white border-t border-neutral-200">
+          <div className="max-w-3xl mx-auto px-4 py-3 flex justify-end gap-3">
           <Button variant="secondary" onClick={handleSubmit(handleSaveDraft)} disabled={isSaving || isSubmitting}>
-            {isSaving ? "Saving..." : "Save Draft"}
+            {isSaving ? "Saving..." : "Save draft"}
           </Button>
           <Button onClick={handleSubmit(handleSubmitFinal)} disabled={isSaving || isSubmitting || !watch("tcAccepted")}>
-            {isSubmitting ? "Submitting..." : "Submit Application"}
+            {isSubmitting ? "Submitting..." : "Submit application"}
           </Button>
+          </div>
         </div>
       )}
 
@@ -365,18 +393,20 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
       <Dialog
         isOpen={showPrompt}
         onClose={() => handlePromptChoice(false)}
-        title="Application Submitted!"
+        title={wasQueued ? "Waiting for a connection" : "Application submitted"}
         footer={
           <>
-            <Button variant="secondary" onClick={() => handlePromptChoice(false)}>Return to Dashboard</Button>
-            <Button onClick={() => handlePromptChoice(true)}>Fill Another Form</Button>
+            <Button variant="secondary" onClick={() => handlePromptChoice(false)}>Back to dashboard</Button>
+            <Button onClick={() => handlePromptChoice(true)}>Fill another</Button>
           </>
         }
       >
         <p className="text-[14px] text-neutral-600">
-          Your application has been successfully submitted. Do you want to fill another application?
+          {wasQueued
+            ? "Your application is saved as a draft and will be submitted automatically once the connection is back. Don't clear this browser's data before then."
+            : "The organizer will review it next. Do you want to fill another application?"}
         </p>
       </Dialog>
-    </div>
+    </>
   )
 }

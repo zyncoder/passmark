@@ -13,14 +13,14 @@ export function Logo({ size = 32, className, showText = true, textClassName }: L
     <div className={cn("flex items-center gap-2.5", className)}>
       <Image
         src="/logo.png"
-        alt="Passmark"
+        alt={showText ? "" : "Passmark"}
         width={size}
         height={size}
         className="rounded-lg"
         priority
       />
       {showText && (
-        <span className={cn("font-bold text-xl tracking-tight text-neutral-900", textClassName)}>
+        <span className={cn("font-bold text-xl tracking-tight", textClassName)}>
           Passmark
         </span>
       )}

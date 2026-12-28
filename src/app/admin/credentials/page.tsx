@@ -1,10 +1,13 @@
 "use client"
 
 import * as React from "react"
+import { Badge } from "@/components/ui/badge"
+import { PageHeader, PageSkeleton } from "@/components/ui/page"
 import Link from "next/link"
 import { createClient } from "@/utils/supabase/client"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 
 export default function AdminCredentialsPage() {
   const supabase = createClient()
@@ -41,66 +44,63 @@ export default function AdminCredentialsPage() {
     return true
   })
 
-  if (loading) return <div className="p-8">Loading credentials...</div>
+  if (loading) return <PageSkeleton label="Loading credentials" />
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Credentials</h1>
-        <p className="text-[14px] text-neutral-600 mt-1">Map printed cards, invalidate lost credentials.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader title="Credentials" description="Map printed cards to serials and revoke lost ones." />
 
-      <Card>
-        <div className="p-4 border-b border-neutral-100 flex gap-3 bg-neutral-50/50 rounded-t-xl">
+      <Card className="overflow-hidden">
+        <div className="p-4 border-b border-neutral-200 grid sm:grid-cols-[minmax(0,1fr)_200px] gap-3">
           <Input
-            placeholder="Search by name, org, or serial..."
+            label="Search"
+            type="search"
+            placeholder="Name, organisation or serial"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className="max-w-md bg-white"
           />
-          <select
+          <Select
+            label="Show"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="h-10 px-3 rounded-lg border-[1.5px] border-neutral-300 text-[14px] text-neutral-900 bg-white"
-          >
-            <option value="ALL">All</option>
-            <option value="ACTIVE">Active only</option>
-            <option value="REVOKED">Revoked only</option>
-            <option value="PENDING">Pending print</option>
-            <option value="MAPPED">Mapped</option>
-          </select>
+            options={[
+              { value: "ALL", label: "All credentials" },
+              { value: "ACTIVE", label: "Active" },
+              { value: "REVOKED", label: "Revoked" },
+              { value: "PENDING", label: "Waiting to print" },
+              { value: "MAPPED", label: "Mapped" },
+            ]}
+          />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[14px] whitespace-nowrap">
-            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-100">
+          <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
+            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
               <tr>
-                <th className="px-6 py-4 font-medium">Applicant</th>
-                <th className="px-6 py-4 font-medium">Organisation</th>
-                <th className="px-6 py-4 font-medium">Serial</th>
-                <th className="px-6 py-4 font-medium">Print Status</th>
-                <th className="px-6 py-4 font-medium">State</th>
-                <th className="px-6 py-4 font-medium text-right">Action</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Applicant</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Organisation</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Serial</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Print Status</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">State</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-neutral-200">
               {filtered.map((c) => (
-                <tr key={c.id} className="hover:bg-neutral-50/50">
-                  <td className="px-6 py-4 font-medium text-neutral-900">
+                <tr key={c.id} className="hover:bg-neutral-50">
+                  <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">
                     {c.applications?.first_name} {c.applications?.last_name}
                   </td>
-                  <td className="px-6 py-4 text-neutral-600">
+                  <td data-label="Organisation" className="px-4 lg:px-6 py-3.5 text-neutral-600">
                     {c.applications?.vendor_profiles?.org_name}
                   </td>
-                  <td className="px-6 py-4 text-neutral-600">
-                    {c.serial_number ?? <span className="italic text-neutral-400">unmapped</span>}
+                  <td data-label="Serial" className="px-4 lg:px-6 py-3.5 text-neutral-600">
+                    {c.serial_number ?? <span className="text-neutral-500">Not mapped</span>}
                   </td>
-                  <td className="px-6 py-4 text-neutral-600">{c.print_status}</td>
-                  <td className="px-6 py-4">
-                    <span className={`px-2 py-0.5 rounded text-[12px] font-medium ${c.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-                      {c.is_active ? "Active" : "Revoked"}
-                    </span>
+                  <td data-label="Print Status" className="px-4 lg:px-6 py-3.5 text-neutral-600"><Badge status={c.print_status} /></td>
+                  <td data-label="State" className="px-4 lg:px-6 py-3.5">
+                    <Badge status={c.is_active ? "ACTIVE" : "REVOKED"} />
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-4 lg:px-6 py-3.5 text-right">
                     <Link
                       href={`/admin/credentials/${c.id}`}
                       className="text-brand hover:text-brand-dark font-medium"
@@ -113,7 +113,7 @@ export default function AdminCredentialsPage() {
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-6 py-8 text-center text-neutral-500">
-                    No credentials match.
+                    {creds.length === 0 ? "No credentials yet. They are created when you approve an application." : "No credentials match your search."}
                   </td>
                 </tr>
               )}

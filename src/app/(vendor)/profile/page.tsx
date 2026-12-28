@@ -6,7 +6,9 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
-import { User, Building, Phone, Mail, CreditCard } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { PageHeader, PageSkeleton } from "@/components/ui/page"
+import { idTypeLabel } from "@/lib/utils"
 
 export default function ProfilePage() {
   const supabase = createClient()
@@ -72,37 +74,29 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="p-4 sm:p-8 max-w-3xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">My Profile</h1>
-        <p className="text-[14px] text-neutral-500 mt-1">View and update your vendor profile details.</p>
-      </div>
+    <div className="p-4 sm:p-8 max-w-3xl mx-auto space-y-6">
+      <PageHeader title="My Profile" description="View and update your vendor profile details." />
 
       {/* Organisation Info (read-only) */}
       <Card>
         <CardContent className="p-6">
-          <h2 className="text-[15px] font-semibold text-neutral-900 mb-5 flex items-center gap-2">
-            <Building className="w-4 h-4 text-neutral-400" />
-            Organisation
-          </h2>
+          <h2 className="text-[15px] font-semibold text-neutral-900 mb-5">Organisation</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <p className="text-[12px] font-medium text-neutral-400 uppercase tracking-wider mb-1">Organisation Name</p>
-              <p className="text-[15px] font-semibold text-neutral-900">{profile.org_name}</p>
+              <p className="text-[13px] text-neutral-600 mb-0.5">Organisation Name</p>
+              <p className="text-[15px] font-medium text-neutral-900">{profile.org_name}</p>
             </div>
             <div>
-              <p className="text-[12px] font-medium text-neutral-400 uppercase tracking-wider mb-1">Designation</p>
-              <p className="text-[15px] font-semibold text-neutral-900">{profile.designation || "—"}</p>
+              <p className="text-[13px] text-neutral-600 mb-0.5">Designation</p>
+              <p className="text-[15px] font-medium text-neutral-900">{profile.designation || "—"}</p>
             </div>
             <div>
-              <p className="text-[12px] font-medium text-neutral-400 uppercase tracking-wider mb-1">Quota</p>
-              <p className="text-[15px] font-semibold text-neutral-900">{profile.quota} applications</p>
+              <p className="text-[13px] text-neutral-600 mb-0.5">Quota</p>
+              <p className="text-[15px] font-medium text-neutral-900">{profile.quota} applications</p>
             </div>
             <div>
-              <p className="text-[12px] font-medium text-neutral-400 uppercase tracking-wider mb-1">Account Status</p>
-              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-semibold ${profile.is_active ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
-                {profile.is_active ? "Active" : "Inactive"}
-              </span>
+              <p className="text-[13px] text-neutral-600 mb-0.5">Account Status</p>
+              <Badge status={profile.is_active ? "ACTIVE" : "INACTIVE"} />
             </div>
           </div>
         </CardContent>
@@ -111,18 +105,15 @@ export default function ProfilePage() {
       {/* ID Info (read-only) */}
       <Card>
         <CardContent className="p-6">
-          <h2 className="text-[15px] font-semibold text-neutral-900 mb-5 flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-neutral-400" />
-            Identity Verification
-          </h2>
+          <h2 className="text-[15px] font-semibold text-neutral-900 mb-5">Identification</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <p className="text-[12px] font-medium text-neutral-400 uppercase tracking-wider mb-1">ID Type</p>
-              <p className="text-[15px] font-semibold text-neutral-900">{profile.id_type || "—"}</p>
+              <p className="text-[13px] text-neutral-600 mb-0.5">ID Type</p>
+              <p className="text-[15px] font-medium text-neutral-900">{idTypeLabel(profile.id_type)}</p>
             </div>
             <div>
-              <p className="text-[12px] font-medium text-neutral-400 uppercase tracking-wider mb-1">ID Number</p>
-              <p className="text-[15px] font-semibold text-neutral-900">{profile.id_number || "—"}</p>
+              <p className="text-[13px] text-neutral-600 mb-0.5">ID Number</p>
+              <p className="text-[15px] font-medium text-neutral-900">{profile.id_number || "—"}</p>
             </div>
           </div>
         </CardContent>
@@ -131,10 +122,7 @@ export default function ProfilePage() {
       {/* Editable Contact Info */}
       <Card>
         <CardContent className="p-6">
-          <h2 className="text-[15px] font-semibold text-neutral-900 mb-5 flex items-center gap-2">
-            <User className="w-4 h-4 text-neutral-400" />
-            Contact Details
-          </h2>
+          <h2 className="text-[15px] font-semibold text-neutral-900 mb-5">Contact Details</h2>
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
@@ -174,7 +162,7 @@ export default function ProfilePage() {
 
           <div className="mt-6 flex justify-end">
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? "Saving..." : "Save Changes"}
+              {saving ? "Saving..." : "Save changes"}
             </Button>
           </div>
         </CardContent>

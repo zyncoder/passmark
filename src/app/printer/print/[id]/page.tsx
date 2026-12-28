@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { Button, buttonClass } from "@/components/ui/button"
 import { createClient } from "@/utils/supabase/client"
 
 export default function PrintCardPage({
@@ -47,7 +49,7 @@ export default function PrintCardPage({
     return () => clearTimeout(t)
   }, [cred])
 
-  if (!cred) return <div className="p-8">Preparing card...</div>
+  if (!cred) return <p role="status" className="p-8">Preparing card...</p>
 
   const a = cred.applications
 
@@ -56,14 +58,12 @@ export default function PrintCardPage({
       <div className="print:hidden max-w-md mx-auto mb-6 text-center">
         <h1 className="text-lg font-semibold">Print preview</h1>
         <p className="text-[13px] text-neutral-600">
-          Card sized 85×54&nbsp;mm (CR80). Use your printer's actual-size setting.
+          Card sized 85×54&nbsp;mm (CR80). Use your printer&apos;s actual-size setting.
         </p>
-        <button
-          onClick={() => window.print()}
-          className="mt-3 px-4 py-2 rounded-lg bg-brand text-white text-[14px] font-medium"
-        >
-          Print again
-        </button>
+        <div className="mt-4 flex justify-center gap-3">
+          <Link href={`/printer/job/${id}`} className={buttonClass("secondary")}>Back to job</Link>
+          <Button onClick={() => window.print()}>Print again</Button>
+        </div>
       </div>
 
       <div className="card-sheet">
@@ -118,15 +118,15 @@ export default function PrintCardPage({
           width: 85mm;
           height: 54mm;
           background: #ffffff;
-          border: 0.3mm solid #d6d8e0;
+          border: 0.3mm solid #d4d4cf;
           border-radius: 3mm;
           padding: 3mm;
-          color: #0f172a;
+          color: #1a1a18;
           font-family: var(--font-jakarta), system-ui, sans-serif;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+          box-shadow: 0 4px 16px rgba(26, 26, 24, 0.1);
         }
         .card-header {
           display: flex;
@@ -136,10 +136,10 @@ export default function PrintCardPage({
           font-weight: 700;
           letter-spacing: 0.5px;
           text-transform: uppercase;
-          color: #1b4fd8;
+          color: #2d6a2e;
         }
         .card-tag {
-          background: #1b4fd8;
+          background: #2d6a2e;
           color: white;
           padding: 0.4mm 1.2mm;
           border-radius: 1mm;
@@ -153,7 +153,7 @@ export default function PrintCardPage({
         .card-photo {
           width: 18mm;
           height: 22mm;
-          background: #eef0f6;
+          background: #f0f0ed;
           border-radius: 1.5mm;
           overflow: hidden;
         }
@@ -169,7 +169,7 @@ export default function PrintCardPage({
           align-items: center;
           justify-content: center;
           font-size: 2mm;
-          color: #94a3b8;
+          color: #686863;
         }
         .card-info {
           flex: 1;
@@ -184,7 +184,7 @@ export default function PrintCardPage({
         }
         .card-designation {
           font-size: 2.6mm;
-          color: #475569;
+          color: #52524e;
         }
         .card-chips {
           display: flex;
@@ -195,8 +195,8 @@ export default function PrintCardPage({
         .card-chip {
           font-size: 1.8mm;
           padding: 0.4mm 1.2mm;
-          background: #eef0f6;
-          color: #0f172a;
+          background: #f0f0ed;
+          color: #1a1a18;
           border-radius: 0.8mm;
           font-weight: 600;
         }
@@ -212,12 +212,12 @@ export default function PrintCardPage({
         .card-meta {
           text-align: right;
           font-size: 2mm;
-          color: #475569;
+          color: #52524e;
         }
         .card-serial {
           font-size: 2.4mm;
           font-weight: 700;
-          color: #0f172a;
+          color: #1a1a18;
           font-family: ui-monospace, "SFMono-Regular", monospace;
         }
         @media print {

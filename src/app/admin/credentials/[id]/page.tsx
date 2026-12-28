@@ -1,6 +1,10 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { PageHeader, PageSkeleton } from "@/components/ui/page"
+import { Badge } from "@/components/ui/badge"
+import { formatDateTime } from "@/lib/utils"
 import { createClient } from "@/utils/supabase/client"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -59,7 +63,7 @@ export default function AdminCredentialDetailPage({
   }
 
   const handleMap = async () => {
-    if (!serial.trim()) return addToast("Serial required", "error")
+    if (!serial.trim()) return addToast("Enter the serial printed on the card.", "error")
     setBusy(true)
     try {
       const res = await fetch(`/api/admin/credentials/${id}/map`, {
@@ -69,7 +73,7 @@ export default function AdminCredentialDetailPage({
       })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error)
-      addToast("Mapped", "success")
+      addToast("Serial mapped", "success")
       load()
     } catch (e: any) {
       addToast(e.message, "error")
@@ -79,7 +83,7 @@ export default function AdminCredentialDetailPage({
   }
 
   const handleInvalidate = async () => {
-    if (!confirm("Invalidate this credential? Guards will deny on next scan.")) return
+    if (!confirm("Revoke this credential? Guards will deny it on the next scan. This cannot be undone here.")) return
     setBusy(true)
     try {
       const res = await fetch(`/api/admin/credentials/${id}/invalidate`, {
@@ -98,33 +102,30 @@ export default function AdminCredentialDetailPage({
     }
   }
 
-  if (!cred) return <div className="p-8">Loading...</div>
+  if (!cred) return <PageSkeleton label="Loading credential" />
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-            {cred.applications?.first_name} {cred.applications?.last_name}
-          </h1>
-          <p className="text-[14px] text-neutral-600 mt-1">
-            {cred.applications?.vendor_profiles?.org_name} · {cred.applications?.designation}
-          </p>
-        </div>
-        <span className={`px-3 py-1 rounded text-[13px] font-medium ${cred.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-          {cred.is_active ? "Active" : "Revoked"}
-        </span>
+      <div>
+        <Link href="/admin/credentials" className="inline-block py-1 mb-2 text-[14px] font-medium text-neutral-600 hover:text-neutral-900 underline-offset-4 hover:underline">
+          All credentials
+        </Link>
+        <PageHeader
+          title={`${cred.applications?.first_name ?? ""} ${cred.applications?.last_name ?? ""}`}
+          description={[cred.applications?.vendor_profiles?.org_name, cred.applications?.designation].filter(Boolean).join(" · ")}
+          badge={<Badge status={cred.is_active ? "ACTIVE" : "REVOKED"} />}
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <Card>
           <CardContent className="p-6 space-y-3">
-            <h3 className="text-[14px] font-semibold text-neutral-600 uppercase tracking-wider">QR Code</h3>
+            <h2 className="text-[15px] font-semibold text-neutral-900">QR code</h2>
             {cred.qr_data_url && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={cred.qr_data_url} alt="QR" className="w-48 h-48 border border-neutral-200 rounded-lg" />
             )}
-            <div className="text-[12px] text-neutral-500 break-all">
+            <div className="text-[13px] text-neutral-600 break-all">
               <strong className="text-neutral-700">Payload:</strong> <code>{cred.qr_payload}</code>
             </div>
           </CardContent>
@@ -132,38 +133,38 @@ export default function AdminCredentialDetailPage({
 
         <Card>
           <CardContent className="p-6 space-y-3">
-            <h3 className="text-[14px] font-semibold text-neutral-600 uppercase tracking-wider">Allowed Zones</h3>
+            <h2 className="text-[15px] font-semibold text-neutral-900">Allowed zones</h2>
             <div className="flex flex-wrap gap-2">
               {zones.map((z, i) => (
-                <span key={i} className="px-2.5 py-1 bg-neutral-100 border border-neutral-300 rounded-md text-[13px] font-medium">{z}</span>
+                <span key={i} className="px-3 py-1 bg-neutral-100 rounded-full text-[13px] font-medium">{z}</span>
               ))}
               {zones.length === 0 && <span className="text-[13px] text-neutral-500">No zones</span>}
             </div>
-            <hr className="border-neutral-100" />
-            <h3 className="text-[14px] font-semibold text-neutral-600 uppercase tracking-wider">Print</h3>
-            <p className="text-[14px] text-neutral-900">Status: <strong>{cred.print_status}</strong></p>
+            <hr className="border-neutral-200" />
+            <h2 className="text-[15px] font-semibold text-neutral-900">Print</h2>
+            <Badge status={cred.print_status} />
             {cred.printed_at && (
-              <p className="text-[13px] text-neutral-600">Printed at {new Date(cred.printed_at).toLocaleString("en-GB")}</p>
+              <p className="text-[13px] text-neutral-600">Printed {formatDateTime(cred.printed_at)}</p>
             )}
             {cred.mapped_at && (
-              <p className="text-[13px] text-neutral-600">Mapped at {new Date(cred.mapped_at).toLocaleString("en-GB")}</p>
+              <p className="text-[13px] text-neutral-600">Mapped {formatDateTime(cred.mapped_at)}</p>
             )}
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-6 space-y-4">
-            <h3 className="text-[14px] font-semibold text-neutral-600 uppercase tracking-wider">Map Serial</h3>
+            <h2 className="text-[15px] font-semibold text-neutral-900">Map serial</h2>
             <Input
-              label="Physical Serial #"
+              label="Physical serial number"
               placeholder="e.g. SN-00042"
               value={serial}
               onChange={(e) => setSerial(e.target.value)}
               disabled={busy || !cred.is_active}
             />
-            <div className="text-[12px] text-neutral-600">Optional: paste a scanned QR token to verify match.</div>
             <Input
-              placeholder="<credentialId|...>.<signature>"
+              label="Scanned QR token (optional)"
+              helperText="Paste it to check the card matches this credential."
               value={scannedToken}
               onChange={(e) => setScannedToken(e.target.value)}
               disabled={busy || !cred.is_active}
@@ -172,11 +173,11 @@ export default function AdminCredentialDetailPage({
               {busy ? "Mapping..." : "Map credential"}
             </Button>
 
-            <hr className="border-neutral-100" />
+            <hr className="border-neutral-200" />
 
-            <h3 className="text-[14px] font-semibold text-neutral-600 uppercase tracking-wider">Invalidate</h3>
+            <h2 className="text-[15px] font-semibold text-neutral-900">Revoke</h2>
             <Input
-              placeholder="Reason (optional)"
+              label="Reason (optional)"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               disabled={busy || !cred.is_active}

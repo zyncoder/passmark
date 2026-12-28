@@ -30,18 +30,19 @@ export default function GuardLayout({ children }: { children: React.ReactNode })
   ]
 
   return (
-    <div className="min-h-screen flex flex-col bg-neutral-900 text-white">
+    <div className="min-h-dvh flex flex-col bg-neutral-900 text-white">
       <main className="flex-1 flex flex-col">{children}</main>
-      <nav className="sticky bottom-0 bg-neutral-950 border-t border-white/10 grid grid-cols-4 z-40">
+      <nav aria-label="Main" className="sticky bottom-0 bg-neutral-900 border-t border-white/10 grid grid-cols-4 z-40 pb-[env(safe-area-inset-bottom)]">
         {tabs.map((t) => {
           const active = pathname.startsWith(t.href)
           return (
             <Link
               key={t.name}
               href={t.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex flex-col items-center justify-center py-3 text-[12px] font-medium gap-1",
-                active ? "text-brand" : "text-white/60"
+                active ? "text-brand-on-dark" : "text-white/70"
               )}
             >
               <t.icon className="w-5 h-5" />
@@ -50,8 +51,9 @@ export default function GuardLayout({ children }: { children: React.ReactNode })
           )
         })}
         <button
+          type="button"
           onClick={handleLogout}
-          className="flex flex-col items-center justify-center py-3 text-[12px] font-medium gap-1 text-white/60"
+          className="flex flex-col items-center justify-center py-3 text-[12px] font-medium gap-1 text-white/70"
         >
           <LogOut className="w-5 h-5" />
           Sign out

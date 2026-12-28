@@ -51,7 +51,7 @@ export function InstallPrompt({ context }: { context: "guard" | "vendor" | "defa
     : "Install Passmark for one-tap access and offline support."
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-96 z-50 bg-white border border-neutral-200 shadow-lg rounded-2xl p-4 flex gap-3 items-start">
+    <div className="fixed bottom-20 md:bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-96 z-50 bg-white border border-neutral-200 shadow-lg rounded-2xl p-4 flex gap-3 items-start">
       <div className="w-10 h-10 rounded-xl bg-brand-light text-brand flex items-center justify-center shrink-0">
         <Download className="w-5 h-5" />
       </div>
@@ -61,13 +61,13 @@ export function InstallPrompt({ context }: { context: "guard" | "vendor" | "defa
         <div className="flex gap-2 mt-3">
           <button
             onClick={handleInstall}
-            className="text-[13px] font-semibold text-white bg-brand px-3 py-1.5 rounded-lg hover:bg-brand-dark"
+            className="text-[13px] font-semibold text-white bg-brand px-4 h-10 rounded-lg hover:bg-brand-dark"
           >
             Install
           </button>
           <button
             onClick={dismiss}
-            className="text-[13px] font-medium text-neutral-600 px-3 py-1.5 rounded-lg hover:bg-neutral-100"
+            className="text-[13px] font-medium text-neutral-600 px-4 h-10 rounded-lg hover:bg-neutral-100"
           >
             Not now
           </button>
@@ -76,7 +76,7 @@ export function InstallPrompt({ context }: { context: "guard" | "vendor" | "defa
       <button
         onClick={dismiss}
         aria-label="Dismiss"
-        className="text-neutral-400 hover:text-neutral-600 shrink-0"
+        className="text-neutral-500 hover:text-neutral-900 shrink-0"
       >
         <X className="w-4 h-4" />
       </button>
