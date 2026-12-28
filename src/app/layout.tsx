@@ -14,13 +14,12 @@ export const metadata: Metadata = {
     template: "%s | Passmark",
   },
   description:
-    "The modern accreditation platform for event organizers. Issue vendor passes, manage media approvals, and streamline security — all in one place.",
+    "The modern accreditation platform for event organizers. Review vendor applications, issue passes, and check them at the gate.",
   keywords: [
     "accreditation",
     "event management",
     "vendor passes",
     "credential management",
-    "media accreditation",
     "event security",
   ],
   authors: [{ name: "Passmark" }],
@@ -34,7 +33,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Passmark — Event Accreditation Platform",
     description:
-      "Issue vendor passes, manage media approvals, and streamline event security.",
+      "Review vendor applications, issue passes, and check them at the gate.",
     url: "https://passmark.in",
     siteName: "Passmark",
     type: "website",

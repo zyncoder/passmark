@@ -1,15 +1,15 @@
-import { ShieldCheck, Zap, Users, Clock } from "lucide-react"
+import { ScanLine, Upload, Users, ListChecks } from "lucide-react"
 
 const features = [
   {
-    icon: Zap,
-    title: "Instant setup",
-    description: "Launch your accreditation portal in minutes. Add vendors, set quotas, and start collecting applications immediately.",
+    icon: Upload,
+    title: "Quick vendor onboarding",
+    description: "Add vendors one at a time or import them from a CSV, and set a quota for each.",
   },
   {
-    icon: ShieldCheck,
-    title: "Secure verification",
-    description: "Built-in ID uploads and strict validation rules ensure only authenticated personnel receive event access.",
+    icon: ScanLine,
+    title: "Checked at the gate",
+    description: "Every pass carries a signed QR code. Guards scan it on a phone to check the pass and its zones, even offline. When online, they see the holder's photo too.",
   },
   {
     icon: Users,
@@ -17,9 +17,9 @@ const features = [
     description: "Give vendors a self-serve dashboard to track quotas, save drafts, and manage their own team's passes.",
   },
   {
-    icon: Clock,
-    title: "Fast turnaround",
-    description: "Reduce approval times from days to hours with our streamlined admin review panel and bulk actions.",
+    icon: ListChecks,
+    title: "Faster reviews",
+    description: "Review every application in one place, approve in bulk, and send remarks when something needs fixing.",
   },
 ]
 

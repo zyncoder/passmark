@@ -10,7 +10,7 @@ export function Footer() {
             <Logo size={28} textClassName="text-white" />
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-neutral-300 mb-8">
-            The modern accreditation platform for event organizers. Issue vendor passes, manage media approvals, and streamline security.
+            The modern accreditation platform for event organizers. Review vendor applications, issue passes, and check them at the gate.
           </p>
           <div className="text-[13px] text-neutral-400">
             &copy; {new Date().getFullYear()} Passmark Platform. All rights reserved.

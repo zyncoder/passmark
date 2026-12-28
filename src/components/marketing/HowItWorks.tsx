@@ -5,11 +5,11 @@ const steps = [
   },
   {
     title: "Collect applications",
-    description: "Vendors log in, complete their organizational profile, and submit accreditation forms with ID proofs and photos."
+    description: "Vendors log in, complete their organizational profile, and submit accreditation forms with ID details and photos."
   },
   {
     title: "Review and approve",
-    description: "Admins review from a centralized dashboard: request more info, approve, or reject with a single click."
+    description: "Admins review from a centralized dashboard: approve, reject, or ask for changes."
   }
 ]
 
