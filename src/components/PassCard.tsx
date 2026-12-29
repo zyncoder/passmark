@@ -14,18 +14,11 @@ export const SAMPLE_HOLDER = {
   zones: ["Media Centre", "Main Arena", "Backstage"],
 }
 
-/** A drawn stand-in for the holder's photo. */
+/** The holder's photo: a stock portrait from Unsplash. */
 export function Portrait({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 72 88" className={className} preserveAspectRatio="xMidYMid slice" aria-hidden>
-      <path fill="#CDB9FF" d="M0 0h72v88H0z" />
-      <path fill="#2B1A14" d="M36 12c-15 0-21 10-21 24 0 15-4 24-6 32h54c-2-8-6-17-6-32 0-14-6-24-21-24z" />
-      <path fill="#96583A" d="M29 48h14v18H29z" />
-      <path fill="#111116" d="M4 88c1-15 9-22 23-25 3 5 15 5 18 0 14 3 22 10 23 25z" />
-      <path fill="#B36F49" d="M22 34c0-10 6-15 14-15s14 5 14 15c0 13-6 22-14 22s-14-9-14-22z" />
-      <path fill="#2B1A14" d="M21 37c0-14 7-20 16-20 8 0 14 6 14 20-3-8-8-12-13-14-4 5-11 7-17 14z" />
-      <path fill="none" stroke="#2B1A14" strokeWidth="1.6" strokeLinecap="round" d="M28 35.5h4M40 35.5h4M32.500 47q3.500 2.500 7 0" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- 360px file, already sized and compressed
+    <img src="/sample-holder.webp" alt="" width={360} height={440} draggable={false} className={cn("object-cover object-top", className)} />
   )
 }
 

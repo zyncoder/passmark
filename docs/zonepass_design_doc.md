@@ -393,3 +393,4 @@ The landing page, product pages and guides use the same colours, type and shapes
 - **Main action:** every "Get a quote" button leads to the form at the end of the landing page. Requests are saved in `passmark_enquiries` and read at `/admin/enquiries`.
 - **Claims:** describe only what the app does today. No invented customers, reviews or numbers. Prices live in `src/lib/pricing.ts`.
 - **Share image:** `public/og.png` shows the pass, so remake it if the pass changes.
+- **Sample photo:** `public/sample-holder.webp` is a stock portrait (Unsplash photo 1607746882042-944635dfe10e, Unsplash License). The name and job beside it are invented. Don't use it as a customer or in a testimonial.
