@@ -99,7 +99,7 @@ export function AppShell({ items, account, onLogout, switcher, children }: AppSh
 
       <nav
         aria-label="Main"
-        className="md:hidden print:hidden shrink-0 flex bg-white border-t border-neutral-200 pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden print:hidden shrink-0 flex overflow-x-auto bg-white border-t border-neutral-200 pb-[env(safe-area-inset-bottom)]"
       >
         {items.map((item) => {
           const active = isActive(item)
@@ -109,7 +109,7 @@ export function AppShell({ items, account, onLogout, switcher, children }: AppSh
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex-1 min-w-0 flex flex-col items-center gap-1 py-2.5 text-[12px] font-medium",
+                "flex-1 min-w-12 flex flex-col items-center gap-1 py-2.5 text-[12px] font-medium",
                 active ? "text-brand" : "text-neutral-600"
               )}
             >

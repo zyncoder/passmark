@@ -1,41 +1,13 @@
-import Link from "next/link"
 import { Check } from "lucide-react"
-import { buttonClass } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
-
-const plans = [
-  {
-    name: "Starter",
-    price: "14,999",
-    passes: "150",
-    extra: "100",
-    description: "For conferences and small events.",
-    highlighted: false,
-  },
-  {
-    name: "Growth",
-    price: "34,999",
-    passes: "500",
-    extra: "80",
-    description: "For events with many vendors and restricted zones.",
-    highlighted: true,
-  },
-  {
-    name: "Pro",
-    price: "74,999",
-    passes: "1,500",
-    extra: "50",
-    description: "For festivals, expos and tournaments.",
-    highlighted: false,
-  },
-]
+import { PassCalculator } from "@/components/marketing/PassCalculator"
+import { LARGE_EVENT_FROM, PLANS, rupees } from "@/lib/pricing"
 
 // Every plan gets the same product. List only what the app does today.
 const included = [
-  "Vendor accounts, each with its own quota",
+  "Vendor logins, each with its own pass limit",
   "Application forms with photo upload and drafts",
   "Review one by one or approve in bulk",
-  "Email updates to vendors on every decision",
+  "Notes to vendors on what to fix",
   "QR passes limited to approved zones",
   "Print queue for your badge desk",
   "Gate scanning that works offline",
@@ -45,54 +17,30 @@ const included = [
 
 export function Pricing() {
   return (
-    <section id="pricing" className="py-20 md:py-28 bg-white">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="max-w-2xl mb-12">
-          <h2 className="text-3xl md:text-[42px] font-bold tracking-[-0.02em] leading-[1.15] text-balance">
-            Pay per event, by number of passes.
-          </h2>
-          <p className="mt-4 text-[17px] text-neutral-600 leading-relaxed">
-            Every plan includes every feature. No subscription. Prices exclude GST.
-          </p>
-        </div>
+    <section id="pricing" className="pb-20 md:pb-28">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6">
+        <h2 className="display text-[42px] md:text-[64px] max-w-[18ch]">Pay per event, by number of passes</h2>
+        <p className="mt-5 mb-10 max-w-[60ch] text-[18px] leading-relaxed text-neutral-700">No subscription, and every plan includes every feature.</p>
+        <PassCalculator />
 
-        <div className="rounded-2xl border border-neutral-200 overflow-hidden">
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200">
-            {plans.map((plan) => {
-              const on = plan.highlighted
-              const muted = on ? "text-white/90" : "text-neutral-600"
-              return (
-                <div key={plan.name} className={cn("flex flex-col p-6 lg:p-8", on && "bg-brand text-white")}>
-                  <h3 className="text-xl font-semibold">{plan.name}</h3>
-                  <p className={cn("text-[14px] mt-1 md:min-h-[42px]", muted)}>{plan.description}</p>
+        <dl className="mt-12 grid grid-cols-1 md:grid-cols-3 md:gap-x-10">
+          {PLANS.map((p) => (
+            <div key={p.name} className="border-t-2 border-ink py-6">
+              <dt className="flex items-baseline justify-between gap-4 text-[21px] font-bold"><span>{p.name}</span><span>{rupees(p.price)}</span></dt>
+              <dd className="mt-3 text-[16px] leading-relaxed text-neutral-700">
+                <p>{p.description}</p>
+                <p className="mt-2 font-semibold text-ink">Up to {p.passes.toLocaleString("en-IN")} passes, then {rupees(p.extra)} each</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-[16px] text-neutral-700">Larger events start at {rupees(LARGE_EVENT_FROM)}, quoted for your size. All prices are per event and exclude GST.</p>
 
-                  <p className="mt-6 text-4xl font-bold tracking-tight tabular-nums">₹{plan.price}</p>
-                  <p className={cn("text-[14px] mt-1", muted)}>per event</p>
-
-                  <p className="mt-6 text-[16px] font-semibold tabular-nums">Up to {plan.passes} passes</p>
-                  <p className={cn("text-[14px] mt-1 mb-8 tabular-nums", muted)}>₹{plan.extra} for each extra pass</p>
-
-                  <Link
-                    href="/login"
-                    className={buttonClass("secondary", cn("w-full mt-auto", on && "border-transparent text-brand-dark focus-visible:outline-white"))}
-                  >
-                    Get started
-                  </Link>
-                </div>
-              )
-            })}
-          </div>
-          <div className="border-t border-neutral-200 bg-neutral-50 px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-            <h3 className="text-[16px] font-semibold">Larger events</h3>
-            <p className="text-[15px] text-neutral-600 tabular-nums">From ₹1,50,000 per event, quoted for your size.</p>
-          </div>
-        </div>
-
-        <h3 className="mt-14 text-xl font-semibold">Included in every plan</h3>
-        <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3.5">
+        <h3 className="mt-14 text-[21px] font-bold">Included in every plan</h3>
+        <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-3.5">
           {included.map((feature) => (
-            <li key={feature} className="flex items-start gap-2.5 text-[15px] leading-snug">
-              <Check className="w-4 h-4 mt-0.5 shrink-0 text-brand" strokeWidth={2.5} aria-hidden />
+            <li key={feature} className="flex items-start gap-2.5 text-[16px] leading-snug">
+              <Check className="w-[18px] h-[18px] mt-0.5 shrink-0 text-brand" strokeWidth={3} aria-hidden />
               {feature}
             </li>
           ))}

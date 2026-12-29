@@ -1,16 +1,14 @@
 import * as React from "react"
 import Link from "next/link"
-import { Header } from "@/components/marketing/Header"
-import { Footer } from "@/components/marketing/Footer"
+import { MarketingPage } from "@/components/marketing/MarketingPage"
 import { JsonLd } from "@/components/marketing/JsonLd"
-import { buttonClass } from "@/components/ui/button"
 import { PAGES, SITE_URL, type PagePath } from "@/lib/site"
 
 const PUBLISHED = "2026-12-28"
 
 const prose = [
   "text-[17px] leading-relaxed text-neutral-700",
-  "[&_h2]:text-2xl md:[&_h2]:text-[28px] [&_h2]:font-bold [&_h2]:tracking-[-0.02em] [&_h2]:leading-tight [&_h2]:text-neutral-900 [&_h2]:mt-14 [&_h2]:mb-4 [&_h2]:text-balance",
+  "[&_h2]:text-2xl md:[&_h2]:text-[28px] [&_h2]:font-bold [&_h2]:tracking-[-0.02em] [&_h2]:leading-tight [&_h2]:text-ink [&_h2]:mt-14 [&_h2]:mb-4 [&_h2]:text-balance",
   "[&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-neutral-900 [&_h3]:mt-8 [&_h3]:mb-2",
   "[&_p]:mt-4 [&_strong]:font-semibold [&_strong]:text-neutral-900",
   "[&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2 [&_li]:marker:text-brand",
@@ -30,7 +28,7 @@ export function ContentPage({ path, title, description, intro, related, article,
   const url = SITE_URL + path
   const publisher = { "@type": "Organization", name: "Zonepass", url: SITE_URL, logo: `${SITE_URL}/logo.png` }
   return (
-    <div className="min-h-screen bg-white">
+    <MarketingPage>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -48,23 +46,21 @@ export function ContentPage({ path, title, description, intro, related, article,
           ],
         }}
       />
-      <Header />
-      <main>
-        <div className="bg-neutral-50 border-b border-neutral-200">
+        <div className="bg-marigold">
           <div className="max-w-3xl mx-auto px-6 pt-28 pb-12 md:pt-36 md:pb-16">
-            <h1 className="text-[34px] sm:text-[46px] font-bold tracking-[-0.03em] leading-[1.1] text-balance">{title}</h1>
-            <p className="mt-5 text-lg text-neutral-600 leading-relaxed">{intro}</p>
+            <h1 className="display text-[44px] sm:text-[64px]">{title}</h1>
+            <p className="mt-5 text-[19px] leading-relaxed">{intro}</p>
           </div>
         </div>
         <article className="max-w-3xl mx-auto px-6 pb-16 md:pb-20">
           <div className={prose}>{children}</div>
 
-          <div className="mt-16 rounded-2xl bg-brand-dark text-white p-7 md:p-9">
-            <h2 className="text-2xl font-bold tracking-[-0.02em]">Run accreditation in one place</h2>
+          <div className="mt-16 rounded-2xl bg-ink text-white p-7 md:p-9">
+            <h2 className="display text-[36px]">Run accreditation in one place</h2>
             <p className="mt-2 text-[16px] text-white/85 leading-relaxed">
               Zonepass takes vendor applications, approvals, badge printing and gate checks off spreadsheets. From ₹14,999 per event.
             </p>
-            <Link href="/#pricing" className={buttonClass("secondary", "mt-6 border-transparent text-brand-dark focus-visible:outline-white")}>
+            <Link href="/#pricing" className="mt-6 inline-flex items-center h-12 px-6 rounded-lg bg-marigold text-ink text-[16px] font-semibold hover:bg-white transition-colors focus-visible:outline-white">
               See pricing
             </Link>
           </div>
@@ -82,9 +78,7 @@ export function ContentPage({ path, title, description, intro, related, article,
             </ul>
           </nav>
         </article>
-      </main>
-      <Footer />
-    </div>
+    </MarketingPage>
   )
 }
 

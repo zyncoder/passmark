@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { LayoutDashboard, Users, FileCheck, IdCard, BarChart3, CalendarDays, Building2 } from "lucide-react"
+import { LayoutDashboard, Users, FileCheck, IdCard, BarChart3, CalendarDays, Building2, Inbox } from "lucide-react"
 import { createClient } from "@/utils/supabase/client"
 import { AppShell, type NavItem } from "@/components/AppShell"
 import { AdminEventProvider, useAdminEvents } from "@/components/AdminEvent"
@@ -19,10 +19,13 @@ const items: NavItem[] = [
   { name: "Reports", href: "/admin/reports", icon: BarChart3 },
   { name: "Events", href: "/admin/events", icon: CalendarDays },
 ]
-const clientsItem: NavItem = { name: "Clients", href: "/admin/clients", icon: Building2 }
+const ownerItems: NavItem[] = [
+  { name: "Clients", href: "/admin/clients", icon: Building2 },
+  { name: "Enquiries", short: "Inbox", href: "/admin/enquiries", icon: Inbox },
+]
 
 /** Pages that aren't about one event. */
-const isGeneral = (pathname: string) => ["/admin/events", "/admin/clients"].includes(pathname)
+const isGeneral = (pathname: string) => ["/admin/events", "/admin/clients", "/admin/enquiries"].includes(pathname)
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -59,7 +62,7 @@ function AdminFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <AppShell
-      items={admin?.is_owner ? [...items, clientsItem] : items}
+      items={admin?.is_owner ? [...items, ...ownerItems] : items}
       account={{ name: admin?.username || "Your account", detail: "Admin" }}
       onLogout={handleLogout}
       switcher={isGeneral(pathname) || !event ? undefined : <EventSwitcher />}

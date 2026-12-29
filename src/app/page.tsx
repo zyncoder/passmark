@@ -1,10 +1,14 @@
-import { Header } from "@/components/marketing/Header"
+import { MarketingPage } from "@/components/marketing/MarketingPage"
 import { Hero } from "@/components/marketing/Hero"
-import { Features } from "@/components/marketing/Features"
-import { HowItWorks } from "@/components/marketing/HowItWorks"
+import { Journey } from "@/components/marketing/Journey"
+import { Zones } from "@/components/marketing/Zones"
+import { Offline } from "@/components/marketing/Offline"
+import { Comparison } from "@/components/marketing/Comparison"
 import { Pricing } from "@/components/marketing/Pricing"
-import { Footer } from "@/components/marketing/Footer"
+import { Questions } from "@/components/marketing/Questions"
+import { Quote } from "@/components/marketing/Quote"
 import { JsonLd } from "@/components/marketing/JsonLd"
+import { PLANS } from "@/lib/pricing"
 import { pageMetadata, SITE_URL } from "@/lib/site"
 
 const description =
@@ -27,7 +31,7 @@ const schema = {
       url: SITE_URL,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
-      offers: { "@type": "AggregateOffer", priceCurrency: "INR", lowPrice: 14999, highPrice: 74999, offerCount: 3 },
+      offers: { "@type": "AggregateOffer", priceCurrency: "INR", lowPrice: PLANS[0].price, highPrice: PLANS[PLANS.length - 1].price, offerCount: PLANS.length },
       publisher: { "@id": `${SITE_URL}/#org` },
     },
   ],
@@ -35,16 +39,16 @@ const schema = {
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <MarketingPage>
       <JsonLd data={schema} />
-      <Header />
-      <main>
-        <Hero />
-        <Features />
-        <HowItWorks />
-        <Pricing />
-      </main>
-      <Footer />
-    </div>
+      <Hero />
+      <Journey />
+      <Zones />
+      <Offline />
+      <Comparison />
+      <Pricing />
+      <Questions />
+      <Quote />
+    </MarketingPage>
   )
 }

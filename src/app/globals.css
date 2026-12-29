@@ -8,6 +8,11 @@
   --color-brand-50: #F1F8F1;
   --color-brand-on-dark: #8FD091;
   
+  /* ── Public pages ── */
+  --color-marigold: #FFC42E;
+  --color-marigold-light: #FFF3D1;
+  --color-ink: #12301A;
+
   /* ── Semantic ── */
   --color-success: #16A34A;
   --color-danger: #DC2626;
@@ -52,6 +57,24 @@ html {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
+}
+
+/* Stands in for Anek Latin while it loads. Sized to the same width, so headlines
+   keep their line breaks and the page doesn't jump. */
+@font-face {
+  font-family: "Anek Fallback";
+  src: local("Arial Bold"), local("Roboto Bold"), local("Liberation Sans Bold"), local("Arial"), local("Roboto");
+  size-adjust: 74.6%;
+}
+
+/* Headline voice of the public pages. The font is loaded by MarketingPage. */
+.display {
+  font-family: var(--font-anek), var(--font-jakarta), sans-serif;
+  font-stretch: 84%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 
 table,
@@ -111,6 +134,28 @@ dd {
 @keyframes pass-settle {
   from { transform: translateY(-14px) rotate(-5deg); }
 }
+
+/* The gate demo's answer opens from the scan line, like the guard's screen. */
+.scan-answer { animation: scan-answer 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes scan-answer {
+  from { clip-path: inset(48% 0 48% 0); }
+  to { clip-path: inset(0); }
+}
+
+/* Lines and zone cells draw themselves in as they scroll into view. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .draw-in {
+      transform-origin: 0 50%;
+      animation: draw-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
+}
+@keyframes draw-in { from { transform: scaleX(0); } }
+
+.pass-range { accent-color: var(--color-brand-dark); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -486,3 +486,14 @@ Zonepass Design
     ├── Application Review
     └── Reports
 ```
+
+## Public pages
+
+The landing page, product pages and guides share one look, separate from the app behind the login. The app keeps the green and neutral palette above.
+
+- **Colour:** marigold (`marigold`) is the ground for the header, hero, price calculator and quote form. `ink`, a near-black green, is for text, buttons and the offline section. Brand green marks the pass and allowed zones. Red appears only for a refused scan.
+- **Type:** headlines use Anek Latin, condensed and bold, through the `.display` class. Everything else is Plus Jakarta Sans.
+- **Signature:** the pass on its lanyard next to the guard's phone. The phone uses the app's own words, so change both together.
+- **Motion:** Framer Motion for the swinging pass and the price. CSS scroll animation for lines and zone cells. All of it stops when the visitor prefers reduced motion.
+- **Main action:** every "Get a quote" button leads to the form at the end of the landing page. Requests are saved in `passmark_enquiries` and read at `/admin/enquiries`.
+- **Claims:** describe only what the app does today. No invented customers, reviews or numbers. Prices live in `src/lib/pricing.ts`.

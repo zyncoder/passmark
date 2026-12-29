@@ -3,52 +3,54 @@
 import * as React from "react"
 import Link from "next/link"
 import { Logo } from "@/components/ui/logo"
-import { buttonClass } from "@/components/ui/button"
 import { Menu, X } from "lucide-react"
 
+const links = [
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#zones", label: "Zones" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/#questions", label: "Questions" },
+]
+
 export function Header() {
-  const [mobileOpen, setMobileOpen] = React.useState(false)
+  const [open, setOpen] = React.useState(false)
 
   return (
-    <header className="fixed top-0 w-full z-50 bg-white border-b border-neutral-200">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <header className="fixed top-0 w-full z-50 bg-marigold text-ink border-b border-ink/15">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link href="/" aria-label="Zonepass home">
           <Logo size={28} />
         </Link>
-        <nav aria-label="Main" className="hidden md:flex items-center gap-8 text-[14px] font-medium text-neutral-600">
-          <Link href="/#features" className="hover:text-neutral-900 transition-colors">Features</Link>
-          <Link href="/#how-it-works" className="hover:text-neutral-900 transition-colors">How it works</Link>
-          <Link href="/#pricing" className="hover:text-neutral-900 transition-colors">Pricing</Link>
+        <nav aria-label="Main" className="hidden lg:flex items-center gap-8 text-[15px] font-medium">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className="py-2 underline-offset-[6px] decoration-2 hover:underline">{l.label}</Link>
+          ))}
         </nav>
-        <div className="hidden md:flex items-center gap-3">
-          <Link href="/login" className="text-[14px] font-medium text-neutral-600 hover:text-neutral-900 px-4 py-2 rounded-xl hover:bg-neutral-100 transition-all">
+        <div className="flex items-center gap-1 sm:gap-3">
+          <Link href="/login" className="hidden lg:block text-[15px] font-medium px-3 py-2 underline-offset-[6px] decoration-2 hover:underline">
             Sign in
           </Link>
-          <Link href="/login" className={buttonClass()}>Get started</Link>
+          <Link href="/#quote" className="inline-flex items-center h-11 px-4 sm:px-5 rounded-lg bg-ink text-white text-[15px] font-semibold whitespace-nowrap hover:bg-brand-dark transition-colors focus-visible:outline-ink">
+            Get a quote
+          </Link>
+          <button
+            type="button"
+            className="lg:hidden w-11 h-11 -mr-2 flex items-center justify-center rounded-lg hover:bg-ink/10 transition-colors"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+          >
+            {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
-
-        {/* Mobile Hamburger */}
-        <button
-          type="button"
-          className="md:hidden w-11 h-11 -mr-2 flex items-center justify-center rounded-xl hover:bg-neutral-100 transition-colors"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="w-5 h-5 text-neutral-700" /> : <Menu className="w-5 h-5 text-neutral-700" />}
-        </button>
       </div>
 
-      {/* Mobile Menu */}
-      {mobileOpen && (
-        <div className="md:hidden bg-white border-t border-neutral-200 px-6 py-4 space-y-3">
-          <Link href="/#features" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700 hover:text-brand transition-colors">Features</Link>
-          <Link href="/#how-it-works" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700 hover:text-brand transition-colors">How it works</Link>
-          <Link href="/#pricing" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700 hover:text-brand transition-colors">Pricing</Link>
-          <hr className="border-neutral-200" />
-          <Link href="/login" onClick={() => setMobileOpen(false)} className="block py-2 text-[15px] font-medium text-neutral-700">Sign in</Link>
-          <Link href="/login" onClick={() => setMobileOpen(false)} className={buttonClass("default", "w-full mt-2")}>Get started</Link>
-        </div>
+      {open && (
+        <nav aria-label="Menu" className="lg:hidden border-t border-ink/15 px-5 sm:px-6 py-3">
+          {[...links, { href: "/login", label: "Sign in" }].map((l) => (
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block py-3 text-[17px] font-medium">{l.label}</Link>
+          ))}
+        </nav>
       )}
     </header>
   )

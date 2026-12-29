@@ -15,6 +15,8 @@ Researched December 2026 from 11 web searches. **Search volumes, difficulty scor
 | event accreditation zones, accreditation card format, access matrix | Learning | Low–medium: PDFs from sports bodies, few usable examples | `/guides/event-accreditation-zones` |
 | vendor accreditation form, vendor form for events | Learning | Medium: generic vendor form templates | `/guides/vendor-accreditation-form` |
 
+The homepage questions section answers the short versions of the guide searches and links to each guide, so the guides stay the main result for them.
+
 ## Not built, and why
 
 | Target search | Reason |
