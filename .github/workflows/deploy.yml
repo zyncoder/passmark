@@ -1,9 +1,8 @@
 name: Deploy to Cloudflare
 
+# Cloudflare builds and publishes the site itself (Workers Builds), so this only
+# runs by hand. It needs the secrets below to be set in GitHub first.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
