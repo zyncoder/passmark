@@ -88,7 +88,7 @@ export default function AdminClientsPage() {
       />
       <Card className="overflow-hidden">
         <table className="stack-table w-full text-left text-[14px]">
-          <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
+          <thead className="text-neutral-600">
             <tr>
               <th className="px-4 lg:px-6 py-3.5 font-medium">Client</th>
               <th className="px-4 lg:px-6 py-3.5 font-medium">Admin login</th>
@@ -96,7 +96,7 @@ export default function AdminClientsPage() {
               <th className="px-4 lg:px-6 py-3.5 font-medium">Added</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-200">
+          <tbody className="max-sm:divide-y max-sm:divide-neutral-200">
             {organizers.map((o) => (
               <tr key={o.id}>
                 <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900 [overflow-wrap:anywhere]">

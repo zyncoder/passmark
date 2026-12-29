@@ -27,8 +27,8 @@ interface AppShellProps {
 }
 
 /**
- * Frame for the vendor, admin and printer apps: sidebar from md up, top bar and
- * tab bar below. Everything is in normal flow around one scrolling <main>, so a
+ * Frame for the vendor, admin and printer apps: sidebar and account bar from
+ * md up, top bar and tab bar below. Everything is in normal flow around one scrolling <main>, so a
  * page's sticky footer always sits above the tab bar.
  */
 export function AppShell({ items, account, onLogout, switcher, children }: AppShellProps) {
@@ -36,14 +36,16 @@ export function AppShell({ items, account, onLogout, switcher, children }: AppSh
   const isActive = (item: NavItem) =>
     [item.href, ...(item.also ?? [])].some((p) => pathname === p || pathname.startsWith(`${p}/`))
 
+  const initials = account.name.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("")
+
   return (
-    <div className="flex flex-col md:flex-row h-dvh bg-neutral-50 print:block print:h-auto print:bg-white">
-      <aside className="hidden md:flex print:hidden flex-col w-60 shrink-0 bg-white border-r border-neutral-200">
-        <div className="px-6 pt-6 pb-8">
-          <Logo size={30} />
+    <div className="mesh-vivid h-dvh lg:p-3 print:block print:h-auto print:p-0 print:bg-none print:bg-white">
+    <div className="flex flex-col md:flex-row h-full overflow-hidden lg:rounded-[28px] bg-neutral-50 print:block print:overflow-visible print:bg-white">
+      <aside className="hidden md:flex print:hidden flex-col w-60 shrink-0 bg-gradient-to-b from-[#FBF3FC] via-[#F6F3FE] to-[#EDF2FF] border-r border-white">
+        <div className="px-6 pt-6 pb-7">
+          <Logo size={32} />
         </div>
-        {switcher && <div className="px-3 pb-5">{switcher}</div>}
-        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 space-y-1">
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
           {items.map((item) => {
             const active = isActive(item)
             return (
@@ -52,32 +54,18 @@ export function AppShell({ items, account, onLogout, switcher, children }: AppSh
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 px-3 h-11 rounded-xl text-[14px] font-medium transition-colors",
+                  "flex items-center gap-3 px-3.5 h-11 rounded-2xl text-[15px] font-medium transition-colors",
                   active
-                    ? "bg-brand-light text-brand-dark font-semibold"
-                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                    ? "bg-white text-brand shadow-[0_6px_16px_-8px_rgba(60,45,140,0.35)]"
+                    : "text-neutral-600 hover:bg-white/60 hover:text-neutral-900"
                 )}
               >
-                <item.icon className="w-[18px] h-[18px]" aria-hidden />
+                <item.icon className="w-5 h-5" strokeWidth={1.75} aria-hidden />
                 {item.name}
               </Link>
             )
           })}
         </nav>
-        <div className="p-3 border-t border-neutral-200">
-          <div className="px-3 py-2">
-            <p className="text-[14px] font-semibold text-neutral-900 truncate" title={account.name}>{account.name}</p>
-            <p className="text-[13px] text-neutral-600 truncate">{account.detail}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex w-full items-center gap-3 px-3 h-11 rounded-xl text-[14px] font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
-          >
-            <LogOut className="w-[18px] h-[18px]" aria-hidden />
-            Log out
-          </button>
-        </div>
       </aside>
 
       <header className="md:hidden print:hidden flex items-center justify-between gap-4 h-14 shrink-0 pl-4 pr-2 bg-white border-b border-neutral-200">
@@ -95,7 +83,27 @@ export function AppShell({ items, account, onLogout, switcher, children }: AppSh
         <div className="md:hidden print:hidden shrink-0 px-4 py-2 bg-white border-b border-neutral-200">{switcher}</div>
       )}
 
-      <main className="flex-1 min-w-0 min-h-0 overflow-auto print:overflow-visible">{children}</main>
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col print:block">
+        <div className="hidden md:flex print:hidden shrink-0 items-center justify-between gap-6 h-[72px] px-6 lg:px-8 border-b border-neutral-200/70">
+          <div className="w-full max-w-72">{switcher}</div>
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 shrink-0 rounded-full bg-mint text-ink text-[14px] font-semibold flex items-center justify-center" aria-hidden>{initials}</span>
+            <div className="min-w-0 leading-tight">
+              <p className="text-[14px] font-semibold text-neutral-900 truncate" title={account.name}>{account.name}</p>
+              <p className="text-[13px] text-neutral-600 truncate">{account.detail}</p>
+            </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="ml-2 shrink-0 inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white text-[14px] font-medium text-neutral-700 shadow-[0_1px_2px_rgba(30,24,70,0.08)] hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
+            >
+              <LogOut className="w-4 h-4" aria-hidden />
+              Log out
+            </button>
+          </div>
+        </div>
+        <main className="flex-1 min-h-0 overflow-auto print:overflow-visible">{children}</main>
+      </div>
 
       <nav
         aria-label="Main"
@@ -119,6 +127,7 @@ export function AppShell({ items, account, onLogout, switcher, children }: AppSh
           )
         })}
       </nav>
+    </div>
     </div>
   )
 }

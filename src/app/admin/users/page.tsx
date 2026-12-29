@@ -333,7 +333,7 @@ export default function AdminUsersPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
-              <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
+              <thead className="text-neutral-600">
                 <tr>
                   <th className="px-4 lg:px-6 py-3.5 font-medium">Organisation</th>
                   <th className="px-4 lg:px-6 py-3.5 font-medium">Coordinator</th>
@@ -342,7 +342,7 @@ export default function AdminUsersPage() {
                   <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200">
+              <tbody className="max-sm:divide-y max-sm:divide-neutral-200">
                 {vendors.map((u) => {
                   const used = u.applications?.filter((a: any) => a.status !== "DRAFT" && a.event_id === eventId).length || 0
                   return (
@@ -382,7 +382,7 @@ export default function AdminUsersPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
-              <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
+              <thead className="text-neutral-600">
                 <tr>
                   <th className="px-4 lg:px-6 py-3.5 font-medium">Email</th>
                   <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
@@ -390,7 +390,7 @@ export default function AdminUsersPage() {
                   <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200">
+              <tbody className="max-sm:divide-y max-sm:divide-neutral-200">
                 {printers.map((p) => (
                   <tr key={p.id} className="hover:bg-neutral-50">
                     <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">{p.username}</td>
@@ -418,7 +418,7 @@ export default function AdminUsersPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
-              <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
+              <thead className="text-neutral-600">
                 <tr>
                   <th className="px-4 lg:px-6 py-3.5 font-medium">Email</th>
                   <th className="px-4 lg:px-6 py-3.5 font-medium">Zones</th>
@@ -426,7 +426,7 @@ export default function AdminUsersPage() {
                   <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200">
+              <tbody className="max-sm:divide-y max-sm:divide-neutral-200">
                 {guards.map((g) => (
                   <tr key={g.id} className="hover:bg-neutral-50">
                     <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">{g.username}</td>

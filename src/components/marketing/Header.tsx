@@ -16,26 +16,26 @@ export function Header() {
   const [open, setOpen] = React.useState(false)
 
   return (
-    <header className="fixed top-0 w-full z-50 bg-marigold text-ink border-b border-ink/15">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <header className="fixed top-3 sm:top-5 inset-x-3 z-50 mx-auto max-w-[860px] rounded-[30px] bg-white text-ink shadow-[0_12px_32px_-14px_rgba(40,30,90,0.32)]">
+      <div className="h-[60px] pl-4 pr-2 flex items-center justify-between gap-3">
         <Link href="/" aria-label="Zonepass home">
-          <Logo size={28} />
+          <Logo size={30} />
         </Link>
-        <nav aria-label="Main" className="hidden lg:flex items-center gap-8 text-[15px] font-medium">
+        <nav aria-label="Main" className="hidden lg:flex items-center text-[15px] font-medium text-neutral-700">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="py-2 underline-offset-[6px] decoration-2 hover:underline">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="px-3.5 py-2 rounded-full hover:bg-neutral-100 hover:text-ink transition-colors">{l.label}</Link>
           ))}
         </nav>
-        <div className="flex items-center gap-1 sm:gap-3">
-          <Link href="/login" className="hidden lg:block text-[15px] font-medium px-3 py-2 underline-offset-[6px] decoration-2 hover:underline">
+        <div className="flex items-center gap-1">
+          <Link href="/login" className="hidden lg:block text-[15px] font-medium text-neutral-700 px-3.5 py-2 rounded-full hover:bg-neutral-100 hover:text-ink transition-colors">
             Sign in
           </Link>
-          <Link href="/#quote" className="inline-flex items-center h-11 px-4 sm:px-5 rounded-lg bg-ink text-white text-[15px] font-semibold whitespace-nowrap hover:bg-brand-dark transition-colors focus-visible:outline-ink">
+          <Link href="/#quote" className="inline-flex items-center h-11 px-5 rounded-full bg-ink text-white text-[15px] font-medium whitespace-nowrap hover:bg-neutral-700 transition-colors">
             Get a quote
           </Link>
           <button
             type="button"
-            className="lg:hidden w-11 h-11 -mr-2 flex items-center justify-center rounded-lg hover:bg-ink/10 transition-colors"
+            className="lg:hidden w-11 h-11 flex items-center justify-center rounded-full hover:bg-neutral-100 transition-colors"
             onClick={() => setOpen(!open)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -46,7 +46,7 @@ export function Header() {
       </div>
 
       {open && (
-        <nav aria-label="Menu" className="lg:hidden border-t border-ink/15 px-5 sm:px-6 py-3">
+        <nav aria-label="Menu" className="lg:hidden px-5 pb-4">
           {[...links, { href: "/login", label: "Sign in" }].map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block py-3 text-[17px] font-medium">{l.label}</Link>
           ))}

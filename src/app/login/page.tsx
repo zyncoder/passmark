@@ -3,10 +3,9 @@
 import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Logo } from "@/components/ui/logo"
 import { Dialog } from "@/components/ui/dialog"
 import { LoginForm } from "@/components/LoginForm"
-import { PassCard } from "@/components/PassCard"
+import { AuthLayout } from "@/components/AuthLayout"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -39,24 +38,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh bg-white">
-      <div className="hidden md:flex flex-col w-1/2 bg-brand p-10 lg:p-12 text-white gap-10">
-        <Logo size={32} />
-        <div className="flex-1 flex items-center justify-center">
-          <PassCard />
-        </div>
-        <p className="text-3xl font-bold tracking-tight leading-tight">
-          Credentials,<br />without the complexity.
-        </p>
-      </div>
-
-      <main className="flex w-full md:w-1/2 items-center justify-center p-6 sm:p-8">
-        <div className="w-full max-w-md">
-          <Logo size={30} className="md:hidden mb-10" />
-          <h1 className="text-3xl font-bold tracking-tight">Welcome back</h1>
-          <p className="mt-2 mb-8 text-[15px] text-neutral-600">
-            Log in with the credentials sent to your email.
-          </p>
+    <AuthLayout title="Welcome back" description="Log in with the credentials sent to your email.">
           <LoginForm redirectTo="/dashboard" emailPlaceholder="name@organization.com">
             <div className="flex justify-end -mt-2">
               <button
@@ -68,8 +50,6 @@ export default function LoginPage() {
               </button>
             </div>
           </LoginForm>
-        </div>
-      </main>
 
       <Dialog
         isOpen={showResetDialog}
@@ -98,6 +78,6 @@ export default function LoginPage() {
           />
         </div>
       </Dialog>
-    </div>
+    </AuthLayout>
   )
 }

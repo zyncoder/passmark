@@ -20,48 +20,48 @@ export function GateDemo() {
   const Icon = allowed ? CheckCircle2 : XCircle
 
   return (
-    <div className="relative mx-auto w-full max-w-[540px] flex flex-col">
-      <div className="relative h-[540px] sm:h-[560px]">
-        <SwingingPass scan={`${gate}-${cancelled}`} className="absolute left-0 sm:left-2 bottom-0" />
+    <div className="mesh-vivid relative mt-14 sm:mt-16 mx-auto max-w-[1240px] rounded-[32px] sm:rounded-[40px] overflow-hidden grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.05fr)] lg:h-[600px]">
+      <div className="relative h-[500px] sm:h-[560px] lg:h-full lg:col-span-2">
+        <SwingingPass scan={`${gate}-${cancelled}`} className="absolute left-2 sm:left-[8%] top-[116px] sm:top-[132px]" />
 
-        <div className="absolute right-0 top-0 sm:top-8 w-[196px] sm:w-[256px] lg:max-xl:w-[212px] rounded-[36px] bg-neutral-900 p-2 sm:p-2.5 shadow-[0_30px_50px_-18px_rgba(18,48,26,0.55)]">
-          <div className="rounded-[28px] overflow-hidden h-[292px] sm:h-[500px] flex flex-col">
-            <p className="px-4 py-3 text-center text-[13px] sm:text-[14px] font-semibold text-white">Gate: {gate}</p>
+        <div className="absolute right-3 sm:right-[8%] lg:right-[6%] top-10 sm:top-12 w-[182px] sm:w-[248px] rounded-[38px] bg-ink p-2 sm:p-2.5 shadow-[0_40px_60px_-24px_rgba(17,17,40,0.7)]">
+          <div className="rounded-[30px] overflow-hidden h-[380px] sm:h-[480px] flex flex-col">
+            <p className="px-3 py-3 text-center text-[13px] sm:text-[14px] font-medium text-white">Gate: {gate}</p>
             <div
               key={`${gate}-${cancelled}`}
               className={cn("scan-answer flex-1 flex flex-col items-center justify-center text-center text-white px-3", allowed ? "bg-green-700" : "bg-red-700")}
             >
-              <div className="flex items-center gap-3" aria-hidden>
-                <Portrait className="w-16 h-20 sm:w-20 sm:h-26 rounded-xl" />
-                <Icon className="w-11 h-11 sm:w-16 sm:h-16" />
-              </div>
-              <p className="mt-4 sm:mt-5 text-[20px] sm:text-[27px] lg:max-xl:text-[22px] whitespace-nowrap font-bold tracking-tight leading-tight">{allowed ? "Access granted" : "Access denied"}</p>
+              <Portrait className="w-20 h-24 sm:w-24 sm:h-28 rounded-2xl" />
+              <Icon className="mt-4 w-11 h-11 sm:w-14 sm:h-14" aria-hidden />
+              <p className="mt-3 text-[21px] sm:text-[27px] whitespace-nowrap font-semibold tracking-[-0.03em] leading-tight">{allowed ? "Access granted" : "Access denied"}</p>
               <p className="mt-2 text-[15px] sm:text-[17px] font-semibold">{SAMPLE_HOLDER.name}</p>
               <p className="text-[13px] sm:text-[14px]">{SAMPLE_HOLDER.org}</p>
-              <p className="mt-1.5 sm:mt-3 min-h-10 text-[13px] sm:text-[14px] font-medium">{reason}</p>
+              <p className="mt-2 min-h-10 text-[13px] sm:text-[14px] font-medium">{reason}</p>
             </div>
           </div>
         </div>
         <p role="status" className="sr-only">{gate}: {allowed ? "access granted" : `access denied. ${reason}`}</p>
       </div>
 
-      <fieldset className="max-sm:order-first max-sm:mb-7 sm:mt-7">
-        <legend className="text-[16px] font-semibold">Try it: scan this pass at a gate</legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {GATES.map((g) => (
-            <label key={g} className="cursor-pointer">
-              <input type="radio" name="gate" value={g} checked={gate === g} onChange={() => setGate(g)} className="peer sr-only" />
-              <span className="inline-flex items-center h-11 px-4 rounded-lg border-2 border-ink text-[15px] font-semibold transition-colors peer-not-checked:hover:bg-ink/10 peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
-                {g}
-              </span>
-            </label>
-          ))}
-        </div>
-        <label className="mt-2 inline-flex items-center gap-3 min-h-11 text-[15px] font-medium cursor-pointer">
-          <input type="checkbox" checked={cancelled} onChange={(e) => setCancelled(e.target.checked)} className="w-5 h-5 accent-ink focus-visible:outline-ink" />
-          Cancel this pass, as if it was lost
-        </label>
-      </fieldset>
+      <div className="relative z-10 p-3 sm:p-6 lg:pl-0 lg:self-center max-lg:order-first">
+        <fieldset className="rounded-[28px] bg-white p-5 sm:p-6 text-left">
+          <legend className="float-left w-full text-[22px] sm:text-[24px] font-semibold tracking-[-0.03em] leading-tight">Try it: scan this <br className="sm:hidden" />pass at a gate</legend>
+          <div className="clear-both pt-4 grid grid-cols-2 lg:grid-cols-1 gap-2">
+            {GATES.map((g) => (
+              <label key={g} className="cursor-pointer">
+                <input type="radio" name="gate" value={g} checked={gate === g} onChange={() => setGate(g)} className="peer sr-only" />
+                <span className="flex items-center h-12 px-5 rounded-full bg-neutral-100 text-[15px] font-medium transition-colors peer-not-checked:hover:bg-neutral-200 peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand">
+                  {g}
+                </span>
+              </label>
+            ))}
+          </div>
+          <label className="mt-3 flex items-center gap-3 min-h-11 px-1 text-[15px] font-medium cursor-pointer">
+            <input type="checkbox" checked={cancelled} onChange={(e) => setCancelled(e.target.checked)} className="w-5 h-5 accent-ink" />
+            Cancel this pass, as if it was lost
+          </label>
+        </fieldset>
+      </div>
     </div>
   )
 }

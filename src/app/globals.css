@@ -1,39 +1,76 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── Brand: Deep Forest Green (from Donezo reference) ── */
-  --color-brand: #2D6A2E;
-  --color-brand-dark: #1A5D1A;
-  --color-brand-light: #E8F5E9;
-  --color-brand-50: #F1F8F1;
-  --color-brand-on-dark: #8FD091;
-  
-  /* ── Public pages ── */
-  --color-marigold: #FFC42E;
-  --color-marigold-light: #FFF3D1;
-  --color-ink: #12301A;
+  /* ── Accent: links, selection and the active page ── */
+  --color-brand: #4F48BE;
+  --color-brand-dark: #38329A;
+  --color-brand-light: #ECEBFC;
+
+  /* ── Ink for primary actions, mint for the pass itself ── */
+  --color-ink: #111116;
+  --color-mint: #4AEB8A;
+  --color-mint-light: #D3FBE1;
+
+  /* ── Tinted cards: background and a matching strong tone ── */
+  --color-lilac: #F9E4FD;
+  --color-lilac-strong: #A33BB8;
+  --color-sky: #DDEAFF;
+  --color-sky-strong: #2A6FD6;
+  --color-peach: #FFE5D6;
+  --color-peach-strong: #C2540F;
+  --color-aqua: #D2F4FB;
+  --color-aqua-strong: #0B7F9C;
 
   /* ── Semantic ── */
   --color-success: #16A34A;
-  --color-danger: #DC2626;
+  --color-danger: #D42B2B;
   --color-warning: #D97706;
-  
-  /* ── Neutral palette (warm-tinted) ── */
-  --color-neutral-50: #F7F7F5;
-  --color-neutral-100: #F0F0ED;
-  --color-neutral-200: #E4E4E0;
-  --color-neutral-300: #D4D4CF;
-  --color-neutral-400: #A3A39E;
-  --color-neutral-500: #686863;
-  --color-neutral-600: #52524E;
-  --color-neutral-700: #3D3D3A;
-  --color-neutral-800: #282826;
-  --color-neutral-900: #1A1A18;
+
+  /* ── Neutrals, tinted lavender ── */
+  --color-neutral-50: #F8F7FD;
+  --color-neutral-100: #F1F0F8;
+  --color-neutral-200: #E7E5F0;
+  --color-neutral-300: #D4D1E1;
+  --color-neutral-400: #A19EB2;
+  --color-neutral-500: #686577;
+  --color-neutral-600: #504D5F;
+  --color-neutral-700: #3B3947;
+  --color-neutral-800: #25242D;
+  --color-neutral-900: #111116;
   --color-white: #FFFFFF;
-  
+
   /* ── Typography ── */
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-onest);
 }
+
+/* Pastel light behind public pages. Fades to white so sections can follow it. */
+.mesh-soft {
+  background-color: #fff;
+  background-image:
+    linear-gradient(to bottom, transparent 55%, #fff 100%),
+    radial-gradient(60% 70% at 0% 0%, #AEEBFA 0%, transparent 100%),
+    radial-gradient(55% 75% at 100% 0%, #D0D5F8 0%, transparent 100%),
+    radial-gradient(70% 70% at 50% 60%, #FBE3D6 0%, transparent 100%);
+}
+.mesh-soft-full {
+  background-color: #F8E6DC;
+  background-image:
+    radial-gradient(60% 80% at 0% 0%, #AEEBFA 0%, transparent 100%),
+    radial-gradient(55% 85% at 100% 0%, #D0D5F8 0%, transparent 100%),
+    radial-gradient(45% 60% at 100% 100%, #F6D8EC 0%, transparent 100%);
+}
+/* Saturated version, used behind the pass and around the app window. */
+.mesh-vivid {
+  background-color: #A78BFA;
+  background-image:
+    radial-gradient(60% 90% at 0% 0%, #FFD0E4 0%, transparent 100%),
+    radial-gradient(60% 90% at 100% 0%, #7C4DFF 0%, transparent 100%),
+    radial-gradient(65% 80% at 0% 100%, #FFB38A 0%, transparent 100%),
+    radial-gradient(60% 80% at 100% 100%, #7FB5FF 0%, transparent 100%);
+}
+
+/* Quiet version behind the guard app. */
+.mesh-guard { background: linear-gradient(to bottom, #F3F2FA, #DDE3FA); }
 
 body {
   background: var(--color-neutral-50);
@@ -42,14 +79,14 @@ body {
 }
 
 html {
-  accent-color: var(--color-brand);
+  accent-color: var(--color-ink);
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
 }
 
 ::selection {
-  background: var(--color-brand);
-  color: var(--color-white);
+  background: var(--color-mint);
+  color: var(--color-ink);
 }
 
 @layer base {
@@ -59,27 +96,26 @@ html {
   }
 }
 
-/* Stands in for Anek Latin while it loads. Sized to the same width, so headlines
-   keep their line breaks and the page doesn't jump. */
-@font-face {
-  font-family: "Anek Fallback";
-  src: local("Arial Bold"), local("Roboto Bold"), local("Liberation Sans Bold"), local("Arial"), local("Roboto");
-  size-adjust: 74.6%;
-}
-
-/* Headline voice of the public pages. The font is loaded by MarketingPage. */
+/* Headline voice. */
 .display {
-  font-family: var(--font-anek), var(--font-jakarta), sans-serif;
-  font-stretch: 84%;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.038em;
+  line-height: 1.04;
   text-wrap: balance;
 }
 
 table,
 dd {
   font-variant-numeric: tabular-nums;
+}
+
+/* The header row of a data table is a rounded band inside its card. */
+@media (min-width: 640px) {
+  .stack-table { border-collapse: separate; border-spacing: 0; padding: 12px; }
+  .stack-table thead th { background: var(--color-neutral-100); }
+  .stack-table thead th:first-child { border-radius: 14px 0 0 14px; }
+  .stack-table thead th:last-child { border-radius: 0 14px 14px 0; }
+  .stack-table tbody tr + tr td { border-top: 1px solid var(--color-neutral-200); }
 }
 
 /* Data tables become labelled records on phones, so status and actions stay
@@ -126,14 +162,6 @@ dd {
   .stack-table td[colspan] { display: block; text-align: center; padding: 20px 0; }
 }
 
-/* The hero pass settles once, as if hung on its lanyard. */
-.pass-settle {
-  transform-origin: 50% -40px;
-  animation: pass-settle 900ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes pass-settle {
-  from { transform: translateY(-14px) rotate(-5deg); }
-}
 
 /* The gate demo's answer opens from the scan line, like the guard's screen. */
 .scan-answer { animation: scan-answer 420ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -142,7 +170,7 @@ dd {
   to { clip-path: inset(0); }
 }
 
-/* Lines and zone cells draw themselves in as they scroll into view. */
+/* Lines draw themselves in as they scroll into view. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .draw-in {
@@ -155,7 +183,32 @@ dd {
 }
 @keyframes draw-in { from { transform: scaleX(0); } }
 
-.pass-range { accent-color: var(--color-brand-dark); }
+/* The line that sweeps down the scanner's frame. */
+.scan-sweep { animation: scan-sweep 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes scan-sweep {
+  from { transform: translateY(-100%); }
+  85%, to { transform: translateY(200%); }
+}
+
+/* Slider with a black filled track. --fill is set by the component. */
+.pass-range { appearance: none; background: transparent; }
+.pass-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--color-ink) var(--fill), var(--color-neutral-200) var(--fill));
+}
+.pass-range::-moz-range-track { height: 4px; border-radius: 4px; background: var(--color-neutral-200); }
+.pass-range::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--color-ink); }
+.pass-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  border: 5px solid var(--color-ink);
+}
+.pass-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 5px solid var(--color-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

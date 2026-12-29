@@ -18,10 +18,10 @@ export const SAMPLE_HOLDER = {
 export function Portrait({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 72 88" className={className} preserveAspectRatio="xMidYMid slice" aria-hidden>
-      <path fill="#F3D9A4" d="M0 0h72v88H0z" />
+      <path fill="#CDB9FF" d="M0 0h72v88H0z" />
       <path fill="#2B1A14" d="M36 12c-15 0-21 10-21 24 0 15-4 24-6 32h54c-2-8-6-17-6-32 0-14-6-24-21-24z" />
       <path fill="#96583A" d="M29 48h14v18H29z" />
-      <path fill="#1A5D1A" d="M4 88c1-15 9-22 23-25 3 5 15 5 18 0 14 3 22 10 23 25z" />
+      <path fill="#111116" d="M4 88c1-15 9-22 23-25 3 5 15 5 18 0 14 3 22 10 23 25z" />
       <path fill="#B36F49" d="M22 34c0-10 6-15 14-15s14 5 14 15c0 13-6 22-14 22s-14-9-14-22z" />
       <path fill="#2B1A14" d="M21 37c0-14 7-20 16-20 8 0 14 6 14 20-3-8-8-12-13-14-4 5-11 7-17 14z" />
       <path fill="none" stroke="#2B1A14" strokeWidth="1.6" strokeLinecap="round" d="M28 35.5h4M40 35.5h4M32.500 47q3.500 2.500 7 0" />
@@ -29,42 +29,80 @@ export function Portrait({ className }: { className?: string }) {
   )
 }
 
+export function QrCode({ className }: { className?: string }) {
+  return (
+    <svg viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`} className={className} shapeRendering="crispEdges" aria-hidden>
+      <path d={QR_PATH} fill="currentColor" />
+    </svg>
+  )
+}
+
+/** A warped grid, like the security print on a pass. */
+const GRID = (() => {
+  const at = (x: number, y: number) =>
+    `${(x + 5 * Math.sin(y / 23) + 3 * Math.sin(x / 17 + y / 41)).toFixed(1)} ${(y + 5 * Math.sin(x / 29 + 1) + 3 * Math.sin(y / 19 + x / 37)).toFixed(1)}`
+  const steps = Array.from({ length: 27 }, (_, i) => i * 10)
+  const lines = Array.from({ length: 14 }, (_, i) => i * 20)
+  return [
+    ...lines.map((x) => `M${steps.map((y) => at(x, y)).join("L")}`),
+    ...lines.map((y) => `M${steps.map((x) => at(x, y)).join("L")}`),
+  ].join("")
+})()
+
 /** The physical pass, used as Zonepass's signature image. Sample data. */
-export function PassCard({ className }: { className?: string }) {
+export function PassCard({ tone = "mint", className }: { tone?: "mint" | "ink"; className?: string }) {
+  const dark = tone === "ink"
   return (
     <div
       role="img"
       aria-label="Sample Zonepass pass with holder photo, access zones and QR code"
       className={cn(
-        "w-[272px] rounded-2xl bg-white text-neutral-900 border border-neutral-200 shadow-[0_24px_48px_-16px_rgba(26,26,24,0.28)] overflow-hidden",
+        "relative w-[272px] h-[400px] rounded-[22px] overflow-hidden p-5 flex flex-col shadow-[0_30px_50px_-20px_rgba(17,17,40,0.55)]",
+        dark ? "bg-ink text-white" : "bg-mint text-ink",
         className
       )}
     >
-      <div className="bg-brand pt-3 pb-4 px-5 text-white">
-        <div className="mx-auto h-2 w-12 rounded-full bg-brand-dark" />
-        <div className="mt-4 flex items-center justify-between">
-          <Logo size={22} textClassName="text-[15px]" />
-          <span className="text-[13px] font-semibold">Accredited</span>
-        </div>
+      <svg viewBox="0 0 260 260" className={cn("absolute inset-x-2 top-16 w-[256px] h-[256px]", dark ? "opacity-20" : "opacity-25")} aria-hidden>
+        <path d={GRID} fill="none" stroke="currentColor" strokeWidth="0.8" />
+      </svg>
+      <div className={cn("relative mx-auto h-3 w-12 rounded-full", dark ? "bg-white/85" : "bg-ink/85")} />
+      <div className="relative mt-4 flex items-center justify-between">
+        <Logo size={22} textClassName="text-[15px]" />
+        <span className="text-[13px] font-medium">Accredited</span>
       </div>
-      <div className="p-5">
-        <div className="flex gap-4">
-          <Portrait className="w-[72px] h-[88px] shrink-0 rounded-lg" />
-          <div className="min-w-0 pt-1">
-            <p className="text-lg font-bold leading-tight">{SAMPLE_HOLDER.name}</p>
-            <p className="text-[13px] text-neutral-600 mt-1">{SAMPLE_HOLDER.role}</p>
-            <p className="text-[13px] text-neutral-600">{SAMPLE_HOLDER.org}</p>
-          </div>
-        </div>
-        <div className="mt-5 flex items-end justify-between gap-4">
-          <div className="text-[13px] font-medium space-y-1">
-            {SAMPLE_HOLDER.zones.map((zone) => <p key={zone}>{zone}</p>)}
-          </div>
-          <svg viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`} className="w-24 h-24" shapeRendering="crispEdges" aria-hidden>
-            <path d={QR_PATH} fill="currentColor" />
-          </svg>
-        </div>
+      <Portrait className="relative mt-5 w-[84px] h-[100px] rounded-2xl" />
+      <p className="relative mt-4 text-[32px] leading-[1.02] font-semibold tracking-[-0.03em] max-w-[5ch]">{SAMPLE_HOLDER.name}</p>
+      <p className="relative mt-1.5 text-[13px] font-medium">{SAMPLE_HOLDER.role}</p>
+      <div className="relative mt-auto text-[13px] leading-snug font-medium">
+        {SAMPLE_HOLDER.zones.map((zone) => <p key={zone}>{zone}</p>)}
       </div>
+      <div className="absolute right-5 bottom-5 rounded-xl bg-white p-2 text-ink">
+        <QrCode className="w-[84px] h-[84px]" />
+      </div>
+    </div>
+  )
+}
+
+/** Black strap and metal clip. Its bottom edge meets the slot of a PassCard. */
+export function Lanyard({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn("absolute left-1/2 -translate-x-1/2 bottom-[calc(100%-32px)] flex flex-col items-center", className)}>
+      <div className="flex-1 w-9 bg-gradient-to-r from-[#0b0b0e] via-[#2a2a31] to-[#0b0b0e]" />
+      <svg viewBox="0 0 80 104" className="w-20 h-26 -mt-1 shrink-0" fill="none">
+        <defs>
+          <linearGradient id="clip-metal" x1="0" x2="1">
+            <stop offset="0" stopColor="#8d8d97" />
+            <stop offset=".45" stopColor="#fbfbfd" />
+            <stop offset="1" stopColor="#84848e" />
+          </linearGradient>
+        </defs>
+        <path d="M16 4h48c6 0 9 5 7 11-4 14-16 24-31 24S13 29 9 15C7 9 10 4 16 4z" stroke="#6d6d77" strokeWidth="6" />
+        <path d="M16 4h48c6 0 9 5 7 11-4 14-16 24-31 24S13 29 9 15C7 9 10 4 16 4z" stroke="url(#clip-metal)" strokeWidth="4" />
+        <rect x="29" y="36" width="22" height="9" rx="3" fill="url(#clip-metal)" stroke="#6d6d77" />
+        <path d="M34 45h12l4 28H30z" fill="url(#clip-metal)" stroke="#6d6d77" />
+        <path d="M33 70c-6 14-2 28 7 28s12-9 10-20" stroke="#6d6d77" strokeWidth="7" strokeLinecap="round" />
+        <path d="M33 70c-6 14-2 28 7 28s12-9 10-20" stroke="url(#clip-metal)" strokeWidth="5" strokeLinecap="round" />
+      </svg>
     </div>
   )
 }

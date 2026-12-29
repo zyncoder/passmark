@@ -35,7 +35,7 @@ export default function PrinterHistoryPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
-            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
+            <thead className="text-neutral-600">
               <tr>
                 <th className="px-4 lg:px-6 py-3.5 font-medium">Applicant</th>
                 <th className="px-4 lg:px-6 py-3.5 font-medium">Organisation</th>
@@ -44,7 +44,7 @@ export default function PrinterHistoryPage() {
                 <th className="px-4 lg:px-6 py-3.5 font-medium">Printed</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="max-sm:divide-y max-sm:divide-neutral-200">
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td data-primary className="px-6 py-3 text-neutral-900">{r.first_name} {r.last_name}</td>

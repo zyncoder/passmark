@@ -105,17 +105,17 @@ function render({ heading, intro, details = [], action, footer }: Content): Pick
 
   const rows = details
     .map(([label, value]) =>
-      `<p style="margin:0 0 12px"><span style="color:#686863">${escapeHtml(label)}</span><br><strong style="white-space:pre-wrap">${escapeHtml(value)}</strong></p>`)
+      `<p style="margin:0 0 12px"><span style="color:#504D5F">${escapeHtml(label)}</span><br><strong style="white-space:pre-wrap">${escapeHtml(value)}</strong></p>`)
     .join("")
 
-  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#f5f5f3;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1a1a18">
+  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#F8F7FD;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1a1a18">
 <div style="max-width:520px;margin:0 auto;padding:32px;background:#ffffff;border-radius:8px">
-<p style="margin:0 0 24px;font-weight:bold;color:#2D6A2E">Zonepass</p>
+<p style="margin:0 0 24px;font-weight:bold;color:#111116">Zonepass</p>
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">${escapeHtml(heading)}</h1>
 <p style="margin:0 0 20px">${escapeHtml(intro)}</p>
 ${rows}
-<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="display:inline-block;padding:12px 20px;background:#2D6A2E;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold">${escapeHtml(action.label)}</a></p>
-${footer ? `<p style="margin:0;font-size:14px;color:#686863">${escapeHtml(footer)}</p>` : ""}
+<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="display:inline-block;padding:12px 20px;background:#111116;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold">${escapeHtml(action.label)}</a></p>
+${footer ? `<p style="margin:0;font-size:14px;color:#504D5F">${escapeHtml(footer)}</p>` : ""}
 </div></body></html>`
 
   return { text, html }

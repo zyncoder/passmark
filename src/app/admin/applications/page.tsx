@@ -10,7 +10,9 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Select } from "@/components/ui/select"
+import { Person } from "@/components/ui/person"
+import { Pager, usePaged } from "@/components/ui/pager"
+import { Tabs } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { useAdminEvent } from "@/components/AdminEvent"
 import { byNewest, fetchAll } from "@/lib/fetch-all"
@@ -49,8 +51,8 @@ export default function AdminApplicationsPage() {
     load()
   }, [load])
 
-  const filteredApps = applications.filter((app) => {
-    if (statusFilter !== "ALL" && app.status !== statusFilter) return false
+  // Everything but the status, so each status tab can show its count.
+  const matching = applications.filter((app) => {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase()
       const orgName = (app.vendor_profiles?.org_name || "").toLowerCase()
@@ -67,6 +69,15 @@ export default function AdminApplicationsPage() {
     }
     return true
   })
+  const filteredApps = statusFilter === "ALL" ? matching : matching.filter((a) => a.status === statusFilter)
+  const { shown, pager } = usePaged(filteredApps, [statusFilter, searchQuery, dateFrom, dateTo, eventId].join("|"))
+  const statusTabs = [
+    { value: "ALL", label: "All" },
+    { value: "SUBMITTED", label: "Submitted" },
+    { value: "UNDER_REVIEW", label: "Under review" },
+    { value: "APPROVED", label: "Approved" },
+    { value: "REJECTED", label: "Rejected" },
+  ].map((t) => ({ ...t, count: t.value === "ALL" ? matching.length : matching.filter((a) => a.status === t.value).length }))
 
   const toggleSelect = (id: string) => {
     setSelected((prev) => {
@@ -174,8 +185,10 @@ export default function AdminApplicationsPage() {
         }
       />
 
+      <Tabs label="Status" value={statusFilter} onChange={setStatusFilter} options={statusTabs} />
+
       <Card className="overflow-hidden">
-        <div className="p-4 border-b border-neutral-200 grid grid-cols-2 lg:grid-cols-[minmax(0,1fr)_180px_160px_160px] gap-3 items-end">
+        <div className="p-4 sm:px-5 sm:pt-5 sm:pb-1 max-sm:border-b border-neutral-200 grid grid-cols-2 lg:grid-cols-[minmax(0,1fr)_170px_170px] gap-3 items-end">
           <div className="col-span-2 lg:col-span-1">
             <Input
               label="Search"
@@ -185,29 +198,15 @@ export default function AdminApplicationsPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <div className="col-span-2 lg:col-span-1">
-            <Select
-              label="Status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: "ALL", label: "All statuses" },
-                { value: "SUBMITTED", label: "Submitted" },
-                { value: "UNDER_REVIEW", label: "Under review" },
-                { value: "APPROVED", label: "Approved" },
-                { value: "REJECTED", label: "Rejected" },
-              ]}
-            />
-          </div>
           <Input label="From" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
           <Input label="To" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
         </div>
 
         <div className="overflow-x-auto">
           <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
-            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
+            <thead className="text-neutral-600">
               <tr>
-                <th className="px-4 py-4 font-medium w-10">
+                <th className="px-3 xl:px-4 py-4 font-medium w-10">
                   <input
                     type="checkbox"
                     aria-label="Select all applications awaiting a decision"
@@ -217,20 +216,20 @@ export default function AdminApplicationsPage() {
                     disabled={pendingSelectableCount === 0}
                   />
                 </th>
-                <th className="px-4 lg:px-6 py-3.5 font-medium">Applicant</th>
-                <th className="px-4 lg:px-6 py-3.5 font-medium">Organisation</th>
-                <th className="px-4 lg:px-6 py-3.5 font-medium">Zones</th>
-                <th className="px-4 lg:px-6 py-3.5 font-medium">Date</th>
-                <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
-                <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Action</th>
+                <th className="px-2.5 xl:px-6 py-3.5 font-medium">Applicant</th>
+                <th className="px-2.5 xl:px-6 py-3.5 font-medium">Organisation</th>
+                <th className="px-2.5 xl:px-6 py-3.5 font-medium">Zones</th>
+                <th className="px-2.5 xl:px-6 py-3.5 font-medium">Date</th>
+                <th className="px-2.5 xl:px-6 py-3.5 font-medium">Status</th>
+                <th className="px-2.5 xl:px-6 py-3.5 font-medium text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
-              {filteredApps.map((app) => {
+            <tbody className="max-sm:divide-y max-sm:divide-neutral-200">
+              {shown.map((app) => {
                 const isSelectable = ["SUBMITTED", "UNDER_REVIEW"].includes(app.status)
                 return (
                   <tr key={app.id} className="hover:bg-neutral-50">
-                    <td data-select className="px-4 py-4">
+                    <td data-select className="px-3 xl:px-4 py-4">
                       <input
                         type="checkbox"
                         aria-label={`Select ${app.first_name} ${app.last_name}`}
@@ -240,22 +239,22 @@ export default function AdminApplicationsPage() {
                         disabled={!isSelectable}
                       />
                     </td>
-                    <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">
-                      {app.first_name} {app.last_name}
+                    <td data-primary className="px-2.5 xl:px-6 py-3.5 font-medium text-neutral-900">
+                      <Person name={`${app.first_name} ${app.last_name}`} />
                     </td>
-                    <td data-label="Organisation" className="px-4 lg:px-6 py-3.5 text-neutral-600">
+                    <td data-label="Organisation" className="px-2.5 xl:px-6 py-3.5 text-neutral-600">
                       {app.vendor_profiles?.org_name}
                     </td>
-                    <td data-label="Zones" className="px-4 lg:px-6 py-3.5 text-neutral-600 lg:whitespace-normal lg:max-w-[220px]">
+                    <td data-label="Zones" className="px-2.5 xl:px-6 py-3.5 text-neutral-600 lg:whitespace-normal lg:max-w-[220px]">
                       {app.application_zones.map((z: any) => z.zones?.name).filter(Boolean).sort().join(", ") || "None"}
                     </td>
-                    <td data-label="Date" className="px-4 lg:px-6 py-3.5 text-neutral-600">
+                    <td data-label="Date" className="px-2.5 xl:px-6 py-3.5 text-neutral-600">
                       {formatDate(app.updated_at)}
                     </td>
-                    <td data-label="Status" className="px-4 lg:px-6 py-3.5">
+                    <td data-label="Status" className="px-2.5 xl:px-6 py-3.5">
                       <Badge status={app.status as any} />
                     </td>
-                    <td className="px-4 lg:px-6 py-3.5 text-right">
+                    <td className="px-2.5 xl:px-6 py-3.5 text-right">
                       <Link
                         href={`/admin/applications/${app.id}`}
                         className="text-brand hover:text-brand-dark font-medium"
@@ -290,6 +289,7 @@ export default function AdminApplicationsPage() {
             </tbody>
           </table>
         </div>
+        <Pager {...pager} noun="applications" />
       </Card>
     </div>
   )

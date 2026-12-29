@@ -227,7 +227,7 @@ export default function GuardScanPage() {
   }
 
   if (!activeZone) {
-    return <div className="p-6 text-white/70">Opening your checkpoint...</div>
+    return <div className="p-6 text-neutral-600">Opening your checkpoint...</div>
   }
 
   const flash =
@@ -241,19 +241,19 @@ export default function GuardScanPage() {
 
   return (
     <div className="flex-1 flex flex-col w-full max-w-xl mx-auto">
-      <div className="px-5 pt-5 pb-3 flex items-center justify-between">
+      <div className="px-5 pt-5 pb-4 flex items-center justify-between gap-4">
         <div>
-          <p className="text-[13px] text-white/70">Checkpoint</p>
-          <p className="text-xl font-bold">{activeZone.name}</p>
+          <p className="text-[13px] text-neutral-600">Checkpoint</p>
+          <h1 className="text-[24px] font-semibold tracking-[-0.03em] leading-tight">{activeZone.name}</h1>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`text-[13px] font-medium px-2.5 py-1 rounded-full ${online ? "bg-green-900 text-green-100" : "bg-amber-300 text-amber-950"}`}>
+          <span className={`text-[13px] font-medium px-2.5 py-1 rounded-full ${online ? "bg-green-100 text-green-800" : "bg-amber-300 text-amber-950"}`}>
             {online ? "Online" : "Offline"}
           </span>
           <button
             onClick={handleResync}
             type="button"
-            className="w-11 h-11 flex items-center justify-center rounded-xl border border-white/20 hover:bg-white/10"
+            className="w-12 h-12 flex items-center justify-center rounded-full bg-white shadow-[0_4px_14px_-6px_rgba(40,32,110,0.4)] hover:bg-neutral-100"
             aria-label="Sync credentials"
             disabled={busy}
           >
@@ -262,12 +262,13 @@ export default function GuardScanPage() {
         </div>
       </div>
 
-      <div className="px-5 pb-5">
-        <QrScanner active={!result} onDecode={handleScan} />
-      </div>
-
-      <div className="px-5 pb-3 text-center text-[13px] text-white/70">
-        Hold the QR steady inside the frame. Results play a sound; check the screen if sound is off.
+      <div className="flex-1 flex px-4 pb-2">
+        <QrScanner
+          active={!result}
+          onDecode={handleScan}
+          hint="Hold the QR steady inside the frame. Results play a sound; check the screen if sound is off."
+          className="aspect-auto min-h-[380px] rounded-[32px] ring-4 ring-white"
+        />
       </div>
 
       {result && (
@@ -289,7 +290,7 @@ export default function GuardScanPage() {
                 <XCircle className="w-20 h-20" aria-hidden />
               )}
             </div>
-            <p className="text-4xl font-bold tracking-tight mb-2">
+            <p className="text-4xl font-semibold tracking-[-0.03em] mb-2">
               {result.outcome === "ALLOW"
                 ? "Access granted"
                 : result.outcome === "ALREADY_SCANNED"

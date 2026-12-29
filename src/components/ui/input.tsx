@@ -13,7 +13,7 @@ export interface InputProps
 
 /** Shared by Input, Select and Textarea so every field looks the same. */
 export const fieldClass =
-  "w-full rounded-xl border border-neutral-300 bg-white px-4 text-[15px] text-neutral-900 placeholder:text-neutral-500 transition-colors hover:border-neutral-400 focus-visible:outline-none focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/20 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-700 disabled:border-neutral-200"
+  "w-full rounded-2xl border border-neutral-300 bg-white px-4 text-[15px] text-neutral-900 placeholder:text-neutral-500 transition-colors hover:border-neutral-400 focus-visible:outline-none focus-visible:border-brand focus-visible:ring-[3px] focus-visible:ring-brand/20 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-700 disabled:border-neutral-200"
 
 export const fieldErrorClass =
   "border-danger hover:border-danger focus-visible:border-danger focus-visible:ring-danger/20"

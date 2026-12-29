@@ -6,8 +6,8 @@ const link = "inline-block py-1.5 hover:text-white underline-offset-4 hover:unde
 
 export function Footer() {
   return (
-    <footer className="bg-ink text-white/85 py-14">
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10">
+    <footer className="bg-ink bg-[radial-gradient(60%_70%_at_50%_120%,#5B3FD6_0%,transparent_100%)] text-white/85 pt-20 pb-24">
+      <div className="max-w-[1240px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10">
         <div className="col-span-1 md:col-span-2">
           <div className="mb-5">
             <Logo size={28} textClassName="text-white" />

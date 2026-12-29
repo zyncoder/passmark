@@ -20,7 +20,7 @@ export function Logo({ size = 32, className, showText = true, textClassName }: L
         priority
       />
       {showText && (
-        <span className={cn("font-bold text-xl tracking-tight", textClassName)}>
+        <span className={cn("font-semibold text-xl tracking-[-0.03em]", textClassName)}>
           Zonepass
         </span>
       )}

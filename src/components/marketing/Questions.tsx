@@ -14,17 +14,17 @@ const questions: [string, React.ReactNode][] = [
 
 export function Questions() {
   return (
-    <section id="questions" className="border-t border-neutral-300 py-20 md:py-28">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-8 lg:gap-16">
-        <h2 className="display text-[42px] md:text-[64px]">Questions organizers ask</h2>
-        <div className="border-t-2 border-ink">
+    <section id="questions" className="pb-24 md:pb-32">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-8 lg:gap-16">
+        <h2 className="display text-[40px] md:text-[56px]">Questions organizers ask</h2>
+        <div className="space-y-3">
           {questions.map(([q, a]) => (
-            <details key={q} className="group border-b border-neutral-300">
+            <details key={q} className="group rounded-3xl bg-neutral-50 px-5 sm:px-7">
               <summary className="flex items-center justify-between gap-6 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                <h3 className="text-[19px] font-bold leading-snug">{q}</h3>
+                <h3 className="text-[19px] font-medium leading-snug">{q}</h3>
                 <Plus className="w-6 h-6 shrink-0 transition-transform group-open:rotate-45" aria-hidden />
               </summary>
-              <p className="pb-6 max-w-[66ch] text-[17px] leading-relaxed text-neutral-700 [&_a]:font-semibold [&_a]:text-brand-dark [&_a]:underline [&_a]:underline-offset-4">{a}</p>
+              <p className="pb-6 max-w-[66ch] text-[17px] leading-relaxed text-neutral-700 [&_a]:font-semibold [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4">{a}</p>
             </details>
           ))}
         </div>

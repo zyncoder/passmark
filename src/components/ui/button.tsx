@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 type Variant = "default" | "secondary" | "danger" | "ghost"
 
 const variants: Record<Variant, string> = {
-  default: "bg-brand text-white hover:bg-brand-dark",
+  default: "bg-ink text-white hover:bg-neutral-700",
   secondary: "border border-neutral-300 text-neutral-800 bg-white hover:bg-neutral-50 hover:border-neutral-400",
   danger: "bg-danger text-white hover:bg-red-700",
   ghost: "bg-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
@@ -13,7 +13,7 @@ const variants: Record<Variant, string> = {
 /** Button styling for elements that aren't buttons, such as a navigating Link. */
 export function buttonClass(variant: Variant = "default", className?: string) {
   return cn(
-    "inline-flex items-center justify-center rounded-xl px-5 h-11 text-[14px] font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+    "inline-flex items-center justify-center rounded-full px-5 h-11 text-[14px] font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
     variants[variant],
     className
   )

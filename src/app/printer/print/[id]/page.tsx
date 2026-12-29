@@ -115,7 +115,7 @@ export default function PrintCardPage({
           border-radius: 3mm;
           padding: 3mm;
           color: #1a1a18;
-          font-family: var(--font-jakarta), system-ui, sans-serif;
+          font-family: var(--font-onest), system-ui, sans-serif;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
@@ -129,11 +129,12 @@ export default function PrintCardPage({
           font-weight: 700;
           letter-spacing: 0.5px;
           text-transform: uppercase;
-          color: #2d6a2e;
+          color: #111116;
         }
         .card-tag {
-          background: #2d6a2e;
-          color: white;
+          background: #4aeb8a;
+          color: #111116;
+          print-color-adjust: exact;
           padding: 0.4mm 1.2mm;
           border-radius: 1mm;
           font-size: 1.8mm;

@@ -66,7 +66,7 @@ export default function ResetPasswordPage() {
         <Logo size={30} className="mb-10" />
         {linkInvalid ? (
           <div role="alert">
-            <h1 className="text-3xl font-bold tracking-tight">This link no longer works</h1>
+            <h1 className="text-3xl font-semibold tracking-[-0.03em]">This link no longer works</h1>
             <p className="mt-2 mb-8 text-[15px] text-neutral-600">
               Reset links work once and expire. Request a new one from the login page.
             </p>
@@ -74,7 +74,7 @@ export default function ResetPasswordPage() {
           </div>
         ) : (
           <>
-            <h1 className="text-3xl font-bold tracking-tight">Choose a new password</h1>
+            <h1 className="text-3xl font-semibold tracking-[-0.03em]">Choose a new password</h1>
             <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-6">
               <PasswordInput
                 label="New password"

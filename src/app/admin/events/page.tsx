@@ -133,11 +133,11 @@ export default function AdminEventsPage() {
           No events yet. Create one, add its zones, then invite your vendors.
         </Card>
       ) : (
-        <Card className="divide-y divide-neutral-200">
+        <div className="space-y-4">
           {events.map((event) => {
             const own = zones.filter((z) => z.event_id === event.id)
             return (
-              <section key={event.id} aria-label={event.name} className="p-4 sm:p-6 space-y-4">
+              <Card key={event.id}><section aria-label={event.name} className="p-5 sm:p-6 space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -182,7 +182,7 @@ export default function AdminEventsPage() {
                         type="button"
                         aria-label={`Edit zone ${z.name}`}
                         onClick={() => openZoneForm({ id: z.id, eventId: event.id, name: z.name })}
-                        className="min-h-9 px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-[14px] font-medium text-left [overflow-wrap:anywhere] transition-colors"
+                        className="min-h-10 px-4 py-1.5 rounded-full bg-brand-light text-brand-dark hover:bg-[#DEDCF8] text-[14px] font-medium text-left [overflow-wrap:anywhere] transition-colors"
                       >
                         {z.name}
                       </button>
@@ -190,17 +190,17 @@ export default function AdminEventsPage() {
                     <button
                       type="button"
                       onClick={() => openZoneForm({ eventId: event.id, name: "" })}
-                      className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-neutral-300 hover:border-neutral-400 text-[14px] font-medium text-neutral-800 transition-colors"
+                      className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-neutral-300 hover:border-neutral-400 text-[14px] font-medium text-neutral-800 transition-colors"
                     >
                       <Plus className="w-4 h-4" aria-hidden />
                       Add zone
                     </button>
                   </div>
                 </div>
-              </section>
+              </section></Card>
             )
           })}
-        </Card>
+        </div>
       )}
 
       <Dialog

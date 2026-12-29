@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonClass } from "@/components/ui/button"
 import { PageHeader, PageSkeleton, StatStrip } from "@/components/ui/page"
+import { Person } from "@/components/ui/person"
 import { formatDate } from "@/lib/utils"
 
 export default function DashboardPage() {
@@ -88,7 +89,7 @@ export default function DashboardPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="stack-table w-full text-left text-[14px] whitespace-nowrap">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
+            <thead className="text-neutral-600">
               <tr>
                 <th className="px-4 lg:px-6 py-3.5 font-medium">Applicant Name</th>
                 <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
@@ -96,7 +97,7 @@ export default function DashboardPage() {
                 <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="max-sm:divide-y max-sm:divide-neutral-200">
               {applications.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-8 text-center text-neutral-600">
@@ -110,7 +111,7 @@ export default function DashboardPage() {
                 applications.map((app) => (
                   <tr key={app.id} className="hover:bg-neutral-50 transition-colors">
                     <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">
-                      {app.first_name ? `${app.first_name} ${app.last_name}` : <span className="text-neutral-500">Name not added yet</span>}
+                      {app.first_name ? <Person name={`${app.first_name} ${app.last_name}`} /> : <span className="text-neutral-500">Name not added yet</span>}
                     </td>
                     <td data-label="Status" className="px-4 lg:px-6 py-3.5">
                       <Badge status={app.status as any} />

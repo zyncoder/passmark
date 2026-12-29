@@ -2,14 +2,14 @@
 
 import * as React from "react"
 import { animate, domAnimation, LazyMotion, m, useMotionValue, useReducedMotion, useTransform } from "framer-motion"
-import { PassCard } from "@/components/PassCard"
+import { Lanyard, PassCard } from "@/components/PassCard"
 import { cn } from "@/lib/utils"
 
 const SETTLE = { type: "spring", stiffness: 60, damping: 5, mass: 1.1 } as const
 
 /**
  * The pass on its lanyard. It swings in once, tips towards the phone on each
- * scan, and can be pulled aside and let go. On wide screens the lanyard runs up behind the header.
+ * scan, and can be pulled aside and let go.
  */
 export function SwingingPass({ scan, className }: { scan: string; className?: string }) {
   const swing = useMotionValue(0)
@@ -34,9 +34,9 @@ export function SwingingPass({ scan, className }: { scan: string; className?: st
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <div className={cn("origin-bottom-left max-sm:scale-[0.84] lg:max-xl:scale-[0.88]", className)}>
+      <div className={cn("origin-top-left max-sm:scale-[0.72] lg:max-xl:scale-[0.88]", className)}>
         <m.div
-          style={{ rotate: swing, rotateY: twist, transformPerspective: 900, transformOrigin: "50% -420px" }}
+          style={{ rotate: swing, rotateY: twist, transformPerspective: 900, transformOrigin: "50% -260px" }}
           className="touch-pan-y select-none cursor-grab active:cursor-grabbing"
           onPointerDown={(e) => {
             if (reduced) return
@@ -51,7 +51,7 @@ export function SwingingPass({ scan, className }: { scan: string; className?: st
           onPointerUp={release}
           onPointerCancel={release}
         >
-          <div aria-hidden className="absolute left-1/2 -translate-x-1/2 bottom-[calc(100%-18px)] h-[270px] lg:h-[900px] w-7 max-lg:rounded-t-full bg-brand-dark" />
+          <Lanyard className="h-[420px]" />
           <PassCard className="relative" />
         </m.div>
       </div>

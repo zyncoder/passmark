@@ -123,7 +123,7 @@ export default function RegisterPage() {
       <div className="max-w-2xl mx-auto space-y-8">
         <Logo size={30} />
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Complete your profile</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.03em] text-neutral-900">Complete your profile</h1>
           <p className="text-[14px] text-neutral-600 mt-1">We need these details once, before you can start applying.</p>
         </div>
 

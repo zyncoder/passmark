@@ -143,7 +143,7 @@ export default function AdminApplicationReviewPage({
           <Card>
             <CardContent className="p-6 space-y-6">
               <div className="flex flex-col sm:flex-row gap-6">
-                <div className="w-36 aspect-[4/5] shrink-0 bg-neutral-100 rounded-xl overflow-hidden">
+                <div className="w-36 aspect-[4/5] shrink-0 bg-neutral-100 rounded-2xl overflow-hidden">
                   <ApplicantPhoto
                     path={app.photo_path}
                     alt="Applicant"
@@ -176,7 +176,7 @@ export default function AdminApplicationReviewPage({
                 {zones.map((z, i) => (
                   <span
                     key={i}
-                    className="px-3 py-1 bg-neutral-100 rounded-md text-[13px] font-medium"
+                    className="px-3.5 py-1.5 bg-brand-light text-brand-dark rounded-full text-[13px] font-medium"
                   >
                     {z}
                   </span>

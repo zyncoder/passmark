@@ -46,21 +46,21 @@ export function ContentPage({ path, title, description, intro, related, article,
           ],
         }}
       />
-        <div className="bg-marigold">
-          <div className="max-w-3xl mx-auto px-6 pt-28 pb-12 md:pt-36 md:pb-16">
+        <div className="mesh-soft">
+          <div className="max-w-3xl mx-auto px-6 pt-36 pb-6 md:pt-48 md:pb-10 text-center">
             <h1 className="display text-[44px] sm:text-[64px]">{title}</h1>
-            <p className="mt-5 text-[19px] leading-relaxed">{intro}</p>
+            <p className="mt-5 text-[19px] leading-relaxed text-neutral-800">{intro}</p>
           </div>
         </div>
         <article className="max-w-3xl mx-auto px-6 pb-16 md:pb-20">
           <div className={prose}>{children}</div>
 
-          <div className="mt-16 rounded-2xl bg-ink text-white p-7 md:p-9">
+          <div className="mt-16 rounded-[32px] bg-ink bg-[radial-gradient(80%_80%_at_50%_120%,#5B3FD6_0%,transparent_100%)] text-white p-7 md:p-10">
             <h2 className="display text-[36px]">Run accreditation in one place</h2>
             <p className="mt-2 text-[16px] text-white/85 leading-relaxed">
               Zonepass takes vendor applications, approvals, badge printing and gate checks off spreadsheets. From ₹14,999 per event.
             </p>
-            <Link href="/#pricing" className="mt-6 inline-flex items-center h-12 px-6 rounded-lg bg-marigold text-ink text-[16px] font-semibold hover:bg-white transition-colors focus-visible:outline-white">
+            <Link href="/#pricing" className="mt-6 inline-flex items-center h-12 px-6 rounded-full bg-white text-ink text-[16px] font-medium hover:bg-mint transition-colors focus-visible:outline-white">
               See pricing
             </Link>
           </div>
@@ -85,7 +85,7 @@ export function ContentPage({ path, title, description, intro, related, article,
 /** A table that scrolls inside its own box on narrow screens. */
 export function DataTable({ caption, head, rows }: { caption: string; head: string[]; rows: string[][] }) {
   return (
-    <div className="mt-6 overflow-x-auto rounded-xl border border-neutral-200" tabIndex={0} role="region" aria-label={caption}>
+    <div className="mt-6 overflow-x-auto rounded-2xl border border-neutral-200" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full min-w-[560px] text-left text-[15px] leading-snug">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-neutral-50 text-neutral-900">

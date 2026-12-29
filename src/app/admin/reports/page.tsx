@@ -20,6 +20,15 @@ function download(filename: string, csv: string) {
   document.body.removeChild(link)
 }
 
+interface Gate { name: string; allowed: number; repeat: number; refused: number }
+const gateTotal = (g: Gate) => g.allowed + g.repeat + g.refused
+
+const OUTCOMES = [
+  { key: "allowed", label: "Allowed", color: "#16A34A" },
+  { key: "repeat", label: "Repeat", color: "#E8920C" },
+  { key: "refused", label: "Refused", color: "#D42B2B" },
+] as const
+
 export default function AdminReportsPage() {
   const supabase = createClient()
   const { addToast } = useToast()
@@ -29,6 +38,7 @@ export default function AdminReportsPage() {
     submissionByVendor: [] as { org: string; submitted: number; approved: number }[],
     approvalRate: 0,
     printingBacklog: 0,
+    gates: [] as Gate[],
   })
 
   React.useEffect(() => {
@@ -56,6 +66,19 @@ export default function AdminReportsPage() {
       const total = apps.length || 1
       const approvalRate = Math.round((approved / total) * 1000) / 10
 
+      const scans = await fetchAll<{ id: string; zone_label: string | null; outcome: string }>(() =>
+        supabase.from("passmark_scan_logs").select("id, zone_label, outcome").eq("event_id", eventId)
+      )
+      const gates = new Map<string, Gate>()
+      for (const scan of scans) {
+        const name = scan.zone_label || "Unknown gate"
+        const gate = gates.get(name) ?? { name, allowed: 0, repeat: 0, refused: 0 }
+        if (scan.outcome === "ALLOW") gate.allowed++
+        else if (scan.outcome === "ALREADY_SCANNED") gate.repeat++
+        else gate.refused++
+        gates.set(name, gate)
+      }
+
       const { count: backlog } = await supabase
         .from("passmark_credentials")
         .select("*", { count: "exact", head: true })
@@ -67,6 +90,7 @@ export default function AdminReportsPage() {
         submissionByVendor,
         approvalRate,
         printingBacklog: backlog || 0,
+        gates: [...gates.values()].sort((a, b) => gateTotal(b) - gateTotal(a)),
       })
     }
     loadSummary().catch(() => addToast("The summary couldn't be loaded. Refresh the page.", "error"))
@@ -162,8 +186,11 @@ export default function AdminReportsPage() {
         stats={[
           { label: "Approval rate", value: `${summary.approvalRate}%` },
           { label: "Cards waiting to print", value: summary.printingBacklog },
+          { label: "Scans at the gates", value: summary.gates.reduce((n, g) => n + gateTotal(g), 0).toLocaleString("en-IN") },
         ]}
       />
+
+      <GateScans gates={summary.gates} />
 
       <section>
         <h2 className="text-lg font-semibold">Exports</h2>
@@ -182,12 +209,12 @@ export default function AdminReportsPage() {
       </section>
 
       <Card className="overflow-hidden">
-        <div className="p-6 border-b border-neutral-200">
+        <div className="px-5 sm:px-6 pt-5 pb-2">
           <h2 className="text-lg font-semibold">Top 10 vendors by submissions</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="stack-table w-full text-left text-[14px]">
-            <thead className="bg-neutral-50 text-neutral-600 border-b border-neutral-200">
+            <thead className="text-neutral-600">
               <tr>
                 <th className="px-6 py-3 font-medium">Organisation</th>
                 <th className="px-6 py-3 font-medium">Submitted</th>
@@ -195,7 +222,7 @@ export default function AdminReportsPage() {
                 <th className="px-6 py-3 font-medium">Rate</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="max-sm:divide-y max-sm:divide-neutral-200">
               {summary.submissionByVendor.map((r) => (
                 <tr key={r.org}>
                   <td data-primary className="px-6 py-3 text-neutral-900">{r.org}</td>
@@ -218,5 +245,43 @@ export default function AdminReportsPage() {
         </div>
       </Card>
     </div>
+  )
+}
+
+/** Scans per gate. Bar lengths share one scale, and every count is written out. */
+function GateScans({ gates }: { gates: Gate[] }) {
+  const max = Math.max(1, ...gates.map(gateTotal))
+  return (
+    <Card className="px-5 sm:px-6 py-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 className="text-lg font-semibold">Scans by gate</h2>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-neutral-600">
+          {OUTCOMES.map((o) => (
+            <li key={o.key} className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full" style={{ background: o.color }} aria-hidden />
+              {o.label}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {gates.length === 0 && <p className="py-6 text-[14px] text-neutral-600">No scans yet. They appear here once guards start scanning.</p>}
+      <ul className="mt-5 space-y-5">
+        {gates.map((g) => (
+          <li key={g.name}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-[14px]">
+              <span className="font-medium">{g.name}</span>
+              <span className="text-neutral-600 tabular-nums">
+                {OUTCOMES.map((o) => `${g[o.key].toLocaleString("en-IN")} ${o.label.toLowerCase()}`).join(" · ")}
+              </span>
+            </div>
+            <div className="mt-2 flex gap-0.5 h-3" style={{ width: `${(gateTotal(g) / max) * 100}%` }} aria-hidden>
+              {OUTCOMES.filter((o) => g[o.key] > 0).map((o) => (
+                <span key={o.key} title={`${o.label}: ${g[o.key]}`} className="min-w-1 first:rounded-l-full last:rounded-r-full" style={{ flexGrow: g[o.key], background: o.color }} />
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }

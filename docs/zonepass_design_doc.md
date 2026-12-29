@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Status:** Draft  
 **Author:** Design / Frontend  
-**Last Updated:** May 2026
+**Last Updated:** December 2026
 
 ---
 
@@ -23,144 +23,41 @@ Zonepass is a utility-first product. It exists to help people get work done quic
 ### 2.1 Name and Tagline
 **Zonepass** — *Credentials, without the complexity.*
 
-### 2.2 Logo Concept
-A bold sans-serif wordmark with a checkmark integrated into the "k" ascender. The checkmark doubles as the visual metaphor for approval/pass. No illustrative logo — wordmark only in V1.
+### 2.2 Logo
+A Z whose diagonal is a tick, with the wordmark in Onest.
 
-### 2.3 Color Palette
+### 2.3 Colour
+Tokens live in `src/app/globals.css`; that file is the source of truth.
 
 | Token | Value | Usage |
 |---|---|---|
-| `--color-brand` | `#1B4FD8` | Primary actions, active nav, links |
-| `--color-brand-dark` | `#1340B0` | Hover state on brand |
-| `--color-brand-light` | `#EEF2FF` | Chip backgrounds, subtle highlights |
-| `--color-success` | `#16A34A` | Approved status, success toasts |
-| `--color-danger` | `#DC2626` | Rejected status, error states |
-| `--color-warning` | `#D97706` | Under review status, caution |
-| `--color-neutral-50` | `#F9FAFB` | Page background |
-| `--color-neutral-100` | `#F3F4F6` | Card backgrounds, table rows (alt) |
-| `--color-neutral-300` | `#D1D5DB` | Borders, dividers |
-| `--color-neutral-600` | `#4B5563` | Secondary text |
-| `--color-neutral-900` | `#111827` | Primary text |
-| `--color-white` | `#FFFFFF` | Card surfaces, form backgrounds |
+| `ink` | `#111116` | Primary buttons, selected tabs, text |
+| `brand` | `#4F48BE` | Links and the active page |
+| `mint` | `#4AEB8A` | The pass, and "current" markers |
+| `lilac`, `sky`, `peach`, `aqua` | pastels | Tinted cards and initials. Each has a `-strong` partner for icons and bars |
+| `success`, `warning`, `danger` | green, orange, red | Status only, always with a written label |
+| `neutral-*` | lavender-tinted greys | Backgrounds, borders, secondary text |
 
-### 2.4 Typography
+`mesh-vivid` frames the app window and the pass, `mesh-soft` sits behind public pages, `mesh-guard` behind the guard app.
 
-| Element | Font | Weight | Size |
-|---|---|---|---|
-| Heading 1 | Inter | 700 | 28px |
-| Heading 2 | Inter | 600 | 22px |
-| Heading 3 | Inter | 600 | 18px |
-| Body | Inter | 400 | 15px |
-| Label | Inter | 500 | 13px |
-| Caption | Inter | 400 | 12px |
-| Button | Inter | 600 | 14px |
+### 2.4 Type
+Onest everywhere. Headlines use the `.display` class (600 weight, tight tracking). Body 14 to 16px, nothing below 12px.
 
-Font loaded from Google Fonts. Fallback: system-ui, sans-serif.
-
-### 2.5 Spacing
-8px base unit. All spacing in multiples: 4, 8, 12, 16, 24, 32, 48, 64.
-
-### 2.6 Border Radius
-- Cards: `12px`
-- Buttons: `8px`
-- Inputs: `8px`
-- Chips/badges: `20px`
+### 2.5 Shape
+Cards have a 24px radius and a soft violet shadow, no border. Buttons and tabs are pills. Inputs have a 16px radius.
 
 ---
 
 ## 3. Component Library
 
-### 3.1 Buttons
-
-**Primary**
-```
-Background: --color-brand
-Text: white
-Hover: --color-brand-dark
-Disabled: opacity 40%, cursor not-allowed
-Height: 40px
-Padding: 0 20px
-```
-
-**Secondary (Outlined)**
-```
-Border: 1.5px solid --color-brand
-Text: --color-brand
-Hover: --color-brand-light background
-Height: 40px
-```
-
-**Danger**
-```
-Background: --color-danger
-Text: white
-Hover: #B91C1C
-```
-
-**Ghost**
-```
-No border, no background
-Text: --color-neutral-600
-Hover: --color-neutral-100 background
-Used for: Cancel, back actions
-```
-
----
-
-### 3.2 Form Inputs
-
-**Text Input**
-```
-Border: 1.5px solid --color-neutral-300
-Focus: 1.5px solid --color-brand, box-shadow: 0 0 0 3px rgba(27,79,216,0.15)
-Error: 1.5px solid --color-danger
-Height: 40px
-Padding: 0 12px
-Label: above the input, 13px, 500 weight, --color-neutral-900
-Helper text: below input, 12px, --color-neutral-600
-Error text: below input, 12px, --color-danger
-```
-
-**Dropdown / Select**
-- Custom-styled using Tailwind; native `<select>` on mobile
-- Arrow icon: Lucide `ChevronDown`
-
-**File Upload**
-- Drag-and-drop zone with dashed border (--color-neutral-300)
-- On hover: --color-brand-light background
-- After upload: thumbnail preview (photo) with remove button
-- Size indicator shown below thumbnail
-- Error state: red border + error message
-
-**Checkbox**
-- Custom styled: 18px square, brand color fill when checked
-- Lucide `Check` icon inside when checked
-- Used for: T&C, zone access selection
-
----
-
-### 3.3 Status Badges
-
-| Status | Background | Text | Border |
-|---|---|---|---|
-| Draft | `#F3F4F6` | `#6B7280` | none |
-| Submitted | `#EEF2FF` | `#1B4FD8` | none |
-| Under Review | `#FEF3C7` | `#92400E` | none |
-| Approved | `#DCFCE7` | `#166534` | none |
-| Rejected | `#FEE2E2` | `#991B1B` | none |
-
-All badges: 6px 12px padding, 20px border-radius, 12px font, 600 weight.
-
----
-
-### 3.4 Cards
-```
-Background: white
-Border: 1px solid --color-neutral-100
-Border-radius: 12px
-Box-shadow: 0 1px 3px rgba(0,0,0,0.08)
-Padding: 24px
-```
+- **Buttons** (`ui/button`): black primary, white secondary, red danger, text-only ghost.
+- **Tabs** (`ui/tabs`): white pill with the selected option in black. Shows counts above tables.
+- **Tables** (`.stack-table`): header row is a rounded band. Rows become labelled records on phones. Long lists use `ui/pager`, 25 rows a page.
+- **People** (`ui/person`): initials in a tint that stays the same for each name.
+- **Badges** (`ui/badge`): every status and its label is defined there.
+- **App frame** (`AppShell`): sidebar and account bar from 768px, tab bar below.
+- **Print queue**: three columns, To print, Printing and Printed. One column at a time below 1024px. Passes waiting over a day are marked in orange.
+- **Scanner** (`QrScanner`): camera view with a framed target. A light button appears on phones that support it.
 
 ---
 
@@ -489,11 +386,10 @@ Zonepass Design
 
 ## Public pages
 
-The landing page, product pages and guides share one look, separate from the app behind the login. The app keeps the green and neutral palette above.
+The landing page, product pages and guides use the same colours, type and shapes as the app.
 
-- **Colour:** marigold (`marigold`) is the ground for the header, hero, price calculator and quote form. `ink`, a near-black green, is for text, buttons and the offline section. Brand green marks the pass and allowed zones. Red appears only for a refused scan.
-- **Type:** headlines use Anek Latin, condensed and bold, through the `.display` class. Everything else is Plus Jakarta Sans.
 - **Signature:** the pass on its lanyard next to the guard's phone. The phone uses the app's own words, so change both together.
-- **Motion:** Framer Motion for the swinging pass and the price. CSS scroll animation for lines and zone cells. All of it stops when the visitor prefers reduced motion.
+- **Motion:** Framer Motion for the swinging pass and the price, CSS for lines and the scan answer. All of it stops when the visitor prefers reduced motion.
 - **Main action:** every "Get a quote" button leads to the form at the end of the landing page. Requests are saved in `passmark_enquiries` and read at `/admin/enquiries`.
 - **Claims:** describe only what the app does today. No invented customers, reviews or numbers. Prices live in `src/lib/pricing.ts`.
+- **Share image:** `public/og.png` shows the pass, so remake it if the pass changes.
