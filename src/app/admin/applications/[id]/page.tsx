@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Field, fieldClass, fieldErrorClass } from "@/components/ui/input"
 import { cn, idTypeLabel } from "@/lib/utils"
+import { ApplicantPhoto } from "@/components/ApplicantPhoto"
 import { useToast } from "@/hooks/use-toast"
 
 type Decision = "approve" | "reject" | "request-info"
@@ -142,12 +143,14 @@ export default function AdminApplicationReviewPage({
             <CardContent className="p-6 space-y-6">
               <div className="flex flex-col sm:flex-row gap-6">
                 <div className="w-36 aspect-[4/5] shrink-0 bg-neutral-100 rounded-xl overflow-hidden">
-                  {app.photo_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={app.photo_url} alt="Applicant" className="w-full h-full object-cover" />
-                  ) : (
-                    <p className="flex items-center justify-center w-full h-full text-neutral-600 text-[13px]">No photo</p>
-                  )}
+                  <ApplicantPhoto
+                    path={app.photo_path}
+                    alt="Applicant"
+                    className="w-full h-full object-cover"
+                    fallback={(message) => (
+                      <p className="flex items-center justify-center text-center p-2 w-full h-full text-neutral-600 text-[13px]">{message}</p>
+                    )}
+                  />
                 </div>
                 <dl className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 text-[14px] content-start">
                   {[

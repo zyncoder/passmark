@@ -12,10 +12,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
+import { useAdminEvent } from "@/components/AdminEvent"
+import { byNewest, fetchAll } from "@/lib/fetch-all"
 
 export default function AdminApplicationsPage() {
   const supabase = createClient()
   const { addToast } = useToast()
+  const { id: eventId } = useAdminEvent()
   const [applications, setApplications] = React.useState<any[]>([])
   const [loading, setLoading] = React.useState(true)
   const [selected, setSelected] = React.useState<Set<string>>(new Set())
@@ -27,14 +30,20 @@ export default function AdminApplicationsPage() {
   const [dateTo, setDateTo] = React.useState("")
 
   const load = React.useCallback(async () => {
-    const { data } = await supabase
-      .from("passmark_applications")
-      .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name )`)
-      .neq("status", "DRAFT")
-      .order("updated_at", { ascending: false })
-    if (data) setApplications(data)
+    try {
+      const rows = await fetchAll<any>(() =>
+        supabase
+          .from("passmark_applications")
+          .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name )`)
+          .eq("event_id", eventId)
+          .neq("status", "DRAFT")
+      )
+      setApplications(rows.sort(byNewest("updated_at")))
+    } catch {
+      addToast("The applications couldn't be loaded. Refresh the page.", "error")
+    }
     setLoading(false)
-  }, [supabase])
+  }, [supabase, eventId, addToast])
 
   React.useEffect(() => {
     load()

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import { randomUUID } from "node:crypto"
-import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
+import { assertAdmin, createAdminClient } from "@/lib/supabase-admin"
 import { mintCredentialQr } from "@/lib/qr"
 import { logActivity } from "@/lib/activity"
 import { lockApprovedPhoto } from "@/lib/approved-photo"
 import { emailVendorDecision } from "@/lib/decision-email"
-import { sendPushToUser, sendPushToRole } from "@/lib/push"
+import { sendPushToUser, sendPushToStaff } from "@/lib/push"
 
 export const runtime = "nodejs"
 
@@ -13,7 +13,7 @@ export async function POST(
   request: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
-  const caller = await assertCaller(request.headers.get("Authorization"), "admin")
+  const caller = await assertAdmin(request.headers.get("Authorization"))
   if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const { id: applicationId } = await ctx.params
@@ -22,8 +22,9 @@ export async function POST(
 
   const { data: app, error: appErr } = await supabase
     .from("passmark_applications")
-    .select("id, event_id, user_id, status, first_name, last_name, email, photo_path")
+    .select("id, event_id, user_id, status, first_name, last_name, email, photo_path, events:passmark_events!inner ()")
     .eq("id", applicationId)
+    .eq("events.organizer_id", caller.organizerId)
     .single()
 
   if (appErr || !app) {
@@ -143,7 +144,7 @@ export async function POST(
       url: "/dashboard",
     })
   }
-  await sendPushToRole("printer", {
+  await sendPushToStaff("printer", app.event_id, {
     title: "New print job",
     body: `${app.first_name ?? ""} ${app.last_name ?? ""} is in the queue.`.trim(),
     url: "/printer/queue",

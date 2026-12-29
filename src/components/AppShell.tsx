@@ -21,6 +21,8 @@ interface AppShellProps {
   items: NavItem[]
   account: { name: string; detail: string }
   onLogout: () => void
+  /** Control for what the whole app is showing, such as the current event. */
+  switcher?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -29,7 +31,7 @@ interface AppShellProps {
  * tab bar below. Everything is in normal flow around one scrolling <main>, so a
  * page's sticky footer always sits above the tab bar.
  */
-export function AppShell({ items, account, onLogout, children }: AppShellProps) {
+export function AppShell({ items, account, onLogout, switcher, children }: AppShellProps) {
   const pathname = usePathname()
   const isActive = (item: NavItem) =>
     [item.href, ...(item.also ?? [])].some((p) => pathname === p || pathname.startsWith(`${p}/`))
@@ -40,6 +42,7 @@ export function AppShell({ items, account, onLogout, children }: AppShellProps) 
         <div className="px-6 pt-6 pb-8">
           <Logo size={30} />
         </div>
+        {switcher && <div className="px-3 pb-5">{switcher}</div>}
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 space-y-1">
           {items.map((item) => {
             const active = isActive(item)
@@ -88,6 +91,9 @@ export function AppShell({ items, account, onLogout, children }: AppShellProps) 
           Log out
         </button>
       </header>
+      {switcher && (
+        <div className="md:hidden print:hidden shrink-0 px-4 py-2 bg-white border-b border-neutral-200">{switcher}</div>
+      )}
 
       <main className="flex-1 min-w-0 min-h-0 overflow-auto print:overflow-visible">{children}</main>
 

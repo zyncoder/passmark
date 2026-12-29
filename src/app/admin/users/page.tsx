@@ -12,12 +12,16 @@ import { Input } from "@/components/ui/input"
 import { Tabs } from "@/components/ui/tabs"
 import { Dialog } from "@/components/ui/dialog"
 import { useToast } from "@/hooks/use-toast"
+import { useAdminEvent } from "@/components/AdminEvent"
+import { UnsentLogins, type UnsentLogin } from "@/components/UnsentLogins"
+import { byNewest, fetchAll } from "@/lib/fetch-all"
 
 type Tab = "vendors" | "printers" | "guards"
 
 export default function AdminUsersPage() {
   const supabase = createClient()
   const { addToast } = useToast()
+  const { id: eventId, name: eventName } = useAdminEvent()
   const [tab, setTab] = React.useState<Tab>("vendors")
 
   const [vendors, setVendors] = React.useState<any[]>([])
@@ -31,8 +35,7 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = React.useState<any>(null)
   const [newQuota, setNewQuota] = React.useState("")
   const [isSubmitting, setIsSubmitting] = React.useState(false)
-  // Accounts whose login email failed: the admin has to pass these on.
-  const [unsentLogins, setUnsentLogins] = React.useState<{ email: string; password: string }[]>([])
+  const [unsentLogins, setUnsentLogins] = React.useState<UnsentLogin[]>([])
 
   const [isAddVendorOpen, setIsAddVendorOpen] = React.useState(false)
   const [newVendor, setNewVendor] = React.useState({ email: "", orgName: "", quota: "5" })
@@ -41,7 +44,7 @@ export default function AdminUsersPage() {
   const [newPrinter, setNewPrinter] = React.useState({ email: "" })
 
   const [isAddGuardOpen, setIsAddGuardOpen] = React.useState(false)
-  const [newGuard, setNewGuard] = React.useState<{ email: string; zoneIds: Set<string> }>({
+  const [newGuard, setNewGuard] = React.useState<{ id?: string; email: string; zoneIds: Set<string> }>({
     email: "",
     zoneIds: new Set(),
   })
@@ -51,24 +54,31 @@ export default function AdminUsersPage() {
 
   const load = React.useCallback(async () => {
     setLoading(true)
-    const [v, p, g, z] = await Promise.all([
-      supabase
-        .from("passmark_vendor_profiles")
-        .select(`*, applications:passmark_applications (id, status)`)
-        .order("created_at", { ascending: false }),
-      supabase.from("passmark_printers").select("*").order("created_at", { ascending: false }),
-      supabase
-        .from("passmark_guards")
-        .select("*, guard_zones:passmark_guard_zones ( zone_id, zones:passmark_zones ( id, name ) )")
-        .order("created_at", { ascending: false }),
-      supabase.from("passmark_zones").select("*").order("name"),
-    ])
-    setVendors(v.data || [])
-    setPrinters(p.data || [])
-    setGuards(g.data || [])
-    setZones(z.data || [])
+    try {
+      const [v, p, g, z] = await Promise.all([
+        fetchAll<any>(() =>
+          supabase
+            .from("passmark_vendor_profiles")
+            .select(`*, applications:passmark_applications (status, event_id)`)
+            .eq("event_id", eventId)
+        ),
+        supabase.from("passmark_printers").select("*").eq("event_id", eventId).order("created_at", { ascending: false }),
+        supabase
+          .from("passmark_guards")
+          .select("*, guard_zones:passmark_guard_zones ( zone_id, zones:passmark_zones ( id, name ) )")
+          .eq("event_id", eventId)
+          .order("created_at", { ascending: false }),
+        supabase.from("passmark_zones").select("*").eq("event_id", eventId).order("name"),
+      ])
+      setVendors(v.sort(byNewest("created_at")))
+      setPrinters(p.data || [])
+      setGuards(g.data || [])
+      setZones(z.data || [])
+    } catch {
+      addToast("The accounts couldn't be loaded. Refresh the page.", "error")
+    }
     setLoading(false)
-  }, [supabase])
+  }, [supabase, eventId, addToast])
 
   React.useEffect(() => {
     load()
@@ -82,6 +92,12 @@ export default function AdminUsersPage() {
     }
   }
 
+  const announce = (email: string, result: { moved?: boolean; emailSent?: boolean; tempPassword?: string }) => {
+    if (result.moved) addToast(`${email} moved to ${eventName}. They keep their current password.`, "success")
+    else if (result.emailSent) addToast(`Login details sent to ${email}`, "success")
+    else setUnsentLogins([{ email, password: result.tempPassword! }])
+  }
+
   const handleAddVendor = async () => {
     setIsSubmitting(true)
     try {
@@ -90,6 +106,7 @@ export default function AdminUsersPage() {
         method: "POST",
         headers,
         body: JSON.stringify({
+          eventId,
           email: newVendor.email,
           orgName: newVendor.orgName,
           quota: newVendor.quota,
@@ -97,8 +114,7 @@ export default function AdminUsersPage() {
       })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || "Failed to invite vendor")
-      if (result.emailSent) addToast(`Login details sent to ${newVendor.email}`, "success")
-      else setUnsentLogins([{ email: newVendor.email, password: result.tempPassword }])
+      announce(newVendor.email, result)
       setIsAddVendorOpen(false)
       setNewVendor({ email: "", orgName: "", quota: "5" })
       load()
@@ -116,12 +132,11 @@ export default function AdminUsersPage() {
       const res = await fetch("/api/admin/printers", {
         method: "POST",
         headers,
-        body: JSON.stringify({ email: newPrinter.email }),
+        body: JSON.stringify({ eventId, email: newPrinter.email }),
       })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || "Failed to create printer")
-      if (result.emailSent) addToast(`Login details sent to ${newPrinter.email}`, "success")
-      else setUnsentLogins([{ email: newPrinter.email, password: result.tempPassword }])
+      announce(newPrinter.email, result)
       setIsAddPrinterOpen(false)
       setNewPrinter({ email: "" })
       load()
@@ -136,18 +151,30 @@ export default function AdminUsersPage() {
     setIsSubmitting(true)
     try {
       const headers = await authHeaders()
+      if (newGuard.id) {
+        const res = await fetch(`/api/admin/guards/${newGuard.id}`, {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({ zoneIds: Array.from(newGuard.zoneIds) }),
+        })
+        if (!res.ok) throw new Error((await res.json()).error || "Failed to save zones")
+        addToast("Zones saved. The guard needs to sync to see them.", "success")
+        setIsAddGuardOpen(false)
+        load()
+        return
+      }
       const res = await fetch("/api/admin/guards", {
         method: "POST",
         headers,
         body: JSON.stringify({
+          eventId,
           email: newGuard.email,
           zoneIds: Array.from(newGuard.zoneIds),
         }),
       })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || "Failed to create guard")
-      if (result.emailSent) addToast(`Login details sent to ${newGuard.email}`, "success")
-      else setUnsentLogins([{ email: newGuard.email, password: result.tempPassword }])
+      announce(newGuard.email, result)
       setIsAddGuardOpen(false)
       setNewGuard({ email: "", zoneIds: new Set() })
       load()
@@ -222,15 +249,6 @@ export default function AdminUsersPage() {
     )
   }
 
-  const copyLogins = async () => {
-    try {
-      await navigator.clipboard.writeText(unsentLogins.map((l) => `${l.email}\t${l.password}`).join("\n"))
-      addToast("Copied", "success")
-    } catch {
-      addToast("Copy failed. Select the text instead.", "error")
-    }
-  }
-
   const handleCSVPick = (file: File) => {
     Papa.parse(file, {
       header: true,
@@ -256,12 +274,12 @@ export default function AdminUsersPage() {
       const res = await fetch("/api/admin/vendors/bulk-import", {
         method: "POST",
         headers,
-        body: JSON.stringify({ rows: importPreview }),
+        body: JSON.stringify({ eventId, rows: importPreview }),
       })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || "Import failed")
       addToast(
-        `Imported ${result.counts.created} · ${result.counts.exists} existed · ${result.counts.error} errors`,
+        `Imported ${result.counts.created} · ${result.counts.moved} moved from past events · ${result.counts.exists} already here · ${result.counts.error} errors`,
         result.counts.error ? "error" : "success"
       )
       setUnsentLogins(
@@ -285,7 +303,7 @@ export default function AdminUsersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Users"
-        description="Manage vendor, printer and guard accounts."
+        description={`Vendors, printers and guards for ${eventName}.`}
         actions={
           tab === "vendors" ? (
             <>
@@ -295,7 +313,7 @@ export default function AdminUsersPage() {
           ) : tab === "printers" ? (
             <Button onClick={() => setIsAddPrinterOpen(true)}>Add printer</Button>
           ) : (
-            <Button onClick={() => setIsAddGuardOpen(true)}>Add guard</Button>
+            <Button onClick={() => { setNewGuard({ email: "", zoneIds: new Set() }); setIsAddGuardOpen(true) }}>Add guard</Button>
           )
         }
       />
@@ -326,7 +344,7 @@ export default function AdminUsersPage() {
               </thead>
               <tbody className="divide-y divide-neutral-200">
                 {vendors.map((u) => {
-                  const used = u.applications?.filter((a: any) => a.status !== "DRAFT").length || 0
+                  const used = u.applications?.filter((a: any) => a.status !== "DRAFT" && a.event_id === eventId).length || 0
                   return (
                     <tr key={u.id} className="hover:bg-neutral-50">
                       <td data-primary className="px-4 lg:px-6 py-3.5 font-medium text-neutral-900">
@@ -427,7 +445,16 @@ export default function AdminUsersPage() {
                     <td data-label="Status" className="px-4 lg:px-6 py-3.5">
                       <Badge status={g.is_active ? "ACTIVE" : "INACTIVE"} />
                     </td>
-                    <td className="px-4 lg:px-6 py-3.5 text-right">
+                    <td className="px-4 lg:px-6 py-3.5 text-right space-x-3">
+                      <button
+                        onClick={() => {
+                          setNewGuard({ id: g.id, email: g.username, zoneIds: new Set((g.guard_zones || []).map((gz: any) => gz.zone_id)) })
+                          setIsAddGuardOpen(true)
+                        }}
+                        className="text-brand hover:text-brand-dark font-medium"
+                      >
+                        Edit zones
+                      </button>
                       <button onClick={() => toggleGuard(g)} className={`${g.is_active ? "text-danger hover:text-red-800" : "text-brand hover:text-brand-dark"} font-medium`}>
                         {g.is_active ? "Deactivate" : "Activate"}
                       </button>
@@ -502,12 +529,12 @@ export default function AdminUsersPage() {
       <Dialog
         isOpen={isAddGuardOpen}
         onClose={() => setIsAddGuardOpen(false)}
-        title="Add a guard"
+        title={newGuard.id ? "Edit guard zones" : "Add a guard"}
         footer={
           <>
             <Button variant="ghost" onClick={() => setIsAddGuardOpen(false)} disabled={isSubmitting}>Cancel</Button>
             <Button onClick={handleAddGuard} disabled={isSubmitting || !newGuard.email}>
-              {isSubmitting ? "Creating..." : "Create"}
+              {isSubmitting ? "Saving..." : newGuard.id ? "Save" : "Create"}
             </Button>
           </>
         }
@@ -516,13 +543,14 @@ export default function AdminUsersPage() {
           <Input
             label="Email"
             type="email"
+            disabled={!!newGuard.id}
             value={newGuard.email}
             onChange={(e) => setNewGuard({ ...newGuard, email: e.target.value })}
           />
           <div>
             <p className="text-[13px] font-medium text-neutral-900 mb-2">Allowed zones</p>
             <div className="space-y-2 max-h-40 overflow-y-auto border border-neutral-200 rounded-lg p-3">
-              {zones.length === 0 && <p className="text-[13px] text-neutral-500">No zones defined yet.</p>}
+              {zones.length === 0 && <p className="text-[13px] text-neutral-500">No zones yet. Add them on the Events page.</p>}
               {zones.map((z) => (
                 <label key={z.id} className="flex items-center gap-3 py-1 text-[14px]">
                   <input
@@ -597,32 +625,7 @@ export default function AdminUsersPage() {
         </div>
       </Dialog>
 
-      <Dialog
-        isOpen={unsentLogins.length > 0}
-        onClose={() => setUnsentLogins([])}
-        title="Login email not sent"
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setUnsentLogins([])}>Done</Button>
-            <Button onClick={copyLogins}>Copy</Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <p className="text-[14px] text-neutral-600">
-            {unsentLogins.length === 1 ? "The account was created" : `${unsentLogins.length} accounts were created`}, but we
-            couldn&apos;t email the login details. Share them yourself. You won&apos;t see them here again.
-          </p>
-          <ul className="max-h-60 overflow-y-auto divide-y divide-neutral-200 border border-neutral-200 rounded-lg text-[14px]">
-            {unsentLogins.map((l) => (
-              <li key={l.email} className="px-3 py-2">
-                <span className="block break-all text-neutral-600">{l.email}</span>
-                <code className="break-all">{l.password}</code>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Dialog>
+      <UnsentLogins logins={unsentLogins} onClose={() => setUnsentLogins([])} />
     </div>
   )
 }

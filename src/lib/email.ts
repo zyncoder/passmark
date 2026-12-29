@@ -122,6 +122,7 @@ ${footer ? `<p style="margin:0;font-size:14px;color:#686863">${escapeHtml(footer
 }
 
 const WELCOME = {
+  admin: { intro: "Your organizer account is ready. Log in to set up your event and its access zones, then invite your vendors.", path: "/admin/login" },
   vendor: {
     intro: "An event organizer has created a vendor account for you. Log in to complete your registration and submit applications.",
     path: "/login",

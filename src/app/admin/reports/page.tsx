@@ -6,6 +6,9 @@ import Papa from "papaparse"
 import { createClient } from "@/utils/supabase/client"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { useToast } from "@/hooks/use-toast"
+import { useAdminEvent } from "@/components/AdminEvent"
+import { byNewest, fetchAll } from "@/lib/fetch-all"
 
 function download(filename: string, csv: string) {
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
@@ -19,6 +22,8 @@ function download(filename: string, csv: string) {
 
 export default function AdminReportsPage() {
   const supabase = createClient()
+  const { addToast } = useToast()
+  const { id: eventId, name: eventName } = useAdminEvent()
   const [busy, setBusy] = React.useState<string | null>(null)
   const [summary, setSummary] = React.useState({
     submissionByVendor: [] as { org: string; submitted: number; approved: number }[],
@@ -28,13 +33,16 @@ export default function AdminReportsPage() {
 
   React.useEffect(() => {
     async function loadSummary() {
-      const { data: apps } = await supabase
-        .from("passmark_applications")
-        .select("status, vendor_profiles:passmark_vendor_profiles ( org_name )")
-        .neq("status", "DRAFT")
+      const apps = await fetchAll<any>(() =>
+        supabase
+          .from("passmark_applications")
+          .select("id, status, vendor_profiles:passmark_vendor_profiles ( org_name )")
+          .eq("event_id", eventId)
+          .neq("status", "DRAFT")
+      )
       const grouped = new Map<string, { submitted: number; approved: number }>()
-      for (const a of apps ?? []) {
-        const org = (a as any).vendor_profiles?.org_name || "—"
+      for (const a of apps) {
+        const org = a.vendor_profiles?.org_name || "—"
         if (!grouped.has(org)) grouped.set(org, { submitted: 0, approved: 0 })
         grouped.get(org)!.submitted++
         if (a.status === "APPROVED") grouped.get(org)!.approved++
@@ -44,13 +52,15 @@ export default function AdminReportsPage() {
         .sort((a, b) => b.submitted - a.submitted)
         .slice(0, 10)
 
-      const approved = (apps ?? []).filter((a: { status: string }) => a.status === "APPROVED").length
-      const total = (apps ?? []).length || 1
+      const approved = apps.filter((a: { status: string }) => a.status === "APPROVED").length
+      const total = apps.length || 1
       const approvalRate = Math.round((approved / total) * 1000) / 10
 
       const { count: backlog } = await supabase
         .from("passmark_credentials")
         .select("*", { count: "exact", head: true })
+        .eq("event_id", eventId)
+        .eq("is_active", true)
         .eq("print_status", "PENDING")
 
       setSummary({
@@ -59,93 +69,94 @@ export default function AdminReportsPage() {
         printingBacklog: backlog || 0,
       })
     }
-    loadSummary()
-  }, [supabase])
+    loadSummary().catch(() => addToast("The summary couldn't be loaded. Refresh the page.", "error"))
+  }, [supabase, eventId, addToast])
 
-  const exportApplications = async () => {
-    setBusy("apps")
-    const { data } = await supabase
-      .from("passmark_applications")
-      .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name )`)
-    if (data) {
-      const rows = data.map((a: any) => ({
-        ApplicationID: a.id,
-        First: a.first_name,
-        Last: a.last_name,
-        Org: a.vendor_profiles?.org_name,
-        Designation: a.designation,
-        Email: a.email,
-        Mobile: a.mobile,
-        IDType: a.id_type,
-        IDNumber: a.id_number,
-        Status: a.status,
-        Submitted: a.submitted_at,
-        Updated: a.updated_at,
-        Remarks: a.admin_remarks,
-      }))
-      download(`applications_${new Date().toISOString().slice(0, 10)}.csv`, Papa.unparse(rows))
+  const runExport = async (name: string, run: () => Promise<void>) => {
+    setBusy(name)
+    try {
+      await run()
+    } catch {
+      addToast("The export failed, so no file was saved. Try again.", "error")
+    } finally {
+      setBusy(null)
     }
-    setBusy(null)
   }
 
-  const exportCredentials = async () => {
-    setBusy("creds")
-    const { data } = await supabase
+  const exportApplications = () => runExport("apps", async () => {
+    const data = await fetchAll<any>(() => supabase
+      .from("passmark_applications")
+      .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name )`)
+      .eq("event_id", eventId))
+    const rows = data.map((a: any) => ({
+      ApplicationID: a.id,
+      First: a.first_name,
+      Last: a.last_name,
+      Org: a.vendor_profiles?.org_name,
+      Designation: a.designation,
+      Email: a.email,
+      Mobile: a.mobile,
+      IDType: a.id_type,
+      IDNumber: a.id_number,
+      Status: a.status,
+      Submitted: a.submitted_at,
+      Updated: a.updated_at,
+      Remarks: a.admin_remarks,
+    }))
+    download(`applications_${new Date().toISOString().slice(0, 10)}.csv`, Papa.unparse(rows))
+  })
+
+  const exportCredentials = () => runExport("creds", async () => {
+    const data = await fetchAll<any>(() => supabase
       .from("passmark_credentials")
       .select(`
         id, serial_number, print_status, is_active, created_at,
         applications:passmark_applications ( first_name, last_name, designation, email, vendor_profiles:passmark_vendor_profiles ( org_name ) ),
         credential_zones:passmark_credential_zones ( zones:passmark_zones ( name ) )
       `)
-      .order("created_at", { ascending: false })
-    if (data) {
-      const rows = data.map((c: any) => ({
-        CredentialID: c.id,
-        Serial: c.serial_number,
-        PrintStatus: c.print_status,
-        Active: c.is_active,
-        Applicant: `${c.applications?.first_name ?? ""} ${c.applications?.last_name ?? ""}`.trim(),
-        Designation: c.applications?.designation,
-        Email: c.applications?.email,
-        Org: c.applications?.vendor_profiles?.org_name,
-        Zones: (c.credential_zones ?? []).map((z: any) => z.zones?.name).filter(Boolean).join("; "),
-        CreatedAt: c.created_at,
-      }))
-      download(`credentials_${new Date().toISOString().slice(0, 10)}.csv`, Papa.unparse(rows))
-    }
-    setBusy(null)
-  }
+      .eq("event_id", eventId))
+    data.sort(byNewest("created_at"))
+    const rows = data.map((c: any) => ({
+      CredentialID: c.id,
+      Serial: c.serial_number,
+      PrintStatus: c.print_status,
+      Active: c.is_active,
+      Applicant: `${c.applications?.first_name ?? ""} ${c.applications?.last_name ?? ""}`.trim(),
+      Designation: c.applications?.designation,
+      Email: c.applications?.email,
+      Org: c.applications?.vendor_profiles?.org_name,
+      Zones: (c.credential_zones ?? []).map((z: any) => z.zones?.name).filter(Boolean).join("; "),
+      CreatedAt: c.created_at,
+    }))
+    download(`credentials_${new Date().toISOString().slice(0, 10)}.csv`, Papa.unparse(rows))
+  })
 
-  const exportScans = async () => {
-    setBusy("scans")
-    const { data } = await supabase
+  const exportScans = () => runExport("scans", async () => {
+    const data = await fetchAll<any>(() => supabase
       .from("passmark_scan_logs")
       .select(`
         id, scanned_at, outcome, zone_label, reason, device_id,
         credentials:passmark_credentials ( serial_number, applications:passmark_applications ( first_name, last_name ) ),
         guards:passmark_guards ( username )
       `)
-      .order("scanned_at", { ascending: false })
-      .limit(50_000)
-    if (data) {
-      const rows = data.map((s: any) => ({
-        Time: s.scanned_at,
-        Guard: s.guards?.username,
-        Zone: s.zone_label,
-        Outcome: s.outcome,
-        Reason: s.reason,
-        Applicant: `${s.credentials?.applications?.first_name ?? ""} ${s.credentials?.applications?.last_name ?? ""}`.trim(),
-        Serial: s.credentials?.serial_number,
-        Device: s.device_id,
-      }))
-      download(`scans_${new Date().toISOString().slice(0, 10)}.csv`, Papa.unparse(rows))
-    }
-    setBusy(null)
-  }
+      .eq("event_id", eventId))
+    data.sort(byNewest("scanned_at"))
+    const rows = data.map((s: any) => ({
+      Time: s.scanned_at,
+      Guard: s.guards?.username,
+      Zone: s.zone_label,
+      Outcome: s.outcome,
+      Reason: s.reason,
+      Applicant: `${s.credentials?.applications?.first_name ?? ""} ${s.credentials?.applications?.last_name ?? ""}`.trim(),
+      Serial: s.credentials?.serial_number,
+      Device: s.device_id,
+    }))
+    download(`scans_${new Date().toISOString().slice(0, 10)}.csv`, Papa.unparse(rows))
+  })
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Reports" description="Exports and summary statistics." />
+      <PageHeader title="Reports" description={`Exports and summary for ${eventName}.`} />
 
       <StatStrip
         stats={[

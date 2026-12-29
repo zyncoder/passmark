@@ -13,7 +13,7 @@ export interface CachedCredential {
   applicationId: string
   applicantName: string
   designation: string | null
-  photoUrl: string | null
+  photoPath: string | null
   orgName: string | null
   zones: string[] // zone_id list
   serialNumber: string | null

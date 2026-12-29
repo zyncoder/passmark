@@ -8,9 +8,14 @@ import { createClient } from "@/utils/supabase/client"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
+import { useToast } from "@/hooks/use-toast"
+import { useAdminEvent } from "@/components/AdminEvent"
+import { byNewest, fetchAll } from "@/lib/fetch-all"
 
 export default function AdminCredentialsPage() {
   const supabase = createClient()
+  const { addToast } = useToast()
+  const { id: eventId } = useAdminEvent()
   const [creds, setCreds] = React.useState<any[]>([])
   const [loading, setLoading] = React.useState(true)
   const [q, setQ] = React.useState("")
@@ -18,18 +23,24 @@ export default function AdminCredentialsPage() {
 
   React.useEffect(() => {
     async function load() {
-      const { data } = await supabase
-        .from("passmark_credentials")
-        .select(`
-          id, serial_number, print_status, is_active, created_at,
-          applications:passmark_applications ( first_name, last_name, designation, vendor_profiles:passmark_vendor_profiles ( org_name ) )
-        `)
-        .order("created_at", { ascending: false })
-      setCreds(data || [])
+      try {
+        const rows = await fetchAll<any>(() =>
+          supabase
+            .from("passmark_credentials")
+            .select(`
+              id, serial_number, print_status, is_active, created_at,
+              applications:passmark_applications ( first_name, last_name, designation, vendor_profiles:passmark_vendor_profiles ( org_name ) )
+            `)
+            .eq("event_id", eventId)
+        )
+        setCreds(rows.sort(byNewest("created_at")))
+      } catch {
+        addToast("The passes couldn't be loaded. Refresh the page.", "error")
+      }
       setLoading(false)
     }
     load()
-  }, [supabase])
+  }, [supabase, eventId, addToast])
 
   const filtered = creds.filter((c) => {
     if (status === "ACTIVE" && !c.is_active) return false

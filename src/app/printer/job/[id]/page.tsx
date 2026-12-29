@@ -10,6 +10,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { useToast } from "@/hooks/use-toast"
+import { ApplicantPhoto } from "@/components/ApplicantPhoto"
+import { getPrintJob, type PrintJob } from "@/lib/print-job"
 import { QrScanner } from "@/components/QrScanner"
 
 export default function PrinterJobPage({
@@ -21,8 +23,7 @@ export default function PrinterJobPage({
   const router = useRouter()
   const { addToast } = useToast()
   const [id, setId] = React.useState<string | null>(null)
-  const [job, setJob] = React.useState<any>(null)
-  const [zones, setZones] = React.useState<string[]>([])
+  const [job, setJob] = React.useState<PrintJob | null | undefined>()
   const [busy, setBusy] = React.useState(false)
   const [scanOpen, setScanOpen] = React.useState(false)
 
@@ -32,20 +33,7 @@ export default function PrinterJobPage({
 
   const load = React.useCallback(async () => {
     if (!id) return
-    const { data } = await supabase
-      .from("passmark_credentials")
-      .select(`
-        id, print_status, is_active, qr_data_url, serial_number,
-        applications:passmark_applications ( id, first_name, last_name, designation, photo_url, vendor_profiles:passmark_vendor_profiles ( org_name ) )
-      `)
-      .eq("id", id)
-      .single()
-    setJob(data)
-    const { data: cz } = await supabase
-      .from("passmark_credential_zones")
-      .select("zones:passmark_zones ( name )")
-      .eq("credential_id", id)
-    setZones((cz || []).map((z: any) => z.zones?.name).filter(Boolean))
+    setJob(await getPrintJob(supabase, id))
   }, [id, supabase])
 
   React.useEffect(() => {
@@ -98,7 +86,9 @@ export default function PrinterJobPage({
     }
   }
 
-  if (!job) return <PageSkeleton label="Loading job" />
+  if (job === undefined) return <PageSkeleton label="Loading job" />
+  if (!job) return <p className="text-neutral-600">This print job wasn&apos;t found.</p>
+  const zones = job.zone_names
 
   return (
     <div className="space-y-6">
@@ -107,8 +97,8 @@ export default function PrinterJobPage({
           Print queue
         </Link>
         <PageHeader
-          title={`${job.applications?.first_name ?? ""} ${job.applications?.last_name ?? ""}`}
-          description={[job.applications?.vendor_profiles?.org_name, job.applications?.designation].filter(Boolean).join(" · ")}
+          title={`${job.first_name ?? ""} ${job.last_name ?? ""}`}
+          description={[job.org_name, job.designation].filter(Boolean).join(" · ")}
           badge={<Badge status={job.print_status} />}
         />
       </div>
@@ -157,12 +147,14 @@ export default function PrinterJobPage({
           <CardContent className="p-6">
             <h2 className="text-[15px] font-semibold text-neutral-900 mb-3">Photo</h2>
             <div className="w-full max-w-60 aspect-[4/5] bg-neutral-100 rounded-xl overflow-hidden">
-              {job.applications?.photo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={job.applications.photo_url} alt="" className="w-full h-full object-cover" />
-              ) : (
-                <div className="flex items-center justify-center w-full h-full text-neutral-600 text-sm">No photo</div>
-              )}
+              <ApplicantPhoto
+                path={job.photo_path}
+                alt=""
+                className="w-full h-full object-cover"
+                fallback={(message) => (
+                  <div className="flex items-center justify-center w-full h-full text-neutral-600 text-sm">{message}</div>
+                )}
+              />
             </div>
           </CardContent>
         </Card>

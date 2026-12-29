@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { randomUUID } from "node:crypto"
-import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
+import { assertAdmin, createAdminClient } from "@/lib/supabase-admin"
 import { mintCredentialQr } from "@/lib/qr"
 import { logActivity } from "@/lib/activity"
 import { lockApprovedPhoto } from "@/lib/approved-photo"
@@ -9,7 +9,7 @@ import { emailVendorsApproved } from "@/lib/decision-email"
 export const runtime = "nodejs"
 
 export async function POST(request: NextRequest) {
-  const caller = await assertCaller(request.headers.get("Authorization"), "admin")
+  const caller = await assertAdmin(request.headers.get("Authorization"))
   if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
@@ -25,8 +25,9 @@ export async function POST(request: NextRequest) {
 
   const { data: apps, error: fetchErr } = await supabase
     .from("passmark_applications")
-    .select("id, event_id, status, user_id, first_name, last_name, photo_path")
+    .select("id, event_id, status, user_id, first_name, last_name, photo_path, events:passmark_events!inner ()")
     .in("id", ids)
+    .eq("events.organizer_id", caller.organizerId)
 
   if (fetchErr) return NextResponse.json({ error: fetchErr.message }, { status: 500 })
   const candidates = (apps ?? []).filter((a) => a.status !== "APPROVED" && a.event_id)

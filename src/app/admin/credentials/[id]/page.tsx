@@ -36,7 +36,7 @@ export default function AdminCredentialDetailPage({
       .from("passmark_credentials")
       .select(`
         *,
-        applications:passmark_applications ( first_name, last_name, designation, email, mobile, photo_url, vendor_profiles:passmark_vendor_profiles ( org_name ) )
+        applications:passmark_applications ( first_name, last_name, designation, email, mobile, vendor_profiles:passmark_vendor_profiles ( org_name ) )
       `)
       .eq("id", id)
       .single()

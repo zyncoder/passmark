@@ -20,6 +20,8 @@ const statusConfig = {
   PRINTED: { label: "Printed", className: success },
   MAPPED: { label: "Mapped", className: success },
   // Accounts and credentials
+  OPEN: { label: "Open", className: success },
+  CLOSED: { label: "Closed", className: neutral },
   ACTIVE: { label: "Active", className: success },
   INACTIVE: { label: "Inactive", className: neutral },
   REVOKED: { label: "Revoked", className: danger },

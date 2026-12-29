@@ -6,26 +6,22 @@ import { formatDateTime } from "@/lib/utils"
 import { PageHeader, PageSkeleton } from "@/components/ui/page"
 import { createClient } from "@/utils/supabase/client"
 import { Card } from "@/components/ui/card"
+import { printJobs, type PrintJob } from "@/lib/print-job"
 
 export default function PrinterHistoryPage() {
   const supabase = createClient()
-  const [rows, setRows] = React.useState<any[]>([])
+  const [rows, setRows] = React.useState<PrintJob[]>([])
   const [loading, setLoading] = React.useState(true)
 
   React.useEffect(() => {
     async function load() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data } = await supabase
-        .from("passmark_credentials")
-        .select(`
-          id, print_status, printed_at, serial_number,
-          applications:passmark_applications ( first_name, last_name, vendor_profiles:passmark_vendor_profiles ( org_name ) )
-        `)
+      const { data } = await printJobs(supabase)
         .eq("printed_by", user.id)
         .order("printed_at", { ascending: false })
         .limit(200)
-      setRows(data || [])
+      setRows((data as PrintJob[] | null) ?? [])
       setLoading(false)
     }
     load()
@@ -51,8 +47,8 @@ export default function PrinterHistoryPage() {
             <tbody className="divide-y divide-neutral-200">
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td data-primary className="px-6 py-3 text-neutral-900">{r.applications?.first_name} {r.applications?.last_name}</td>
-                  <td data-label="Organisation" className="px-6 py-3 text-neutral-600">{r.applications?.vendor_profiles?.org_name}</td>
+                  <td data-primary className="px-6 py-3 text-neutral-900">{r.first_name} {r.last_name}</td>
+                  <td data-label="Organisation" className="px-6 py-3 text-neutral-600">{r.org_name}</td>
                   <td data-label="Serial" className="px-6 py-3 text-neutral-600">{r.serial_number || "—"}</td>
                   <td data-label="Status" className="px-6 py-3 text-neutral-600"><Badge status={r.print_status} /></td>
                   <td data-label="Printed" className="px-6 py-3 text-neutral-600">

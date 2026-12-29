@@ -3,6 +3,8 @@
 import * as React from "react"
 import Link from "next/link"
 import { Button, buttonClass } from "@/components/ui/button"
+import { ApplicantPhoto } from "@/components/ApplicantPhoto"
+import { getPrintJob, type PrintJob } from "@/lib/print-job"
 import { createClient } from "@/utils/supabase/client"
 
 export default function PrintCardPage({
@@ -12,8 +14,8 @@ export default function PrintCardPage({
 }) {
   const supabase = createClient()
   const [id, setId] = React.useState<string | null>(null)
-  const [cred, setCred] = React.useState<any>(null)
-  const [zones, setZones] = React.useState<string[]>([])
+  const [cred, setCred] = React.useState<PrintJob | null | undefined>()
+  const [photo, setPhoto] = React.useState<"loading" | "shown" | "missing">("loading")
   const printedOnce = React.useRef(false)
 
   React.useEffect(() => {
@@ -22,36 +24,22 @@ export default function PrintCardPage({
 
   React.useEffect(() => {
     if (!id) return
-    async function load() {
-      const { data } = await supabase
-        .from("passmark_credentials")
-        .select(`
-          id, qr_data_url, serial_number, print_status,
-          applications:passmark_applications ( first_name, last_name, designation, photo_url, vendor_profiles:passmark_vendor_profiles ( org_name ) )
-        `)
-        .eq("id", id)
-        .single()
-      setCred(data)
-      const { data: cz } = await supabase
-        .from("passmark_credential_zones")
-        .select("zones:passmark_zones ( name )")
-        .eq("credential_id", id)
-      setZones((cz || []).map((z: any) => z.zones?.name).filter(Boolean))
-    }
-    load()
+    getPrintJob(supabase, id).then(setCred)
   }, [id, supabase])
 
-  // Auto-open the print dialog after the layout renders.
+  // Opens the print dialog once the photo is on the card. Without one, the
+  // operator decides whether to print.
   React.useEffect(() => {
-    if (!cred || printedOnce.current) return
+    if (photo !== "shown" || printedOnce.current) return
     printedOnce.current = true
     const t = setTimeout(() => window.print(), 350)
     return () => clearTimeout(t)
-  }, [cred])
+  }, [photo])
 
-  if (!cred) return <p role="status" className="p-8">Preparing card...</p>
+  if (cred === undefined) return <p role="status" className="p-8">Preparing card...</p>
+  if (!cred) return <p className="p-8">This print job wasn&apos;t found.</p>
 
-  const a = cred.applications
+  const zones = cred.zone_names
 
   return (
     <div className="min-h-screen bg-neutral-100 p-8 print:p-0 print:bg-white">
@@ -62,31 +50,36 @@ export default function PrintCardPage({
         </p>
         <div className="mt-4 flex justify-center gap-3">
           <Link href={`/printer/job/${id}`} className={buttonClass("secondary")}>Back to job</Link>
-          <Button onClick={() => window.print()}>Print again</Button>
+          <Button onClick={() => window.print()} disabled={photo === "loading"}>{photo === "shown" ? "Print again" : "Print"}</Button>
         </div>
+        {photo === "missing" && (
+          <p role="alert" className="mt-4 text-[14px] font-medium text-danger">
+            {cred.photo_path ? "The photo couldn't load. Reload this page before printing." : "This pass has no photo."}
+          </p>
+        )}
       </div>
 
       <div className="card-sheet">
         {/* Front */}
         <div className="card-face card-front">
           <div className="card-header">
-            <span className="card-org">{a?.vendor_profiles?.org_name ?? "ZONEPASS"}</span>
+            <span className="card-org">{cred.org_name ?? "ZONEPASS"}</span>
             <span className="card-tag">ACCREDITED</span>
           </div>
           <div className="card-body">
             <div className="card-photo">
-              {a?.photo_url ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={a.photo_url} alt="" />
-              ) : (
-                <div className="card-no-photo">No photo</div>
-              )}
+              <ApplicantPhoto
+                path={cred.photo_path}
+                alt=""
+                fallback={(message) => <div className="card-no-photo">{message}</div>}
+                onSettled={(shown) => setPhoto(shown ? "shown" : "missing")}
+              />
             </div>
             <div className="card-info">
               <p className="card-name">
-                {a?.first_name} {a?.last_name}
+                {cred.first_name} {cred.last_name}
               </p>
-              <p className="card-designation">{a?.designation || ""}</p>
+              <p className="card-designation">{cred.designation || ""}</p>
               <div className="card-chips">
                 {zones.map((z, i) => (
                   <span key={i} className="card-chip">{z}</span>

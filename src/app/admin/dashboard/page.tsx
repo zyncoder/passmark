@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useAdminEvent } from "@/components/AdminEvent"
 
 const ACTIVITY_LABEL: Record<string, string> = {
   FORM_SUBMITTED: "Form submitted",
@@ -28,6 +29,7 @@ const ACTIVITY_LABEL: Record<string, string> = {
 export default function AdminDashboardPage() {
   const router = useRouter()
   const supabase = createClient()
+  const { id: eventId, name: eventName } = useAdminEvent()
   const [stats, setStats] = React.useState({
     vendors: 0,
     total: 0,
@@ -50,15 +52,15 @@ export default function AdminDashboardPage() {
         { count: printed },
         { count: guards },
       ] = await Promise.all([
-        supabase.from("passmark_vendor_profiles").select("*", { count: "exact", head: true }),
-        supabase.from("passmark_applications").select("*", { count: "exact", head: true }),
+        supabase.from("passmark_vendor_profiles").select("*", { count: "exact", head: true }).eq("event_id", eventId),
+        supabase.from("passmark_applications").select("*", { count: "exact", head: true }).eq("event_id", eventId),
         supabase
           .from("passmark_applications")
-          .select("*", { count: "exact", head: true })
+          .select("*", { count: "exact", head: true }).eq("event_id", eventId)
           .in("status", ["SUBMITTED", "UNDER_REVIEW"]),
-        supabase.from("passmark_applications").select("*", { count: "exact", head: true }).eq("status", "APPROVED"),
-        supabase.from("passmark_credentials").select("*", { count: "exact", head: true }).in("print_status", ["PRINTED", "MAPPED"]),
-        supabase.from("passmark_guards").select("*", { count: "exact", head: true }).eq("is_active", true),
+        supabase.from("passmark_applications").select("*", { count: "exact", head: true }).eq("event_id", eventId).eq("status", "APPROVED"),
+        supabase.from("passmark_credentials").select("*", { count: "exact", head: true }).eq("event_id", eventId).in("print_status", ["PRINTED", "MAPPED"]),
+        supabase.from("passmark_guards").select("*", { count: "exact", head: true }).eq("event_id", eventId).eq("is_active", true),
       ])
       setStats({
         vendors: vendors || 0,
@@ -72,6 +74,7 @@ export default function AdminDashboardPage() {
       const { data: apps } = await supabase
         .from("passmark_applications")
         .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name )`)
+        .eq("event_id", eventId)
         .neq("status", "DRAFT")
         .order("updated_at", { ascending: false })
         .limit(10)
@@ -80,6 +83,7 @@ export default function AdminDashboardPage() {
       const { data: feed } = await supabase
         .from("passmark_activity_events")
         .select("*")
+        .eq("event_id", eventId)
         .order("created_at", { ascending: false })
         .limit(20)
       setActivity(feed || [])
@@ -87,7 +91,7 @@ export default function AdminDashboardPage() {
       setLoading(false)
     }
     load()
-  }, [supabase])
+  }, [supabase, eventId])
 
   if (loading) return <PageSkeleton label="Loading dashboard" />
 
@@ -102,7 +106,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Dashboard" description="Applications, passes and gate activity for this event." />
+      <PageHeader title="Dashboard" description={`Applications, passes and gate activity for ${eventName}.`} />
 
       <StatStrip stats={cards} />
 

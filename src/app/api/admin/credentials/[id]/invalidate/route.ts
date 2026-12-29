@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
+import { assertAdmin, createAdminClient } from "@/lib/supabase-admin"
 import { logActivity } from "@/lib/activity"
-import { sendPushToRole } from "@/lib/push"
+import { sendPushToStaff } from "@/lib/push"
 
 export const runtime = "nodejs"
 
@@ -9,7 +9,7 @@ export async function POST(
   request: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
-  const caller = await assertCaller(request.headers.get("Authorization"), "admin")
+  const caller = await assertAdmin(request.headers.get("Authorization"))
   if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
@@ -20,8 +20,9 @@ export async function POST(
 
   const { data: cred } = await supabase
     .from("passmark_credentials")
-    .select("id, event_id, is_active")
+    .select("id, event_id, is_active, events:passmark_events!inner ()")
     .eq("id", credentialId)
+    .eq("events.organizer_id", caller.organizerId)
     .single()
 
   if (!cred) return NextResponse.json({ error: "Credential not found" }, { status: 404 })
@@ -50,8 +51,8 @@ export async function POST(
     metadata: { reason },
   })
 
-  // Tell all active guards to refresh their cache so the revocation propagates fast.
-  await sendPushToRole("guard", {
+  // Tell this event's active guards to refresh their cache so the revocation propagates fast.
+  await sendPushToStaff("guard", cred.event_id, {
     title: "Credential revoked",
     body: "Sync now — at least one credential was revoked.",
     url: "/guard/zone",

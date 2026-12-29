@@ -23,7 +23,7 @@ export default function DashboardPage() {
       if (!user) return
 
       const [{ data: profileData }, { data: appsData }] = await Promise.all([
-        supabase.from('passmark_vendor_profiles').select('*').eq('id', user.id).single(),
+        supabase.from('passmark_vendor_profiles').select('*, events:passmark_events ( name, is_active )').eq('id', user.id).single(),
         supabase.from('passmark_applications').select('*').eq('user_id', user.id).order('updated_at', { ascending: false })
       ])
 
@@ -44,8 +44,11 @@ export default function DashboardPage() {
     return <div className="p-4 sm:p-8 max-w-6xl mx-auto"><PageSkeleton label="Loading dashboard" /></div>
   }
 
-  const submittedCount = applications.filter(a => a.status !== 'DRAFT').length
-  const savedCount = applications.filter(a => a.status === 'DRAFT').length
+  // Applications from earlier events stay listed but don't use up this event's slots.
+  const current = applications.filter(a => a.event_id === profile?.event_id)
+  const submittedCount = current.filter(a => a.status !== 'DRAFT').length
+  const savedCount = current.filter(a => a.status === 'DRAFT').length
+  const isOpen = !!profile?.events?.is_active
   const quota = profile?.quota || 0
   const remaining = Math.max(0, quota - submittedCount)
 
@@ -53,9 +56,9 @@ export default function DashboardPage() {
     <div className="p-4 sm:p-8 space-y-6 max-w-6xl mx-auto">
       <PageHeader
         title="Dashboard"
-        description="Manage your accreditation applications."
+        description={profile?.events ? `Your applications for ${profile.events.name}.` : "Manage your accreditation applications."}
         actions={
-          <Button onClick={() => router.push('/form/new')} disabled={remaining <= 0}>
+          <Button onClick={() => router.push('/form/new')} disabled={remaining <= 0 || !isOpen}>
             New application
           </Button>
         }
@@ -69,7 +72,13 @@ export default function DashboardPage() {
             { label: "Saved drafts", value: savedCount },
           ]}
         />
-        {remaining <= 0 && (
+        {!isOpen ? (
+          <p className="text-[14px] text-neutral-700">
+            {profile?.events
+              ? "This event is closed to new applications."
+              : "Your account isn't linked to an event yet. Contact your event organizer."}
+          </p>
+        ) : remaining <= 0 && (
           <p className="text-[14px] text-neutral-700">
             You have used all your application slots. Ask your event organizer for a higher quota.
           </p>
@@ -92,7 +101,7 @@ export default function DashboardPage() {
                 <tr>
                   <td colSpan={4} className="px-6 py-8 text-center text-neutral-600">
                     <p>No applications yet. Start by filling your first form.</p>
-                    {remaining > 0 && (
+                    {remaining > 0 && isOpen && (
                       <Link href="/form/new" className={buttonClass("secondary", "mt-4")}>Start an application</Link>
                     )}
                   </td>

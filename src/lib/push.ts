@@ -54,18 +54,22 @@ export async function sendPushToUser(userId: string, payload: PushPayload) {
   return { sent }
 }
 
-export async function sendPushToRole(
-  role: "admin" | "printer" | "guard",
+/** Notifies the active printers or guards of one event, never those of another client. */
+export async function sendPushToStaff(
+  role: "printer" | "guard",
+  eventId: string,
   payload: PushPayload
 ) {
   configure()
   if (!configured) return { sent: 0, reason: "vapid-not-set" }
   const admin = createAdminClient()
-  const table = role === "admin" ? "passmark_admins" : role === "printer" ? "passmark_printers" : "passmark_guards"
-  const { data: ids } = await admin.from(table).select("id")
-  if (!ids || ids.length === 0) return { sent: 0 }
+  const { data: ids } = await admin
+    .from(role === "printer" ? "passmark_printers" : "passmark_guards")
+    .select("id")
+    .eq("event_id", eventId)
+    .eq("is_active", true)
   let sent = 0
-  for (const r of ids) {
+  for (const r of ids ?? []) {
     const result = await sendPushToUser(r.id, payload)
     sent += result.sent
   }

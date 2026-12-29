@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
-import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
+import { setGuardZones } from "@/lib/accounts"
+import { assertAdmin, createAdminClient } from "@/lib/supabase-admin"
 
 export const runtime = "nodejs"
 
@@ -7,45 +8,28 @@ export async function PATCH(
   request: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
-  const caller = await assertCaller(request.headers.get("Authorization"), "admin")
+  const caller = await assertAdmin(request.headers.get("Authorization"))
   if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const { id } = await ctx.params
   const body = await request.json().catch(() => ({}))
   const admin = createAdminClient()
 
-  const updates: Record<string, unknown> = {}
-  if (typeof body?.is_active === "boolean") updates.is_active = body.is_active
-  if (typeof body?.event_id === "string" || body?.event_id === null) updates.event_id = body.event_id
+  const { data: guard } = await admin
+    .from("passmark_guards")
+    .select("id, event_id, events:passmark_events!inner ()")
+    .eq("id", id)
+    .eq("events.organizer_id", caller.organizerId)
+    .maybeSingle()
+  if (!guard) return NextResponse.json({ error: "Guard not found" }, { status: 404 })
 
-  if (Object.keys(updates).length > 0) {
-    const { error } = await admin.from("passmark_guards").update(updates).eq("id", id)
+  if (typeof body?.is_active === "boolean") {
+    const { error } = await admin.from("passmark_guards").update({ is_active: body.is_active }).eq("id", id)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   }
-
   if (Array.isArray(body?.zoneIds)) {
-    await admin.from("passmark_guard_zones").delete().eq("guard_id", id)
-    if (body.zoneIds.length > 0) {
-      await admin
-        .from("passmark_guard_zones")
-        .insert(body.zoneIds.map((zid: string) => ({ guard_id: id, zone_id: zid })))
-    }
+    const error = await setGuardZones(admin, id, guard.event_id, body.zoneIds)
+    if (error) return NextResponse.json({ error }, { status: 500 })
   }
-
-  return NextResponse.json({ success: true })
-}
-
-export async function DELETE(
-  request: NextRequest,
-  ctx: { params: Promise<{ id: string }> }
-) {
-  const caller = await assertCaller(request.headers.get("Authorization"), "admin")
-  if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-
-  const { id } = await ctx.params
-  const admin = createAdminClient()
-  await admin.from("passmark_guard_zones").delete().eq("guard_id", id)
-  await admin.from("passmark_guards").delete().eq("id", id)
-  await admin.auth.admin.deleteUser(id)
   return NextResponse.json({ success: true })
 }

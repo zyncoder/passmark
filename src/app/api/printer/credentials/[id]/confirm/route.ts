@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
+import { assertStaff, createAdminClient } from "@/lib/supabase-admin"
 import { parseSignedToken, verifySignature } from "@/lib/qr"
 import { logActivity } from "@/lib/activity"
 
@@ -9,8 +9,9 @@ export async function POST(
   request: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
-  const caller = await assertCaller(request.headers.get("Authorization"), "printer")
+  const caller = await assertStaff(request.headers.get("Authorization"), "printer")
   if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!caller.isActive) return NextResponse.json({ error: "This account is deactivated" }, { status: 403 })
 
   const { id } = await ctx.params
   const body = await request.json().catch(() => ({}))
@@ -24,6 +25,7 @@ export async function POST(
     .from("passmark_credentials")
     .select("id, event_id, application_id, qr_payload")
     .eq("id", id)
+    .eq("event_id", caller.eventId)
     .single()
   if (!cred) return NextResponse.json({ error: "Not found" }, { status: 404 })
 

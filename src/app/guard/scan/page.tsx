@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { CheckCircle2, XCircle, AlertCircle, RefreshCw } from "lucide-react"
+import { ApplicantPhoto } from "@/components/ApplicantPhoto"
 import { QrScanner } from "@/components/QrScanner"
 import {
   enqueueScan,
@@ -19,7 +20,7 @@ interface ScanResult {
   applicantName?: string
   org?: string
   designation?: string
-  photoUrl?: string | null
+  photoPath?: string | null
   reason?: string
   firstScannedAt?: string
 }
@@ -147,7 +148,7 @@ export default function GuardScanPage() {
             applicantName: cached.applicantName,
             org: cached.orgName ?? undefined,
             designation: cached.designation ?? undefined,
-            photoUrl: cached.photoUrl,
+            photoPath: cached.photoPath,
             reason: "Credential revoked",
           }
         } else if (!cached.zones.includes(activeZone.id)) {
@@ -157,7 +158,7 @@ export default function GuardScanPage() {
             applicantName: cached.applicantName,
             org: cached.orgName ?? undefined,
             designation: cached.designation ?? undefined,
-            photoUrl: cached.photoUrl,
+            photoPath: cached.photoPath,
             reason: `${activeZone.name} not in credential`,
           }
         } else {
@@ -169,7 +170,7 @@ export default function GuardScanPage() {
               applicantName: cached.applicantName,
               org: cached.orgName ?? undefined,
               designation: cached.designation ?? undefined,
-              photoUrl: cached.photoUrl,
+              photoPath: cached.photoPath,
               reason: "Already scanned",
               firstScannedAt: prior.scannedAt,
             }
@@ -180,7 +181,7 @@ export default function GuardScanPage() {
               applicantName: cached.applicantName,
               org: cached.orgName ?? undefined,
               designation: cached.designation ?? undefined,
-              photoUrl: cached.photoUrl,
+              photoPath: cached.photoPath,
             }
             await markScanned(cached.credentialId, activeZone.id)
           }
@@ -273,9 +274,12 @@ export default function GuardScanPage() {
         <div role="alert" className={`pointer-events-none fixed inset-0 z-50 ${flash} flex items-center justify-center`}>
           <div className="text-center px-6 max-w-sm">
             <div className="flex items-center justify-center gap-5 mb-5">
-              {result.photoUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={result.photoUrl} alt="Pass holder" className="w-32 h-40 rounded-2xl object-cover bg-black/20" />
+              {online && (
+                <ApplicantPhoto
+                  path={result.photoPath}
+                  alt="Pass holder"
+                  className="w-32 h-40 rounded-2xl object-cover bg-black/20"
+                />
               )}
               {result.outcome === "ALLOW" ? (
                 <CheckCircle2 className="w-20 h-20" aria-hidden />

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
+import { assertAdmin, createAdminClient } from "@/lib/supabase-admin"
 import { logActivity } from "@/lib/activity"
 import { emailVendorDecision } from "@/lib/decision-email"
 import { sendPushToUser } from "@/lib/push"
@@ -10,7 +10,7 @@ export async function POST(
   request: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
-  const caller = await assertCaller(request.headers.get("Authorization"), "admin")
+  const caller = await assertAdmin(request.headers.get("Authorization"))
   if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
@@ -25,8 +25,9 @@ export async function POST(
 
   const { data: app } = await supabase
     .from("passmark_applications")
-    .select("id, event_id, user_id, first_name, last_name")
+    .select("id, event_id, user_id, first_name, last_name, events:passmark_events!inner ()")
     .eq("id", applicationId)
+    .eq("events.organizer_id", caller.organizerId)
     .single()
 
   if (!app) return NextResponse.json({ error: "Application not found" }, { status: 404 })

@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js"
+import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 
 /**
  * Server-only Supabase client that bypasses RLS using the service role key.
@@ -17,29 +17,56 @@ export function createAdminClient() {
   })
 }
 
-/**
- * Verify the caller of a route handler is the user matching `requiredRole`.
- * Returns the user record on success or null on failure (caller should 401/403).
- */
-export async function assertCaller(
-  authHeader: string | null,
-  requiredRole: "admin" | "printer" | "guard" | "any"
-): Promise<{ userId: string; email: string | null } | null> {
-  if (!authHeader) return null
-  const token = authHeader.replace(/^Bearer\s+/i, "")
+interface Caller {
+  userId: string
+  email: string | null
+}
+
+async function getUser(authHeader: string | null): Promise<Caller | null> {
+  const token = authHeader?.replace(/^Bearer\s+/i, "")
   if (!token) return null
-  const admin = createAdminClient()
-  const { data: { user } } = await admin.auth.getUser(token)
+  const { data: { user } } = await createAdminClient().auth.getUser(token)
+  return user ? { userId: user.id, email: user.email ?? null } : null
+}
+
+/**
+ * The signed-in admin, or null (answer 401). The admin client bypasses row level
+ * security, so every query for an event's data must also be limited to
+ * `organizerId`, or one client could reach another client's data.
+ */
+export async function assertAdmin(authHeader: string | null) {
+  const user = await getUser(authHeader)
   if (!user) return null
+  const { data } = await createAdminClient()
+    .from("passmark_admins")
+    .select("organizer_id, is_owner")
+    .eq("id", user.userId)
+    .maybeSingle()
+  if (!data) return null
+  return { ...user, organizerId: data.organizer_id as string, isOwner: data.is_owner as boolean }
+}
 
-  if (requiredRole === "any") return { userId: user.id, email: user.email ?? null }
+/** The signed-in printer or guard, or null (answer 401). Check `isActive` and limit queries to `eventId`. */
+export async function assertStaff(authHeader: string | null, role: "printer" | "guard") {
+  const user = await getUser(authHeader)
+  if (!user) return null
+  const { data } = await createAdminClient()
+    .from(role === "printer" ? "passmark_printers" : "passmark_guards")
+    .select("event_id, is_active")
+    .eq("id", user.userId)
+    .maybeSingle()
+  if (!data) return null
+  return { ...user, eventId: data.event_id as string | null, isActive: data.is_active as boolean }
+}
 
-  const table =
-    requiredRole === "admin" ? "passmark_admins" :
-    requiredRole === "printer" ? "passmark_printers" :
-    "passmark_guards"
-
-  const { data: roleRow } = await admin.from(table).select("id").eq("id", user.id).maybeSingle()
-  if (!roleRow) return null
-  return { userId: user.id, email: user.email ?? null }
+/** Whether the event exists and belongs to this organizer. */
+export async function ownsEvent(admin: SupabaseClient, organizerId: string, eventId: unknown): Promise<boolean> {
+  if (typeof eventId !== "string") return false
+  const { data } = await admin
+    .from("passmark_events")
+    .select("id")
+    .eq("id", eventId)
+    .eq("organizer_id", organizerId)
+    .maybeSingle()
+  return !!data
 }

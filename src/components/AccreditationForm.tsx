@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Dialog } from "@/components/ui/dialog"
 import { createClient } from "@/utils/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { ApplicantPhoto } from "@/components/ApplicantPhoto"
 import { Badge, type BadgeStatus } from "@/components/ui/badge"
 import { PageHeader, PageSkeleton } from "@/components/ui/page"
 import { enqueuePending } from "@/lib/vendor-outbox"
@@ -49,8 +50,10 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const [showPrompt, setShowPrompt] = React.useState(false)
   const [zones, setZones] = React.useState<any[]>([])
+  // The event this application is for: the vendor's current one when it's new.
+  const [event, setEvent] = React.useState<{ id: string; name: string; is_active: boolean } | null>(null)
   const [photoFile, setPhotoFile] = React.useState<File | null>(null)
-  const [existingPhotoUrl, setExistingPhotoUrl] = React.useState<string | null>(null)
+  const [existingPhoto, setExistingPhoto] = React.useState<string | null>(null)
   const [photoError, setPhotoError] = React.useState<string | undefined>()
   const createdId = React.useRef<string | undefined>(undefined)
   const [wasQueued, setWasQueued] = React.useState(false)
@@ -63,14 +66,14 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
 
   React.useEffect(() => {
     async function init() {
-      // Load zones
-      const { data: zonesData } = await supabase.from('passmark_zones').select('*')
-      if (zonesData) setZones(zonesData)
+      const EVENT = 'events:passmark_events ( id, name, is_active )'
+      let currentEvent = null
 
       if (applicationId) {
         // Load application
-        const { data: appData } = await supabase.from('passmark_applications').select('*').eq('id', applicationId).single()
+        const { data: appData } = await supabase.from('passmark_applications').select(`*, ${EVENT}`).eq('id', applicationId).single()
         if (appData) {
+          currentEvent = appData.events
           setReview({ status: appData.status, remarks: appData.admin_remarks })
           setValue('firstName', appData.first_name || '')
           setValue('lastName', appData.last_name || '')
@@ -79,7 +82,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
           setValue('email', appData.email || '')
           setValue('idType', appData.id_type || '')
           setValue('idNumber', appData.id_number || '')
-          if (appData.photo_url) setExistingPhotoUrl(appData.photo_url)
+          if (appData.photo_path) setExistingPhoto(appData.photo_path)
 
           // Load app zones
           const { data: appZones } = await supabase.from('passmark_application_zones').select('zone_id').eq('application_id', applicationId)
@@ -87,6 +90,16 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
             setValue('zones', appZones.map((z: any) => z.zone_id))
           }
         }
+      } else {
+        const { data: { user } } = await supabase.auth.getUser()
+        const { data: profile } = await supabase.from('passmark_vendor_profiles').select(EVENT).eq('id', user?.id).single()
+        currentEvent = profile?.events
+      }
+
+      if (currentEvent) {
+        setEvent(currentEvent)
+        const { data: zonesData } = await supabase.from('passmark_zones').select('*').eq('event_id', currentEvent.id).order('name')
+        if (zonesData) setZones(zonesData)
       }
       setIsLoading(false)
     }
@@ -103,7 +116,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
     if (!data.idType) missing.push(["idType", "Choose an ID type."])
     if (!data.idNumber) missing.push(["idNumber", "Enter the ID card number."])
     if (!data.tcAccepted) missing.push(["tcAccepted", "Accept the Terms and Conditions to submit."])
-    const photoMissing = !photoFile && !existingPhotoUrl
+    const photoMissing = !photoFile && !existingPhoto
 
     missing.forEach(([field, message]) => setError(field, { message }))
     setPhotoError(photoMissing ? "Add a photo of the applicant." : undefined)
@@ -117,14 +130,10 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
 
   const saveApplication = async (data: FormValues, status: 'DRAFT' | 'SUBMITTED') => {
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return null
-
-    // Get active event
-    const { data: eventData } = await supabase.from('passmark_events').select('id').eq('is_active', true).single()
-    const eventId = eventData?.id
+    if (!user || !event) return null
 
     const appPayload = {
-      event_id: eventId,
+      event_id: event.id,
       user_id: user.id,
       status,
       first_name: data.firstName || null,
@@ -156,22 +165,23 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
 
     // Save Zones
     if (existingId) {
-      await supabase.from('passmark_application_zones').delete().eq('application_id', savedAppId)
+      const { error } = await supabase.from('passmark_application_zones').delete().eq('application_id', savedAppId)
+      if (error) throw error
     }
     if (data.zones && data.zones.length > 0) {
       const zoneInserts = data.zones.map(z => ({ application_id: savedAppId, zone_id: z }))
-      await supabase.from('passmark_application_zones').insert(zoneInserts)
+      const { error } = await supabase.from('passmark_application_zones').insert(zoneInserts)
+      if (error) throw new Error('The access zones could not be saved. Reload the page and try again.')
     }
 
     if (photoFile) {
       const ext = photoFile.type === 'image/png' ? 'png' : 'jpg'
-      const filePath = `${eventId}/${savedAppId}/photo.${ext}`
+      const filePath = `${event.id}/${savedAppId}/photo.${ext}`
       const { error: uploadError } = await supabase.storage.from('application-photos').upload(filePath, photoFile, { upsert: true })
       
-      const { data: urlData } = supabase.storage.from('application-photos').getPublicUrl(filePath)
       const { error: photoError } = uploadError
         ? { error: uploadError }
-        : await supabase.from('passmark_applications').update({ photo_url: urlData.publicUrl, photo_path: filePath }).eq('id', savedAppId)
+        : await supabase.from('passmark_applications').update({ photo_path: filePath }).eq('id', savedAppId)
       if (photoError) {
         console.error('Photo upload failed', photoError.message)
         throw new Error('The photo could not be uploaded. The other details are saved, so try again.')
@@ -244,7 +254,7 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
       reset()
       createdId.current = undefined
       setPhotoFile(null)
-      setExistingPhotoUrl(null)
+      setExistingPhoto(null)
       setIsSubmitting(false)
       router.push("/form/new")
       router.refresh()
@@ -258,12 +268,26 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
 
   if (isLoading) return <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8"><PageSkeleton label="Loading form" /></div>
 
+  if (!isReadOnly && !event?.is_active) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+        <PageHeader
+          title={event ? "This event is closed" : "No event yet"}
+          description={event
+            ? `${event.name} is no longer taking applications. Contact your event organizer if you still need a pass.`
+            : "Your account isn't linked to an event. Contact your event organizer."}
+          actions={<Button variant="secondary" onClick={() => router.push("/dashboard")}>Back to dashboard</Button>}
+        />
+      </div>
+    )
+  }
+
   return (
     <>
     <div className="max-w-3xl mx-auto space-y-8 px-4 py-6 sm:py-8">
       <PageHeader
         title={isReadOnly ? "View application" : applicationId ? "Edit application" : "New application"}
-        description={applicationId && `Ref: ${applicationId.split('-')[0].toUpperCase()}`}
+        description={[event?.name, applicationId && `Ref: ${applicationId.split('-')[0].toUpperCase()}`].filter(Boolean).join(' · ')}
         badge={review && <Badge status={review.status} />}
       />
 
@@ -345,14 +369,20 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
           <h2 className="text-[18px] font-semibold text-neutral-900">Applicant Photo</h2>
           <Card>
             <CardContent className="p-6">
-              {existingPhotoUrl && !photoFile ? (
+              {existingPhoto && !photoFile ? (
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-32 h-40 bg-neutral-100 border border-neutral-300 rounded-lg overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={existingPhotoUrl} alt="Applicant" className="w-full h-full object-cover" />
+                    <ApplicantPhoto
+                      path={existingPhoto}
+                      alt="Applicant"
+                      className="w-full h-full object-cover"
+                      fallback={(message) => (
+                        <p className="flex items-center justify-center text-center p-2 w-full h-full text-neutral-600 text-[13px]">{message}</p>
+                      )}
+                    />
                   </div>
                   {!isReadOnly && (
-                    <Button variant="secondary" onClick={() => setExistingPhotoUrl(null)}>Change photo</Button>
+                    <Button variant="secondary" onClick={() => setExistingPhoto(null)}>Change photo</Button>
                   )}
                 </div>
               ) : isReadOnly ? (

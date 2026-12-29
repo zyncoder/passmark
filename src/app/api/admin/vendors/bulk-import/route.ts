@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { randomUUID } from "node:crypto"
-import { assertCaller, createAdminClient } from "@/lib/supabase-admin"
+import { addAccount, type AddedAccount } from "@/lib/accounts"
+import { assertAdmin, createAdminClient, ownsEvent } from "@/lib/supabase-admin"
 import { isValidEmail, sendEmails, welcomeEmail } from "@/lib/email"
-import { generateTempPassword } from "@/lib/temp-password"
 
 export const runtime = "nodejs"
 
@@ -15,7 +15,7 @@ interface VendorRow {
 }
 
 export async function POST(request: NextRequest) {
-  const caller = await assertCaller(request.headers.get("Authorization"), "admin")
+  const caller = await assertAdmin(request.headers.get("Authorization"))
   if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
@@ -29,13 +29,11 @@ export async function POST(request: NextRequest) {
   }
 
   const admin = createAdminClient()
-  const { data: activeEvent } = await admin
-    .from("passmark_events")
-    .select("id")
-    .eq("is_active", true)
-    .maybeSingle()
+  if (!(await ownsEvent(admin, caller.organizerId, body?.eventId))) {
+    return NextResponse.json({ error: "Event not found" }, { status: 404 })
+  }
 
-  const results: Array<{ email: string; status: "created" | "exists" | "error"; reason?: string; tempPassword?: string }> = []
+  const results: Array<{ email: string; status: AddedAccount["status"]; reason?: string; tempPassword?: string }> = []
 
   for (const row of rows) {
     const email = (row.email ?? "").trim().toLowerCase()
@@ -45,45 +43,19 @@ export async function POST(request: NextRequest) {
       continue
     }
 
-    const tempPassword = generateTempPassword()
-    const { data: created, error: createErr } = await admin.auth.admin.createUser({
+    const account = await addAccount(admin, {
+      role: "vendor",
       email,
-      password: tempPassword,
-      email_confirm: true,
+      eventId: body.eventId,
+      organizerId: caller.organizerId,
+      values: { org_name: org, quota: row.quota ?? 5, ...(row.designation ? { designation: row.designation } : {}) },
     })
-
-    if (createErr) {
-      if (createErr.message?.includes("already been registered")) {
-        results.push({ email, status: "exists" })
-      } else {
-        results.push({ email, status: "error", reason: createErr.message })
-      }
-      continue
-    }
-
-    if (!created.user) {
-      results.push({ email, status: "error", reason: "create returned no user" })
-      continue
-    }
-
-    const { error: profileErr } = await admin.from("passmark_vendor_profiles").insert({
-      id: created.user.id,
-      username: email,
-      org_name: org,
-      designation: row.designation ?? null,
-      quota: row.quota ?? 5,
-      event_id: activeEvent?.id ?? null,
-      is_active: true,
-      is_registered: false,
+    results.push({
+      email,
+      status: account.status,
+      ...("reason" in account ? { reason: account.reason } : {}),
+      ...("tempPassword" in account ? { tempPassword: account.tempPassword } : {}),
     })
-
-    if (profileErr) {
-      await admin.auth.admin.deleteUser(created.user.id)
-      results.push({ email, status: "error", reason: profileErr.message })
-      continue
-    }
-
-    results.push({ email, status: "created", tempPassword })
   }
 
   const invited = results.filter((r) => r.status === "created")
@@ -100,6 +72,7 @@ export async function POST(request: NextRequest) {
     success: true,
     counts: {
       created: results.filter((r) => r.status === "created").length,
+      moved: results.filter((r) => r.status === "moved").length,
       exists: results.filter((r) => r.status === "exists").length,
       error: results.filter((r) => r.status === "error").length,
     },

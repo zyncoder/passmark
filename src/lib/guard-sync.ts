@@ -39,7 +39,7 @@ export async function pullCredentialSync(): Promise<SyncResult> {
     applicationId: string
     applicantName: string
     designation: string | null
-    photoUrl: string | null
+    photoPath: string | null
     orgName: string | null
     zones: string[]
     serialNumber: string | null
@@ -51,7 +51,7 @@ export async function pullCredentialSync(): Promise<SyncResult> {
     applicationId: c.applicationId,
     applicantName: c.applicantName,
     designation: c.designation,
-    photoUrl: c.photoUrl,
+    photoPath: c.photoPath,
     orgName: c.orgName,
     zones: c.zones ?? [],
     serialNumber: c.serialNumber,
@@ -69,6 +69,10 @@ export async function pullCredentialSync(): Promise<SyncResult> {
   await setMeta("event_id", payload.eventId)
   await setMeta("assigned_zones", payload.assignedZones ?? [])
   await setMeta("synced_at", payload.syncedAt)
+  // The guard may have been moved to another event or taken off this zone.
+  const activeZone = await getMeta<string>("active_zone_id")
+  const assigned: Array<{ id: string }> = payload.assignedZones ?? []
+  if (activeZone && !assigned.some((z) => z.id === activeZone)) await setMeta("active_zone_id", null)
 
   return {
     ok: true,
