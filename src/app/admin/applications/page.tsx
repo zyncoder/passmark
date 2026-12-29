@@ -34,7 +34,7 @@ export default function AdminApplicationsPage() {
       const rows = await fetchAll<any>(() =>
         supabase
           .from("passmark_applications")
-          .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name )`)
+          .select(`*, vendor_profiles:passmark_vendor_profiles ( org_name ), application_zones:passmark_application_zones ( zones:passmark_zones ( name ) )`)
           .eq("event_id", eventId)
           .neq("status", "DRAFT")
       )
@@ -99,14 +99,18 @@ export default function AdminApplicationsPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session?.access_token}`,
         },
-        body: JSON.stringify({ ids: Array.from(selected) }),
+        body: JSON.stringify({
+          applications: applications
+            .filter((a) => selected.has(a.id))
+            .map((a) => ({ id: a.id, submittedAt: a.submitted_at })),
+        }),
       })
       const result = await res.json()
       if (!res.ok) throw new Error(result.error || "Bulk approve failed")
-      const failures = result.results.filter((r: any) => r.error).length
+      const failures = selected.size - result.results.filter((r: any) => r.credentialId).length
       addToast(
-        `Approved ${result.processed - failures} of ${selected.size}` +
-          (failures ? ` (${failures} failed)` : "") +
+        `Approved ${selected.size - failures} of ${selected.size}` +
+          (failures ? `. ${failures} could not be approved: open them to review again.` : "") +
           (result.emailsUnsent ? `. ${result.emailsUnsent} vendor emails were not sent.` : ""),
         failures || result.emailsUnsent ? "error" : "success"
       )
@@ -215,6 +219,7 @@ export default function AdminApplicationsPage() {
                 </th>
                 <th className="px-4 lg:px-6 py-3.5 font-medium">Applicant</th>
                 <th className="px-4 lg:px-6 py-3.5 font-medium">Organisation</th>
+                <th className="px-4 lg:px-6 py-3.5 font-medium">Zones</th>
                 <th className="px-4 lg:px-6 py-3.5 font-medium">Date</th>
                 <th className="px-4 lg:px-6 py-3.5 font-medium">Status</th>
                 <th className="px-4 lg:px-6 py-3.5 font-medium text-right">Action</th>
@@ -241,6 +246,9 @@ export default function AdminApplicationsPage() {
                     <td data-label="Organisation" className="px-4 lg:px-6 py-3.5 text-neutral-600">
                       {app.vendor_profiles?.org_name}
                     </td>
+                    <td data-label="Zones" className="px-4 lg:px-6 py-3.5 text-neutral-600 lg:whitespace-normal lg:max-w-[220px]">
+                      {app.application_zones.map((z: any) => z.zones?.name).filter(Boolean).sort().join(", ") || "None"}
+                    </td>
                     <td data-label="Date" className="px-4 lg:px-6 py-3.5 text-neutral-600">
                       {formatDate(app.updated_at)}
                     </td>
@@ -260,7 +268,7 @@ export default function AdminApplicationsPage() {
               })}
               {filteredApps.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-neutral-500">
+                  <td colSpan={7} className="px-6 py-8 text-center text-neutral-500">
                     <p>{applications.length === 0 ? "No applications submitted yet." : "No applications match your filters."}</p>
                     {applications.length > 0 && (
                       <Button

@@ -65,6 +65,8 @@ export default function AdminApplicationReviewPage({
         .from("passmark_credentials")
         .select("id, qr_data_url, print_status, serial_number, is_active")
         .eq("application_id", appId)
+        .order("created_at", { ascending: false })
+        .limit(1)
         .maybeSingle()
       setCredential(credData)
     }
@@ -96,8 +98,7 @@ export default function AdminApplicationReviewPage({
           ? `/api/admin/applications/${appId}/reject`
           : `/api/admin/applications/${appId}/request-info`
 
-      const body =
-        decision === "approve" ? undefined : JSON.stringify({ remarks })
+      const body = JSON.stringify(decision === "approve" ? { submittedAt: app.submitted_at } : { remarks })
 
       const res = await fetch(url, { method: "POST", headers, body })
       const result = await res.json()
@@ -248,7 +249,7 @@ export default function AdminApplicationReviewPage({
                 <Button
                   className="w-full"
                   onClick={() => decide("approve")}
-                  disabled={isUpdating || app.status === "APPROVED"}
+                  disabled={isUpdating || ["APPROVED", "DRAFT"].includes(app.status)}
                 >
                   Approve
                 </Button>
@@ -256,7 +257,7 @@ export default function AdminApplicationReviewPage({
                   variant="danger"
                   className="w-full"
                   onClick={() => decide("reject")}
-                  disabled={isUpdating || app.status === "REJECTED"}
+                  disabled={isUpdating || ["REJECTED", "DRAFT"].includes(app.status)}
                 >
                   Reject
                 </Button>
@@ -265,10 +266,16 @@ export default function AdminApplicationReviewPage({
                 variant="secondary"
                 className="w-full"
                 onClick={() => decide("request-info")}
-                disabled={isUpdating}
+                disabled={isUpdating || app.status === "DRAFT"}
               >
                 Request more information
               </Button>
+              {app.status === "DRAFT" && (
+                <p className="text-[13px] text-neutral-600">The vendor is editing this application. You can decide once it is submitted again.</p>
+              )}
+              {app.status === "APPROVED" && credential?.is_active && (
+                <p className="text-[13px] text-neutral-600">Rejecting or requesting information cancels this person&apos;s pass. Approving again issues a new one to print.</p>
+              )}
             </CardContent>
           </Card>
         </div>

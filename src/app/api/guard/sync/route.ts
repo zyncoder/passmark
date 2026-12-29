@@ -31,11 +31,12 @@ export async function GET(request: NextRequest) {
           .from("passmark_credentials")
           .select(`
             id, event_id, application_id, serial_number, is_active,
-            applications:passmark_applications ( first_name, last_name, designation, photo_path, vendor_profiles:passmark_vendor_profiles ( org_name ) ),
+            applications:passmark_applications!inner ( first_name, last_name, designation, photo_path, vendor_profiles:passmark_vendor_profiles ( org_name ) ),
             credential_zones:passmark_credential_zones ( zone_id )
           `)
           .eq("event_id", eventId)
           .eq("is_active", true)
+          .eq("applications.status", "APPROVED")
       ),
     ])
     if (assigned.error || all.error) throw new Error((assigned.error ?? all.error)!.message)

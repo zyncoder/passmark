@@ -61,7 +61,7 @@ export async function addAccount(
     .eq("username", email)
     .maybeSingle()
   const current = existing?.events as unknown as { name: string; is_active: boolean; organizer_id: string } | null
-  if (!existing || (current && current.organizer_id !== organizerId)) {
+  if (!existing || current?.organizer_id !== organizerId) {
     return { status: "error", reason: EMAIL_TAKEN }
   }
   if (existing.event_id === eventId) {

@@ -135,6 +135,12 @@ declare
     'tc_accepted', 'is_registered'
   ];
 begin
+  -- Not even an admin: pointing a profile at another account or event would let
+  -- them act as a vendor there.
+  if auth.uid() is not null
+     and (new.id, new.username, new.event_id) is distinct from (old.id, old.username, old.event_id) then
+    raise exception 'This account can not be changed to another person or event.' using errcode = '42501';
+  end if;
   if public.passmark_is_unrestricted_caller(old.event_id) then
     return new;
   end if;
@@ -161,7 +167,9 @@ begin
     end if;
   end if;
 
-  if public.passmark_is_unrestricted_caller(case when tg_op = 'UPDATE' then old.event_id else new.event_id end) then
+  -- Only the server decides applications. Anyone signed in is held to the
+  -- vendor rules, including an admin who also has a vendor account.
+  if auth.uid() is null then
     return new;
   end if;
 
@@ -174,7 +182,7 @@ begin
       raise exception 'Only an organizer can decide an application.' using errcode = '42501';
     end if;
   else
-    if new.event_id is distinct from old.event_id then
+    if (new.id, new.event_id) is distinct from (old.id, old.event_id) then
       raise exception 'An application can not be moved to another event.' using errcode = '42501';
     end if;
     -- Reopening a decided application would hand the slot back while its pass
@@ -188,6 +196,11 @@ begin
     if old.status::text = 'SUBMITTED'
        and not exists (select 1 from public.passmark_events e where e.id = old.event_id and e.is_active) then
       raise exception 'This event is closed, so submitted applications can no longer be changed.'
+        using errcode = '42501';
+    end if;
+    -- Nothing may change while an organizer could be reviewing it.
+    if old.status::text = 'SUBMITTED' and new.status::text = 'SUBMITTED' then
+      raise exception 'This application is submitted. Move it back to draft to change it.'
         using errcode = '42501';
     end if;
     if (new.admin_remarks, new.decided_at, new.decided_by)
@@ -219,6 +232,12 @@ begin
       raise exception 'You have used all your application slots. Ask your event organizer for a higher quota.'
         using errcode = 'P0001';
     end if;
+    -- Identifies the version an organizer reviews, so vendors can't choose it.
+    new.submitted_at := clock_timestamp();
+  elsif tg_op = 'UPDATE' then
+    new.submitted_at := old.submitted_at;
+  else
+    new.submitted_at := null;
   end if;
 
   return new;
@@ -232,10 +251,7 @@ alter table public.passmark_applications drop column photo_url;
 create or replace function public.passmark_protect_application_photo() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  -- On insert the event in the row is still whatever the client sent, so it
-  -- can't be used to decide who the caller is.
-  if auth.uid() is null
-     or (tg_op = 'UPDATE' and public.passmark_is_unrestricted_caller(old.event_id)) then
+  if auth.uid() is null then
     return new;
   end if;
   if new.photo_path is null
@@ -253,6 +269,69 @@ end;
 $$;
 
 drop function public.passmark_is_unrestricted_caller();
+
+-- ── Approving, and taking an approval back ─────────────────────────────────
+
+create unique index passmark_credentials_one_active_idx
+  on public.passmark_credentials (application_id) where is_active;
+
+create function public.passmark_revoke_pass_with_approval() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.passmark_credentials
+    set is_active = false, invalidated_at = now(), invalidation_reason = 'Approval withdrawn'
+    where application_id = new.id and is_active;
+  return null;
+end;
+$$;
+create trigger passmark_revoke_pass_with_approval
+  after update of status on public.passmark_applications
+  for each row when (old.status = 'APPROVED' and new.status is distinct from 'APPROVED')
+  execute function public.passmark_revoke_pass_with_approval();
+
+-- Approves exactly the version the organizer reviewed and issues its pass, or
+-- does nothing. Server only: it doesn't check who p_admin is.
+create function public.passmark_approve_application(
+  p_application uuid, p_submitted_at timestamptz, p_admin uuid, p_photo_path text,
+  p_credential uuid, p_qr_payload text, p_qr_signature text, p_qr_data_url text
+) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  app public.passmark_applications;
+begin
+  select * into app from public.passmark_applications where id = p_application for update;
+  if app.status = 'APPROVED' then
+    raise exception 'This application is already approved.';
+  end if;
+  if app.id is null or app.event_id is null or p_submitted_at is null
+     or app.status not in ('SUBMITTED', 'UNDER_REVIEW', 'REJECTED')
+     or app.submitted_at is distinct from p_submitted_at then
+    raise exception 'This application changed after you opened it. Reload the page and review it again.';
+  end if;
+  -- Upload links made while it was a draft keep working for a while.
+  if app.photo_path not like 'approved/%' and exists (
+    select 1 from storage.objects o
+    where o.bucket_id = 'application-photos' and o.name = app.photo_path
+      and greatest(o.created_at, o.updated_at) > app.submitted_at
+  ) then
+    raise exception 'The photo was replaced after this was submitted. Request more information so the vendor submits it again.';
+  end if;
+
+  update public.passmark_applications
+    set status = 'APPROVED', admin_remarks = null, decided_at = now(), decided_by = p_admin,
+        updated_at = now(), photo_path = coalesce(p_photo_path, photo_path)
+    where id = app.id;
+  insert into public.passmark_credentials
+    (id, event_id, application_id, qr_payload, qr_signature, qr_data_url, print_status, is_active)
+    values (p_credential, app.event_id, app.id, p_qr_payload, p_qr_signature, p_qr_data_url, 'PENDING', true);
+  insert into public.passmark_credential_zones (credential_id, zone_id)
+    select p_credential, zone_id from public.passmark_application_zones where application_id = app.id;
+end;
+$$;
+revoke execute on function public.passmark_approve_application(uuid, timestamptz, uuid, text, uuid, text, text, text)
+  from public, anon, authenticated;
+grant execute on function public.passmark_approve_application(uuid, timestamptz, uuid, text, uuid, text, text, text)
+  to service_role;
 
 -- Only signed-in users need these; anonymous visitors match no policy below.
 revoke execute on function
@@ -346,11 +425,11 @@ create policy vendor_adds_application_zone on public.passmark_application_zones 
   with check (exists (select 1 from public.passmark_applications a
                       join public.passmark_zones z on z.event_id = a.event_id
                       where a.id = application_id and z.id = zone_id
-                        and a.user_id = auth.uid() and a.status::text in ('DRAFT', 'SUBMITTED')));
+                        and a.user_id = auth.uid() and a.status = 'DRAFT'));
 create policy vendor_removes_application_zone on public.passmark_application_zones for delete to authenticated
   using (exists (select 1 from public.passmark_applications a
                  where a.id = application_id and a.user_id = auth.uid()
-                   and a.status::text in ('DRAFT', 'SUBMITTED')));
+                   and a.status = 'DRAFT'));
 create policy admin_reads_application_zones on public.passmark_application_zones for select to authenticated
   using (exists (select 1 from public.passmark_applications a
                  where a.id = application_id and a.event_id in (select public.passmark_admin_events())));
@@ -397,3 +476,23 @@ update storage.buckets set public = false where id = 'application-photos';
 drop policy if exists passmark_public_read_photos on storage.objects;
 create policy passmark_read_photos on storage.objects for select to authenticated
   using (bucket_id = 'application-photos' and public.passmark_can_view_photo(name));
+
+-- Photos are frozen with the rest of the application once it is submitted.
+drop policy if exists passmark_vendor_upload_own_photos on storage.objects;
+drop policy if exists passmark_vendor_update_own_photos on storage.objects;
+create policy passmark_vendor_upload_own_photos on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'application-photos'
+    and objects.name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}/photo\.(jpg|jpeg|png|webp)$'
+    and exists (select 1 from public.passmark_applications a
+                where a.id::text = split_part(objects.name, '/', 2)
+                  and a.user_id = auth.uid() and a.status = 'DRAFT')
+  );
+create policy passmark_vendor_update_own_photos on storage.objects for update to authenticated
+  using (
+    bucket_id = 'application-photos'
+    and objects.name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}/photo\.(jpg|jpeg|png|webp)$'
+    and exists (select 1 from public.passmark_applications a
+                where a.id::text = split_part(objects.name, '/', 2)
+                  and a.user_id = auth.uid() and a.status = 'DRAFT')
+  );

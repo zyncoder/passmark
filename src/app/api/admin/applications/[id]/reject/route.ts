@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { assertAdmin, createAdminClient } from "@/lib/supabase-admin"
 import { logActivity } from "@/lib/activity"
 import { emailVendorDecision } from "@/lib/decision-email"
-import { sendPushToUser } from "@/lib/push"
+import { sendPushToStaff, sendPushToUser } from "@/lib/push"
 
 export const runtime = "nodejs"
 
@@ -25,13 +25,17 @@ export async function POST(
 
   const { data: app } = await supabase
     .from("passmark_applications")
-    .select("id, event_id, user_id, first_name, last_name, events:passmark_events!inner ()")
+    .select("id, event_id, user_id, status, first_name, last_name, events:passmark_events!inner ()")
     .eq("id", applicationId)
     .eq("events.organizer_id", caller.organizerId)
     .single()
 
   if (!app) return NextResponse.json({ error: "Application not found" }, { status: 404 })
+  if (app.status === "DRAFT") {
+    return NextResponse.json({ error: "The vendor is editing this application. Wait until it is submitted again." }, { status: 409 })
+  }
 
+  // If it was approved, the database revokes the pass in the same step.
   const { error } = await supabase
     .from("passmark_applications")
     .update({
@@ -60,6 +64,14 @@ export async function POST(
       title: "Application rejected",
       body: remarks.length > 120 ? `${remarks.slice(0, 117)}...` : remarks,
       url: "/dashboard",
+    })
+  }
+
+  if (app.status === "APPROVED") {
+    await sendPushToStaff("guard", app.event_id, {
+      title: "Credential revoked",
+      body: "Sync now — at least one credential was revoked.",
+      url: "/guard/zone",
     })
   }
 
