@@ -19,6 +19,7 @@ import { Badge, type BadgeStatus } from "@/components/ui/badge"
 import { PageHeader, PageSkeleton } from "@/components/ui/page"
 import { enqueuePending } from "@/lib/vendor-outbox"
 import { idTypeOptions } from "@/lib/utils"
+import { shrinkImage } from "@/lib/shrink-image"
 
 // The schema is flexible enough to allow saving partial drafts
 const formSchema = z.object({
@@ -175,9 +176,11 @@ export function AccreditationForm({ applicationId, isReadOnly = false }: Props) 
     }
 
     if (photoFile) {
-      const ext = photoFile.type === 'image/png' ? 'png' : 'jpg'
+      // Guards download every photo before the event, so keep them small.
+      const photo = await shrinkImage(photoFile, 1000).catch(() => photoFile)
+      const ext = photo.type === 'image/png' ? 'png' : 'jpg'
       const filePath = `${event.id}/${savedAppId}/photo.${ext}`
-      const { error: uploadError } = await supabase.storage.from('application-photos').upload(filePath, photoFile, { upsert: true })
+      const { error: uploadError } = await supabase.storage.from('application-photos').upload(filePath, photo, { upsert: true })
       
       const { error: photoError } = uploadError
         ? { error: uploadError }

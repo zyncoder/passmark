@@ -16,6 +16,7 @@ export default function GuardZonePage() {
   const [zones, setZones] = React.useState<AssignedZone[]>([])
   const [activeZoneId, setActiveZoneId] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
+  const [photos, setPhotos] = React.useState<{ saved: number; total: number } | null>(null)
   const [synced, setSynced] = React.useState<number | null>(null)
 
   const load = React.useCallback(async () => {
@@ -32,7 +33,7 @@ export default function GuardZonePage() {
 
   const sync = async () => {
     setBusy(true)
-    const result = await pullCredentialSync()
+    const result = await pullCredentialSync((saved, total) => setPhotos({ saved, total }))
     if (!result.ok) {
       addToast(result.reason ?? "Sync failed", "error")
     } else {
@@ -67,6 +68,11 @@ export default function GuardZonePage() {
               <p className="text-[14px] font-semibold">
                 {synced ? new Date(synced).toLocaleTimeString("en-GB") : "Never"}
               </p>
+              {photos && photos.total > 0 && (
+                <p className="text-[13px] text-neutral-600 tabular-nums">
+                  {photos.saved} of {photos.total} photos saved on this phone
+                </p>
+              )}
             </div>
             <Button onClick={sync} disabled={busy}>
               {busy ? "Syncing..." : "Sync now"}

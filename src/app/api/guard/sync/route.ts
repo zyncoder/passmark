@@ -9,6 +9,7 @@ export const runtime = "nodejs"
  *   - eventId        — the event the guard is bound to
  *   - assignedZones  — zones this guard can validate
  *   - credentials    — all active credentials in this event with the zones they grant
+ *   - revoked        — cancelled ones, so the guard is told why a pass is refused
  *
  * The Guard app caches this in IndexedDB and uses it for offline lookups.
  */
@@ -21,9 +22,9 @@ export async function GET(request: NextRequest) {
 
   const admin = createAdminClient()
 
-  let credentials, assignedZones, zones
+  let credentials, assignedZones, zones, revoked
   try {
-    const [assigned, all, passes] = await Promise.all([
+    const [assigned, all, passes, cancelled] = await Promise.all([
       admin.from("passmark_guard_zones").select("zone_id, zones:passmark_zones!inner ( name )").eq("guard_id", caller.userId).eq("zones.event_id", eventId),
       admin.from("passmark_zones").select("id, name").eq("event_id", eventId),
       fetchAll<any>(() =>
@@ -38,11 +39,19 @@ export async function GET(request: NextRequest) {
           .eq("is_active", true)
           .eq("applications.status", "APPROVED")
       ),
+      fetchAll<any>(() =>
+        admin
+          .from("passmark_credentials")
+          .select("id, application_id, applications:passmark_applications ( first_name, last_name )")
+          .eq("event_id", eventId)
+          .eq("is_active", false)
+      ),
     ])
     if (assigned.error || all.error) throw new Error((assigned.error ?? all.error)!.message)
     assignedZones = assigned.data
     zones = all.data
     credentials = passes
+    revoked = cancelled
   } catch (e) {
     // A partial list would turn away people with valid passes. Failing instead
     // leaves the guard's phone on its last complete list.
@@ -75,6 +84,11 @@ export async function GET(request: NextRequest) {
       eventId,
     })),
     credentials: out,
+    revoked: revoked.map((c: any) => ({
+      credentialId: c.id,
+      applicationId: c.application_id,
+      applicantName: `${c.applications?.first_name ?? ""} ${c.applications?.last_name ?? ""}`.trim(),
+    })),
     syncedAt: new Date().toISOString(),
   })
 }

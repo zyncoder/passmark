@@ -10,6 +10,7 @@ import {
   setMeta,
   type CachedCredential,
 } from "./guard-db"
+import { savePhotos } from "./guard-photos"
 
 export interface SyncResult {
   ok: boolean
@@ -19,7 +20,8 @@ export interface SyncResult {
   assignedZones?: Array<{ id: string; name: string }>
 }
 
-export async function pullCredentialSync(): Promise<SyncResult> {
+/** Photos keep downloading after this returns; `onPhotos` reports how far along they are. */
+export async function pullCredentialSync(onPhotos?: (saved: number, total: number) => void): Promise<SyncResult> {
   const supabase = createClient()
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) return { ok: false, reason: "Not signed in" }
@@ -58,7 +60,20 @@ export async function pullCredentialSync(): Promise<SyncResult> {
     isActive: c.isActive,
     syncedAt: Date.now(),
   }))
-  await replaceCredentials(cached)
+  const revoked: CachedCredential[] = (payload.revoked ?? []).map(
+    (c: { credentialId: string; applicationId: string; applicantName: string }) => ({
+      ...c,
+      eventId: payload.eventId,
+      designation: null,
+      photoPath: null,
+      orgName: null,
+      zones: [],
+      serialNumber: null,
+      isActive: false,
+      syncedAt: Date.now(),
+    })
+  )
+  await replaceCredentials([...cached, ...revoked])
   await replaceZones(
     (payload.zones ?? []).map((z: { id: string; name: string }) => ({
       id: z.id,
@@ -73,6 +88,8 @@ export async function pullCredentialSync(): Promise<SyncResult> {
   const activeZone = await getMeta<string>("active_zone_id")
   const assigned: Array<{ id: string }> = payload.assignedZones ?? []
   if (activeZone && !assigned.some((z) => z.id === activeZone)) await setMeta("active_zone_id", null)
+
+  savePhotos(cached.flatMap((c) => c.photoPath ?? []), onPhotos).catch(() => {})
 
   return {
     ok: true,

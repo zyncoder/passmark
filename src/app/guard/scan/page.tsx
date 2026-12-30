@@ -13,6 +13,7 @@ import {
   markScanned,
   type ScanOutcome,
 } from "@/lib/guard-db"
+import { getSavedPhoto } from "@/lib/guard-photos"
 import { flushScanOutbox, pullCredentialSync, requestBackgroundSync } from "@/lib/guard-sync"
 
 interface ScanResult {
@@ -21,6 +22,8 @@ interface ScanResult {
   org?: string
   designation?: string
   photoPath?: string | null
+  /** The copy saved on this phone. */
+  photoUrl?: string
   reason?: string
   firstScannedAt?: string
 }
@@ -77,6 +80,12 @@ export default function GuardScanPage() {
   const [online, setOnline] = React.useState(true)
   const [busy, setBusy] = React.useState(false)
   const cooldownRef = React.useRef(false)
+  const hideTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  const photoUrl = result?.photoUrl
+  React.useEffect(() => {
+    if (photoUrl) return () => URL.revokeObjectURL(photoUrl)
+  }, [photoUrl])
 
   React.useEffect(() => {
     const update = () => setOnline(navigator.onLine)
@@ -149,7 +158,7 @@ export default function GuardScanPage() {
             org: cached.orgName ?? undefined,
             designation: cached.designation ?? undefined,
             photoPath: cached.photoPath,
-            reason: "Credential revoked",
+            reason: "This pass was cancelled",
           }
         } else if (!cached.zones.includes(activeZone.id)) {
           credId = cached.credentialId
@@ -188,8 +197,14 @@ export default function GuardScanPage() {
         }
       }
 
+      const photo = await getSavedPhoto(res.photoPath ?? null)
+      if (photo) res.photoUrl = URL.createObjectURL(photo)
+
       outcome = res.outcome
       setResult(res)
+      // Restarted for each scan, so an earlier one can't hide this result early.
+      clearTimeout(hideTimer.current)
+      hideTimer.current = setTimeout(() => setResult(null), RESULT_DISPLAY_MS)
 
       if (outcome === "ALLOW") playTone("allow")
       else if (outcome === "ALREADY_SCANNED") playTone("warn")
@@ -214,8 +229,6 @@ export default function GuardScanPage() {
       } else {
         requestBackgroundSync("zonepass-scan-sync").catch(() => {})
       }
-
-      setTimeout(() => setResult(null), RESULT_DISPLAY_MS)
     },
     [activeZone]
   )
@@ -275,7 +288,10 @@ export default function GuardScanPage() {
         <div role="alert" className={`pointer-events-none fixed inset-0 z-50 ${flash} flex items-center justify-center`}>
           <div className="text-center px-6 max-w-sm">
             <div className="flex items-center justify-center gap-5 mb-5">
-              {online && (
+              {result.photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- a copy stored on this phone
+                <img src={result.photoUrl} alt="Pass holder" className="w-32 h-40 rounded-2xl object-cover bg-black/20" />
+              ) : online && (
                 <ApplicantPhoto
                   path={result.photoPath}
                   alt="Pass holder"

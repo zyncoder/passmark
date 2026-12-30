@@ -33,6 +33,15 @@ export async function POST(
     return NextResponse.json({ success: true, alreadyDone: true })
   }
 
+  const { data: profile } = await supabase
+    .from("passmark_vendor_profiles")
+    .select("is_registered")
+    .eq("id", user.id)
+    .single()
+  if (profile && !profile.is_registered) {
+    return NextResponse.json({ error: "Complete your profile before you apply." }, { status: 409 })
+  }
+
   const { error } = await supabase
     .from("passmark_applications")
     .update({

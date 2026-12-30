@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { LayoutDashboard, FileText, User } from "lucide-react"
 import { createClient } from "@/utils/supabase/client"
 import { AppShell, type NavItem } from "@/components/AppShell"
+import { PageSkeleton } from "@/components/ui/page"
 import { VendorSyncWatcher } from "@/components/VendorSyncWatcher"
 import { InstallPrompt } from "@/components/InstallPrompt"
 
@@ -17,7 +18,7 @@ const items: NavItem[] = [
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const supabase = createClient()
-  const [profile, setProfile] = React.useState<{ org_name: string; designation: string | null } | null>(null)
+  const [profile, setProfile] = React.useState<{ org_name: string; designation: string | null; is_registered: boolean } | null>(null)
 
   React.useEffect(() => {
     async function loadUser() {
@@ -25,10 +26,12 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
       if (user) {
         const { data } = await supabase.from('passmark_vendor_profiles').select('*').eq('id', user.id).single()
         setProfile(data)
+        // Every vendor page needs the profile first, including links straight to the form.
+        if (data && !data.is_registered) router.replace('/register')
       }
     }
     loadUser()
-  }, [supabase])
+  }, [supabase, router])
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
@@ -42,7 +45,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
         account={{ name: profile?.org_name || "Your account", detail: profile?.designation || "Vendor" }}
         onLogout={handleLogout}
       >
-        {children}
+        {profile && !profile.is_registered ? <PageSkeleton label="Opening registration" /> : children}
       </AppShell>
       <VendorSyncWatcher />
       <InstallPrompt context="vendor" />

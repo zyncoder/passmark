@@ -7,6 +7,7 @@ import { Camera, History, LogOut, MapPin } from "lucide-react"
 import { createClient } from "@/utils/supabase/client"
 import { cn } from "@/lib/utils"
 import { clearAll } from "@/lib/guard-db"
+import { clearPhotos } from "@/lib/guard-photos"
 
 export default function GuardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -18,7 +19,7 @@ export default function GuardLayout({ children }: { children: React.ReactNode })
   if (isLogin) return children
 
   const handleLogout = async () => {
-    await clearAll()
+    await Promise.all([clearAll(), clearPhotos()])
     await supabase.auth.signOut()
     router.push("/guard/login")
   }
