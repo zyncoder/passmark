@@ -390,6 +390,9 @@ The landing page, product pages and guides use the same colours, type and shapes
 
 - **Signature:** the pass on its lanyard next to the guard's phone. The phone uses the app's own words, so change both together.
 - **Motion:** Framer Motion for the swinging pass and the price, CSS for lines and the scan answer. All of it stops when the visitor prefers reduced motion.
+- **Screenshots:** the landing page shows the real app with sample data, from `public/screens`. Retake them when those screens change. Phones use `ui/android.tsx`.
+- **Outside components:** `ui/android.tsx`, `ui/animated-beam.tsx`, `ui/tilt-card.tsx` and the header highlight are adapted from MIT projects found through Craftwork. Keep their licence comments. This repository is public, so don't add components under the Craftwork License ("Blank by Craftwork"): it doesn't allow sharing their source.
+- **Hover and press:** buttons change background over 200 ms and shrink to 96% while pressed.
 - **Main action:** every "Get a quote" button leads to the form at the end of the landing page. Requests are saved in `passmark_enquiries` and read at `/admin/enquiries`.
 - **Claims:** describe only what the app does today. No invented customers, reviews or numbers. Prices live in `src/lib/pricing.ts`.
 - **Share image:** `public/og.png` shows the pass, so remake it if the pass changes.

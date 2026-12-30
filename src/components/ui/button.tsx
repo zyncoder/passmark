@@ -13,7 +13,7 @@ const variants: Record<Variant, string> = {
 /** Button styling for elements that aren't buttons, such as a navigating Link. */
 export function buttonClass(variant: Variant = "default", className?: string) {
   return cn(
-    "inline-flex items-center justify-center rounded-full px-5 h-11 text-[14px] font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+    "inline-flex items-center justify-center rounded-full px-5 h-11 text-[14px] font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 active:not-disabled:scale-[0.96] disabled:opacity-50 disabled:cursor-not-allowed",
     variants[variant],
     className
   )

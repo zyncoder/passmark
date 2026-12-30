@@ -4,7 +4,7 @@ import * as React from "react"
 import { createClient } from "@/utils/supabase/client"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { drainOutbox } from "@/lib/guard-db"
+import { drainOutbox, getCredential } from "@/lib/guard-db"
 import { flushScanOutbox } from "@/lib/guard-sync"
 
 const ALLOWED = "bg-green-100 text-green-800"
@@ -27,15 +27,27 @@ export default function GuardLogPage() {
   const load = React.useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) return
-    const [outbox, res] = await Promise.all([
-      drainOutbox(),
-      fetch("/api/guard/scans?limit=100", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-        cache: "no-store",
-      }).then((r) => (r.ok ? r.json() : { scans: [] })),
-    ])
-    setPending(outbox)
-    setServerScans(res.scans ?? [])
+    // Scans still on this phone come first: they must show with no signal too.
+    const outbox = await drainOutbox()
+    setPending(
+      (
+        await Promise.all(
+          outbox.map(async (s) => ({
+            id: `waiting-${s.id}`,
+            name: s.credentialId ? (await getCredential(s.credentialId))?.applicantName : undefined,
+            zone_label: s.zoneLabel,
+            scanned_at: s.scannedAt,
+            reason: s.reason,
+            outcome: s.outcome,
+          }))
+        )
+      ).reverse()
+    )
+    const res = await fetch("/api/guard/scans?limit=100", {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+      cache: "no-store",
+    }).then((r) => (r.ok ? r.json() : null), () => null)
+    if (res) setServerScans(res.scans ?? [])
   }, [supabase])
 
   React.useEffect(() => {
@@ -73,16 +85,16 @@ export default function GuardLogPage() {
 
       <Card className="overflow-hidden">
         <div className="divide-y divide-neutral-200">
-          {serverScans.length === 0 && (
+          {serverScans.length + pending.length === 0 && (
             <p className="p-4 text-[14px] text-neutral-600">No scans yet.</p>
           )}
-          {serverScans.map((s) => (
+          {[...pending, ...serverScans].map((s) => (
             <div key={s.id} className="px-5 py-3.5 flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-[14px] font-medium truncate">
-                  {s.credentials?.applications
+                  {s.name ?? (s.credentials?.applications
                     ? `${s.credentials.applications.first_name} ${s.credentials.applications.last_name}`
-                    : "Unknown pass"}
+                    : "Unknown pass")}
                 </p>
                 <p className="text-[13px] text-neutral-600">
                   {s.zone_label} · {new Date(s.scanned_at).toLocaleTimeString("en-GB")}

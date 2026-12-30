@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { CheckCircle2, XCircle } from "lucide-react"
+import { Android } from "@/components/ui/android"
 import { SwingingPass } from "@/components/marketing/SwingingPass"
 import { SAMPLE_HOLDER, Portrait } from "@/components/PassCard"
 import { cn } from "@/lib/utils"
@@ -16,7 +17,7 @@ export function GateDemo() {
   const [gate, setGate] = React.useState(GATES[0])
   const [cancelled, setCancelled] = React.useState(false)
   const allowed = !cancelled && SAMPLE_HOLDER.zones.includes(gate)
-  const reason = cancelled ? "Credential revoked" : allowed ? null : `${gate} not in credential`
+  const reason = cancelled ? "This pass was cancelled" : allowed ? null : `${gate} not in credential`
   const Icon = allowed ? CheckCircle2 : XCircle
 
   return (
@@ -24,12 +25,12 @@ export function GateDemo() {
       <div className="relative h-[500px] sm:h-[560px] lg:h-full lg:col-span-2">
         <SwingingPass scan={`${gate}-${cancelled}`} className="absolute left-2 sm:left-[8%] top-[116px] sm:top-[132px]" />
 
-        <div className="absolute right-3 sm:right-[8%] lg:right-[6%] top-10 sm:top-12 w-[182px] sm:w-[248px] rounded-[38px] bg-ink p-2 sm:p-2.5 shadow-[0_40px_60px_-24px_rgba(17,17,40,0.7)]">
-          <div className="rounded-[30px] overflow-hidden h-[380px] sm:h-[480px] flex flex-col">
-            <p className="px-3 py-3 text-center text-[13px] sm:text-[14px] font-medium text-white">Gate: {gate}</p>
+        <Android className="absolute right-3 sm:right-[8%] lg:right-[6%] top-8 sm:top-5 w-[184px] sm:w-[240px] lg:w-[250px] drop-shadow-[0_30px_30px_rgba(17,17,40,0.45)]">
+          <div className="h-full flex flex-col bg-ink">
+            <p className="pt-7 pb-3 sm:pt-9 text-center text-[13px] sm:text-[14px] font-medium text-white">Gate: {gate}</p>
             <div
               key={`${gate}-${cancelled}`}
-              className={cn("scan-answer flex-1 flex flex-col items-center justify-center text-center text-white px-3", allowed ? "bg-green-700" : "bg-red-700")}
+              className={cn("scan-answer flex-1 flex flex-col items-center justify-center text-center text-white px-2", allowed ? "bg-green-700" : "bg-red-700")}
             >
               <Portrait className="w-20 h-24 sm:w-24 sm:h-28 rounded-2xl" />
               <Icon className="mt-4 w-11 h-11 sm:w-14 sm:h-14" aria-hidden />
@@ -39,7 +40,7 @@ export function GateDemo() {
               <p className="mt-2 min-h-10 text-[13px] sm:text-[14px] font-medium">{reason}</p>
             </div>
           </div>
-        </div>
+        </Android>
         <p role="status" className="sr-only">{gate}: {allowed ? "access granted" : `access denied. ${reason}`}</p>
       </div>
 
